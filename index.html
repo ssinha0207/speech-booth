@@ -1,4 +1,9 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
 <title>Speech Booth</title>
+<script>try{var __s=JSON.parse(localStorage.getItem("speechbooth_settings_v1")||"{}");if(__s&&__s.theme==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#15130d" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -586,35 +591,389 @@
     padding:0; margin:-1px; overflow:hidden;
     clip:rect(0,0,0,0); white-space:nowrap; border:0;
   }
+
+  /* ================= v2: themes, tabs, new modules ================= */
+  [hidden]{ display:none !important; }
+  :root{ --accent-text:#f0b65a; }
+  :root[data-theme="light"]{
+    --bg:#f3eee1;
+    --panel:#fbf8ef;
+    --well:#ebe4d2;
+    --text:#2a2418;
+    --text-dim:#6a604d;
+    --border:rgba(42,36,24,.16);
+    --border-strong:rgba(42,36,24,.3);
+    --accent:#b9741a;
+    --accent-strong:#cf8c1c;
+    --accent-text:#8f5a0e;
+    --teal:#2d7d6a;
+    --danger:#bd402f;
+    --shadow:rgba(60,45,20,.18);
+    color-scheme:light;
+  }
+
+  .page{ padding-bottom:calc(var(--sp-5) + 76px + env(safe-area-inset-bottom)); }
+
+  /* header */
+  .np-right{ display:flex; align-items:center; gap:var(--sp-2); }
+  .streak-chip{
+    font-family:var(--font-mono);
+    font-size:var(--fs-mono-sm);
+    padding:.28rem .65rem;
+    border:1px solid var(--border-strong);
+    border-radius:999px;
+    background:var(--well);
+    letter-spacing:.03em;
+    white-space:nowrap;
+  }
+  .icon-btn{
+    width:36px; height:36px;
+    border-radius:50%;
+    border:1px solid var(--border-strong);
+    background:var(--well);
+    cursor:pointer;
+    font-size:1.05rem;
+    line-height:1;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .icon-btn:hover{ border-color:var(--accent-strong); }
+
+  /* tab bar */
+  .tabbar{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:color-mix(in srgb, var(--panel) 95%, transparent);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border-top:1px solid var(--border-strong);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .tabbar-inner{ max-width:780px; margin:0 auto; display:flex; }
+  .tab-btn{
+    flex:1; position:relative;
+    background:none; border:none;
+    padding:.55rem .2rem .5rem;
+    display:flex; flex-direction:column; align-items:center; gap:.2rem;
+    font-size:.68rem; letter-spacing:.04em;
+    color:var(--text-dim);
+    cursor:pointer;
+  }
+  .tab-btn svg{ width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tab-btn[aria-current="page"]{ color:var(--accent-text); font-weight:600; }
+  .tab-btn.rec::after{
+    content:""; position:absolute; top:.5rem; left:calc(50% + 8px);
+    width:8px; height:8px; border-radius:50%; background:var(--danger);
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom));
+    transform:translate(-50%,12px); opacity:0; pointer-events:none;
+    background:var(--accent-fill); color:#1a1206;
+    font-weight:600; font-size:var(--fs-small);
+    padding:.6rem 1rem; border-radius:6px;
+    box-shadow:0 6px 24px var(--shadow);
+    transition:opacity .2s ease, transform .2s ease;
+    z-index:30; max-width:min(92vw, 420px); text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  @media (prefers-reduced-motion: reduce){ .toast{ transition:none; } }
+
+  .btn-row{ display:flex; align-items:center; gap:var(--sp-2); flex-wrap:wrap; margin-top:var(--sp-3); }
+  .opt{ display:inline-flex; align-items:center; gap:.4rem; font-size:var(--fs-small); color:var(--text-dim); }
+  .opt select, .opt input[type="time"]{
+    font:inherit; font-size:var(--fs-small);
+    background:var(--well); color:var(--text);
+    border:1px solid var(--border-strong); border-radius:4px;
+    padding:.3rem .4rem;
+  }
+  .opt.chk{ margin-top:var(--sp-2); cursor:pointer; }
+  .chk{ display:flex; align-items:center; gap:.5rem; font-size:var(--fs-small); cursor:pointer; padding:.2rem 0; }
+  .chk input{ accent-color:var(--accent-fill); width:1.05rem; height:1.05rem; }
+
+  /* streak */
+  .streak-hero{ display:flex; align-items:center; gap:var(--sp-3); }
+  .streak-num{
+    font-family:var(--font-display); font-style:italic; font-weight:700;
+    font-size:4.4rem; line-height:1; color:var(--accent-text);
+    font-variant-numeric:tabular-nums;
+  }
+  .streak-label{ display:flex; flex-direction:column; font-size:var(--fs-small); color:var(--text-dim); }
+  .streak-label strong{ color:var(--text); font-size:1.05rem; }
+  .streak-dots{ display:flex; gap:6px; margin-top:var(--sp-3); flex-wrap:wrap; }
+  .sday{ display:flex; flex-direction:column; align-items:center; gap:4px; font-family:var(--font-mono); font-size:.62rem; color:var(--text-dim); }
+  .sdot{ width:18px; height:18px; border-radius:50%; border:1px solid var(--border-strong); background:var(--well); }
+  .sdot.on{ background:var(--accent-fill); border-color:var(--accent-strong); }
+  .sdot.today{ outline:2px solid var(--accent-text); outline-offset:2px; }
+
+  /* daily + quick */
+  .daily-card{
+    background:var(--well); border:1px solid var(--border); border-radius:5px;
+    padding:var(--sp-4);
+  }
+  .daily-cat{
+    display:inline-block; font-family:var(--font-mono); font-size:.72rem;
+    text-transform:uppercase; letter-spacing:.1em; color:var(--accent-text);
+    margin-bottom:var(--sp-2);
+  }
+  .daily-topic{ margin:0; font-family:var(--font-display); font-size:1.35rem; line-height:1.4; text-wrap:balance; }
+  .daily-extra{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--sp-2); margin-top:var(--sp-3); font-size:var(--fs-small); }
+  .daily-extra div{ display:flex; flex-direction:column; gap:.1rem; }
+  .de-label{ font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); }
+  .daily-done{ font-size:var(--fs-small); color:var(--teal); font-weight:600; }
+  .quick-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:var(--sp-2); }
+  .quick-btn{
+    background:var(--well); border:1px solid var(--border); border-radius:5px;
+    padding:.8rem .7rem; cursor:pointer; text-align:left;
+    display:flex; flex-direction:column; gap:.15rem;
+  }
+  .quick-btn:hover{ border-color:var(--accent-strong); }
+  .quick-btn strong{ font-family:var(--font-display); font-size:1.25rem; color:var(--accent-text); }
+  .quick-btn span{ font-size:var(--fs-small); color:var(--text-dim); }
+  .week-line{ margin:0; font-size:1rem; }
+
+  /* prompt module */
+  .segmented-wrap{ flex-wrap:wrap; }
+  .segmented + .segmented, .mode-explain + .segmented{ margin-top:var(--sp-2); }
+  .mode-explain{ font-size:var(--fs-small); color:var(--text-dim); margin:var(--sp-2) 0 var(--sp-2); }
+  .cue-row{ margin-top:var(--sp-3); }
+  .opt-row{ display:flex; gap:var(--sp-3); flex-wrap:wrap; }
+  .cue-hint{ font-size:var(--fs-small); color:var(--text-dim); margin:var(--sp-2) 0 0; min-height:1.2em; }
+  .wheel-wrap{ position:relative; width:min(100%, 280px); margin:var(--sp-3) auto 0; }
+  .wheel-wrap canvas{ width:100%; height:auto; display:block; }
+  .wheel-pointer{
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%); z-index:2;
+    width:0; height:0;
+    border-left:11px solid transparent; border-right:11px solid transparent;
+    border-top:20px solid var(--accent-text);
+    filter:drop-shadow(0 1px 1px var(--shadow));
+  }
+
+  /* recorder additions */
+  .cue-echo{
+    background:var(--well); border:1px solid var(--border); border-left:3px solid var(--accent-fill);
+    border-radius:4px; padding:var(--sp-2) var(--sp-3); margin-bottom:var(--sp-3);
+  }
+  .cue-echo .ce-label{ font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); }
+  .cue-echo p{ margin:.15rem 0 0; font-family:var(--font-display); font-size:1.15rem; line-height:1.35; }
+  .rec-wrap{ position:relative; width:84px; height:84px; flex:none; display:flex; align-items:center; justify-content:center; }
+  .ring{ position:absolute; inset:0; width:84px; height:84px; transform:rotate(-90deg); pointer-events:none; }
+  .ring circle{ fill:none; stroke-width:4; }
+  .ring-bg{ stroke:var(--border-strong); opacity:.5; }
+  .ring-fg{ stroke:var(--accent-fill); stroke-linecap:round; transition:stroke-dashoffset .25s linear; }
+  .ring-fg.warn{ stroke:var(--danger); }
+  .ring-fg.prep{ stroke:var(--teal); transition:none; }
+  .ring-fg.free{ stroke:var(--teal); }
+  .record-btn[data-state="counting"] .dot{ background:var(--teal); border-radius:4px; }
+  @media (prefers-reduced-motion: reduce){ .ring-fg{ transition:none; } }
+
+  .review{
+    margin-top:var(--sp-3); padding:var(--sp-3);
+    background:var(--well); border:1px solid var(--border); border-radius:5px;
+  }
+  .review-title{ font-family:var(--font-display); font-weight:700; margin-bottom:var(--sp-2); }
+  .review-title .module-sub{ font-family:var(--font-body); font-weight:400; margin-left:.4rem; }
+
+  /* pace map */
+  .pacemap-wrap{ margin-top:var(--sp-4); }
+  .pacemap{ width:100%; height:100px; display:block; margin-top:.5rem; background:var(--well); border:1px solid var(--border); border-radius:4px; }
+  .pm-legend{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:.5rem; font-size:.72rem; color:var(--text-dim); }
+  .pm-legend span{ display:inline-flex; align-items:center; gap:.35rem; }
+  .sw{ width:12px; height:8px; border-radius:2px; display:inline-block; }
+  .sw-voice{ background:var(--accent-fill); }
+  .sw-pause{ background:var(--teal); opacity:.45; }
+  .sw-long{ background:var(--danger); opacity:.5; }
+  .sw-rush{ background:var(--accent-text); }
+  .sw-fast{ background:var(--danger); }
+
+  /* scenarios */
+  .scn-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:var(--sp-2); }
+  .scn-btn{
+    background:var(--well); border:1px solid var(--border); border-radius:5px;
+    padding:.85rem .9rem; text-align:left; cursor:pointer;
+    display:flex; flex-direction:column; gap:.25rem;
+  }
+  .scn-btn:hover{ border-color:var(--accent-strong); }
+  .scn-btn[aria-pressed="true"]{ border-color:var(--accent-fill); box-shadow:inset 0 0 0 1px var(--accent-fill); }
+  .scn-btn strong{ font-family:var(--font-display); font-size:1rem; }
+  .scn-btn span{ font-size:.78rem; color:var(--text-dim); }
+  .scn-btn em{ font-style:normal; font-family:var(--font-mono); font-size:.7rem; color:var(--accent-text); }
+
+  /* progress extras */
+  .badge-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:var(--sp-2); }
+  .badge{
+    background:var(--well); border:1px solid var(--border); border-radius:5px;
+    padding:.75rem; display:flex; flex-direction:column; gap:.25rem;
+  }
+  .badge.locked{ opacity:.6; }
+  .badge.earned{ border-color:var(--accent-fill); }
+  .badge .b-icon{ font-size:1.5rem; line-height:1; }
+  .badge.locked .b-icon{ filter:grayscale(1); }
+  .badge .b-name{ font-family:var(--font-display); font-weight:700; font-size:.92rem; }
+  .badge .b-desc{ font-size:.72rem; color:var(--text-dim); }
+  .badge .b-prog{ font-family:var(--font-mono); font-size:.68rem; color:var(--text-dim); }
+  .badge .b-bar{ height:4px; border-radius:2px; background:var(--panel); overflow:hidden; }
+  .badge .b-bar span{ display:block; height:100%; background:var(--accent-fill); }
+  .ba-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:var(--sp-3); }
+  .ba-col{ background:var(--well); border:1px solid var(--border); border-radius:5px; padding:var(--sp-3); }
+  .ba-col .ba-title{ font-family:var(--font-display); font-weight:700; }
+  .ba-col .ba-sub{ font-family:var(--font-mono); font-size:.72rem; color:var(--text-dim); margin-bottom:var(--sp-2); }
+  .ba-col audio{ width:100%; }
+  .share-canvas{ width:100%; max-width:320px; height:auto; display:block; border:1px solid var(--border); border-radius:6px; }
+
+  /* learn */
+  .hook-list{ display:flex; flex-direction:column; gap:var(--sp-2); margin-top:var(--sp-3); }
+  .hook-item{
+    background:var(--well); border:1px solid var(--border); border-radius:5px;
+    padding:.8rem .9rem; display:flex; flex-direction:column; gap:.3rem;
+  }
+  .hook-item .h-top{ display:flex; align-items:baseline; gap:.5rem; justify-content:space-between; flex-wrap:wrap; }
+  .hook-item .h-name{ font-family:var(--font-display); font-weight:700; }
+  .hook-item .h-tag{ font-family:var(--font-mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-text); }
+  .hook-item .h-how{ font-size:var(--fs-small); color:var(--text-dim); }
+  .hook-item .h-ex{ font-family:var(--font-display); font-style:italic; font-size:.98rem; }
+  .hook-item .btn{ align-self:flex-start; margin-top:.2rem; padding:.4rem .8rem; }
+  .wu-step{ font-family:var(--font-display); font-weight:700; font-size:1.2rem; color:var(--accent-text); }
+  .wu-text{ margin:.3rem 0 var(--sp-2); }
+  .wu-bar{ height:6px; border-radius:3px; background:var(--well); border:1px solid var(--border); overflow:hidden; margin-top:var(--sp-2); }
+  .wu-bar span{ display:block; height:100%; width:0; background:var(--accent-fill); }
 </style>
+</head>
+<body>
 
 <div class="page">
   <header class="nameplate">
     <h1>Speech Booth</h1>
-    <span class="unit">CH.01&ndash;05 &middot; practice deck</span>
+    <div class="np-right">
+      <span class="streak-chip" id="np-streak" title="Your current practice streak"></span>
+      <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch to light theme" title="Switch between dark and light theme">&#9680;</button>
+    </div>
   </header>
 
-  <main class="rack">
+  <!-- ================= TODAY ================= -->
+  <main class="rack tab-panel" id="tab-today">
+    <section class="module" id="module-streak">
+      <span class="ch">01</span>
+      <div class="module-head">
+        <h2>Streak</h2>
+        <span class="module-sub" id="streak-greeting">practice a little, every day</span>
+      </div>
+      <div class="streak-hero">
+        <div class="streak-num" id="streak-num">0</div>
+        <div class="streak-label">
+          <strong>day streak</strong>
+          <span id="streak-sub"></span>
+        </div>
+      </div>
+      <div class="streak-dots" id="streak-dots" aria-label="Practice in the last 14 days"></div>
+      <p class="note" id="streak-msg"></p>
+    </section>
+
+    <section class="module" id="module-daily">
+      <span class="ch">02</span>
+      <div class="module-head">
+        <h2>Daily challenge</h2>
+        <span class="module-sub" id="daily-date"></span>
+      </div>
+      <div class="daily-card">
+        <div class="daily-cat" id="daily-cat"></div>
+        <p class="daily-topic" id="daily-topic"></p>
+        <div class="cue-meta" id="daily-meta"></div>
+      </div>
+      <div class="daily-extra">
+        <div><span class="de-label">Warm-up</span><span id="daily-twister"></span></div>
+        <div><span class="de-label">Word of the day</span><span id="daily-word"></span></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="daily-start">Start challenge</button>
+        <span class="daily-done" id="daily-done"></span>
+      </div>
+      <p class="note">A new topic every day, the same for everyone. Doing it keeps your streak alive.</p>
+    </section>
+
+    <section class="module" id="module-quick">
+      <span class="ch">03</span>
+      <div class="module-head">
+        <h2>Quick start</h2>
+        <span class="module-sub">jump straight into a mode</span>
+      </div>
+      <div class="quick-grid">
+        <button type="button" class="quick-btn" data-quick="elevator"><strong>30s</strong><span>Elevator pitch</span></button>
+        <button type="button" class="quick-btn" data-quick="impromptu"><strong>60s</strong><span>Spin &amp; speak</span></button>
+        <button type="button" class="quick-btn" data-quick="story"><strong>2 min</strong><span>Tell a story</span></button>
+        <button type="button" class="quick-btn" data-quick="twister"><strong>Warm up</strong><span>Tongue twister</span></button>
+      </div>
+    </section>
+
+    <section class="module" id="module-week-mini">
+      <span class="ch">04</span>
+      <div class="module-head">
+        <h2>This week</h2>
+        <span class="module-sub">last 7 days</span>
+      </div>
+      <p class="week-line" id="week-line"></p>
+      <p class="note" id="next-badge"></p>
+    </section>
+  </main>
+
+  <!-- ================= PRACTICE ================= -->
+  <main class="rack tab-panel" id="tab-practice" hidden>
     <!-- Module 1: Prompt generator -->
     <section class="module" id="module-prompt">
       <span class="ch">01</span>
       <div class="module-head">
         <h2>Prompt</h2>
-        <span class="module-sub">what you'll read aloud</span>
+        <span class="module-sub">what you'll say or read</span>
+      </div>
+
+      <div class="segmented segmented-wrap" role="group" aria-label="Practice mode" id="mode-group">
+        <button type="button" id="mode-read" aria-pressed="true">Read aloud</button>
+        <button type="button" id="mode-elevator" aria-pressed="false">Elevator</button>
+        <button type="button" id="mode-impromptu" aria-pressed="false">Impromptu</button>
+        <button type="button" id="mode-story" aria-pressed="false">Story</button>
+      </div>
+      <p class="mode-explain" id="mode-explain"></p>
+
+      <div class="segmented" role="group" aria-label="Read-aloud type" id="read-sub">
+        <button type="button" id="mode-words" aria-pressed="true">Words</button>
+        <button type="button" id="mode-sentences" aria-pressed="false">Sentences</button>
+        <button type="button" id="mode-twisters" aria-pressed="false">Twisters</button>
+      </div>
+
+      <div class="wheel-wrap" id="wheel-wrap" hidden>
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="520" height="520" aria-label="Topic wheel"></canvas>
       </div>
 
       <div class="cue-row">
-        <div class="segmented" role="group" aria-label="Prompt type">
-          <button type="button" id="mode-words" aria-pressed="true">Words</button>
-          <button type="button" id="mode-sentences" aria-pressed="false">Sentences</button>
-        </div>
         <button type="button" class="btn btn-primary" id="generate-btn">Generate</button>
+        <div class="opt-row">
+          <label class="opt" title="Recording stops by itself when time is up">Time limit
+            <select id="limit-select">
+              <option value="0">Free</option>
+              <option value="20">20 s</option>
+              <option value="30">30 s</option>
+              <option value="45">45 s</option>
+              <option value="60">1 min</option>
+              <option value="90">1.5 min</option>
+              <option value="120">2 min</option>
+              <option value="180">3 min</option>
+            </select>
+          </label>
+          <label class="opt" title="Quiet thinking time before recording starts">Prep
+            <select id="prep-select">
+              <option value="0">None</option>
+              <option value="5">5 s</option>
+              <option value="10">10 s</option>
+              <option value="20">20 s</option>
+              <option value="30">30 s</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <div class="cue-card" id="cue-card">
         <p class="placeholder" id="cue-text">Press Generate for something to read aloud.</p>
       </div>
       <div class="cue-meta" id="cue-meta"></div>
+      <p class="cue-hint" id="cue-hint"></p>
     </section>
 
     <!-- Module 2: Recorder -->
@@ -622,18 +981,32 @@
       <span class="ch">02</span>
       <div class="module-head">
         <h2>Record</h2>
-        <span class="module-sub">2&ndash;3 minutes or more</span>
+        <span class="module-sub" id="record-sub">2&ndash;3 minutes or more</span>
+      </div>
+
+      <div class="cue-echo" id="cue-echo" hidden>
+        <span class="ce-label" id="ce-label"></span>
+        <p id="ce-text"></p>
       </div>
 
       <div class="deck">
-        <button type="button" class="record-btn" id="record-btn" data-state="idle" aria-label="Start recording">
-          <span class="dot"></span>
-        </button>
+        <div class="rec-wrap">
+          <svg class="ring" viewBox="0 0 84 84" aria-hidden="true">
+            <circle class="ring-bg" cx="42" cy="42" r="38"></circle>
+            <circle class="ring-fg" id="ring-fg" cx="42" cy="42" r="38"></circle>
+          </svg>
+          <button type="button" class="record-btn" id="record-btn" data-state="idle" aria-label="Start recording">
+            <span class="dot"></span>
+          </button>
+        </div>
         <div class="deck-readout">
           <div class="timer" id="timer">00:00</div>
           <div class="deck-status" id="deck-status">Idle &mdash; press to arm the mic</div>
+          <button type="button" class="btn btn-ghost" id="skip-prep-btn" hidden>Skip prep</button>
         </div>
       </div>
+
+      <label class="opt chk"><input type="checkbox" id="countdown-chk" checked> 3-2-1 countdown before recording starts</label>
 
       <canvas class="waveform" id="waveform" height="64"></canvas>
 
@@ -641,6 +1014,15 @@
         <audio id="playback" controls></audio>
         <button type="button" class="btn" id="rerecord-btn">Re-record</button>
         <button type="button" class="btn" id="download-btn">Download recording</button>
+      </div>
+
+      <div class="review" id="review-box" hidden>
+        <div class="review-title">Quick self-review <span class="module-sub">tick what you nailed &mdash; saved with this take</span></div>
+        <label class="chk"><input type="checkbox" data-rv="open"> Clear opening</label>
+        <label class="chk"><input type="checkbox" data-rv="point"> One main point</label>
+        <label class="chk"><input type="checkbox" data-rv="pause"> Used a pause for emphasis</label>
+        <label class="chk"><input type="checkbox" data-rv="close"> Strong close</label>
+        <p class="note" id="review-note"></p>
       </div>
 
       <p class="note" id="mic-note"></p>
@@ -661,6 +1043,19 @@
       <div id="analyze-results" style="display:none;">
         <div class="meters" id="meters"></div>
 
+        <div class="pacemap-wrap" id="pacemap-wrap" style="display:none;">
+          <div class="transcript-head"><span class="module-sub">pace &amp; pause map &middot; your whole take at a glance</span></div>
+          <canvas class="pacemap" id="pacemap" height="100"></canvas>
+          <div class="pm-legend">
+            <span><i class="sw sw-voice"></i>speaking</span>
+            <span><i class="sw sw-pause"></i>pause</span>
+            <span><i class="sw sw-long"></i>long pause (2s+)</span>
+            <span><i class="sw sw-rush"></i>10s+ without a breath</span>
+            <span><i class="sw sw-fast"></i>fast stretch</span>
+          </div>
+          <ul class="notes" id="pace-notes"></ul>
+        </div>
+
         <div class="transcript-head" id="transcript-head" style="display:none;">
           <span class="module-sub">transcript</span>
           <button type="button" class="btn" id="copy-transcript-btn">Copy transcript</button>
@@ -680,13 +1075,83 @@
         <ul class="notes" id="notes-list"></ul>
       </div>
     </section>
+  </main>
 
-    <!-- Module 4: Progress -->
-    <section class="module" id="module-progress">
+  <!-- ================= SCENARIOS ================= -->
+  <main class="rack tab-panel" id="tab-scenarios" hidden>
+    <section class="module" id="module-scenarios">
+      <span class="ch">01</span>
+      <div class="module-head">
+        <h2>Scenarios</h2>
+        <span class="module-sub">rehearse the moment you're preparing for</span>
+      </div>
+      <div class="scn-grid" id="scn-grid"></div>
+    </section>
+
+    <section class="module" id="module-scn-detail" hidden>
+      <span class="ch">02</span>
+      <div class="module-head">
+        <h2 id="scn-name">Scenario</h2>
+        <span class="module-sub" id="scn-sub"></span>
+      </div>
+      <div class="cue-card"><p id="scn-prompt"></p></div>
+      <p class="cue-hint" id="scn-fw"></p>
+      <ul class="fw-list" id="scn-tips"></ul>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="scn-practice">Practice this</button>
+        <button type="button" class="btn" id="scn-another">Another prompt</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= PROGRESS ================= -->
+  <main class="rack tab-panel" id="tab-progress" hidden>
+    <section class="module" id="module-overview">
+      <span class="ch">01</span>
+      <div class="module-head">
+        <h2>Overview</h2>
+        <span class="module-sub">everything you've practiced</span>
+      </div>
+      <div class="delta-row" id="overview-chips"></div>
+      <h3 class="fw-subhead">Personal bests</h3>
+      <div class="delta-row" id="best-chips"></div>
+    </section>
+
+    <section class="module" id="module-weekly">
+      <span class="ch">02</span>
+      <div class="module-head">
+        <h2>Weekly summary</h2>
+        <span class="module-sub">last 7 days vs the 7 before</span>
+      </div>
+      <p class="week-line" id="weekly-line"></p>
+      <div class="delta-row" id="weekly-chips"></div>
+    </section>
+
+    <section class="module" id="module-badges">
+      <span class="ch">03</span>
+      <div class="module-head">
+        <h2>Badges</h2>
+        <span class="module-sub" id="badge-count"></span>
+      </div>
+      <div class="badge-grid" id="badge-grid"></div>
+    </section>
+
+    <section class="module" id="module-ba">
       <span class="ch">04</span>
       <div class="module-head">
-        <h2>Progress</h2>
-        <span class="module-sub">day over day, saved on this device</span>
+        <h2>Before &amp; after</h2>
+        <span class="module-sub">hear how far you've come</span>
+      </div>
+      <div id="ba-body"></div>
+      <p class="note">Your first take and your most recent take are kept on this device only, so you can compare them.</p>
+    </section>
+
+    <!-- Day-over-day (kept from the original) -->
+    <section class="module" id="module-progress">
+      <span class="ch">05</span>
+      <div class="module-head">
+        <h2>Day over day</h2>
+        <span class="module-sub">analysis results, saved on this device</span>
       </div>
 
       <p class="analyze-empty" id="progress-empty">Analyze a recording to start tracking progress over time.</p>
@@ -695,13 +1160,58 @@
         <div class="history-table-wrap">
           <table class="history-table" id="history-table"></table>
         </div>
-        <button type="button" class="btn btn-ghost" id="clear-history-btn">Clear history</button>
+        <button type="button" class="btn btn-ghost" id="clear-history-btn">Clear analysis history</button>
       </div>
     </section>
 
-    <!-- Module 5: Frameworks -->
+    <section class="module" id="module-share">
+      <span class="ch">06</span>
+      <div class="module-head">
+        <h2>Share card</h2>
+        <span class="module-sub">a snapshot of your progress</span>
+      </div>
+      <canvas id="share-canvas" class="share-canvas" width="1080" height="1350" aria-label="Progress share card"></canvas>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="share-btn">Share</button>
+        <button type="button" class="btn" id="share-dl-btn">Save image</button>
+      </div>
+      <p class="note" id="share-note">Only counts and streaks are on the card &mdash; never your audio or transcripts.</p>
+    </section>
+
+    <section class="module" id="module-backup">
+      <span class="ch">07</span>
+      <div class="module-head">
+        <h2>Backup &amp; reminders</h2>
+        <span class="module-sub">keep your data safe</span>
+      </div>
+
+      <h3 class="fw-subhead">Back up your progress</h3>
+      <p class="note">Your streak and history live in this browser. Export a file now and then &mdash; it also lets you move to a new phone.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="export-btn">Export progress</button>
+        <button type="button" class="btn" id="import-btn">Import progress</button>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+      <p class="note" id="backup-note"></p>
+
+      <h3 class="fw-subhead">Daily reminder</h3>
+      <p class="note">Browsers can't send reminders reliably when the app is closed, so this makes a repeating calendar event with an alert. Open the downloaded file to add it to your calendar.</p>
+      <div class="btn-row">
+        <label class="opt">Time <input type="time" id="reminder-time" value="19:00"></label>
+        <button type="button" class="btn" id="reminder-btn">Download reminder (.ics)</button>
+      </div>
+      <p class="note" id="reminder-note"></p>
+
+      <h3 class="fw-subhead">Reset</h3>
+      <button type="button" class="btn btn-ghost" id="erase-btn">Erase all data on this device</button>
+    </section>
+  </main>
+
+  <!-- ================= LEARN ================= -->
+  <main class="rack tab-panel" id="tab-learn" hidden>
+    <!-- Frameworks (kept from the original) -->
     <section class="module" id="module-frameworks">
-      <span class="ch">05</span>
+      <span class="ch">01</span>
       <div class="module-head">
         <h2>Frameworks</h2>
         <span class="module-sub">structure for speaking on the spot</span>
@@ -766,12 +1276,68 @@
         </table>
       </div>
     </section>
+
+    <section class="module" id="module-hooks">
+      <span class="ch">02</span>
+      <div class="module-head">
+        <h2>Openers &amp; closers</h2>
+        <span class="module-sub">the first and last lines people remember</span>
+      </div>
+      <div class="segmented" role="group" aria-label="Filter" id="hook-filter">
+        <button type="button" data-hf="all" aria-pressed="true">All</button>
+        <button type="button" data-hf="open" aria-pressed="false">Openers</button>
+        <button type="button" data-hf="close" aria-pressed="false">Closers</button>
+      </div>
+      <p class="note">Tap <em>Drill it</em> for a 20-second exercise: a random subject, and you try the technique out loud.</p>
+      <div class="hook-list" id="hook-list"></div>
+    </section>
+
+    <section class="module" id="module-warmup">
+      <span class="ch">03</span>
+      <div class="module-head">
+        <h2>Warm-up</h2>
+        <span class="module-sub">voice, breath and tongue twisters</span>
+      </div>
+
+      <div id="wu-idle">
+        <p class="note" style="margin-top:0">A guided 2-minute routine: breathing, humming, lip trills, mouth shapes and a tongue twister. Do it before a big talk or a recording.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="wu-start">Start 2-minute warm-up</button>
+          <span class="daily-done" id="wu-done"></span>
+        </div>
+      </div>
+      <div id="wu-run" hidden>
+        <div class="wu-step" id="wu-name"></div>
+        <p class="wu-text" id="wu-text"></p>
+        <div class="timer" id="wu-timer">0:20</div>
+        <div class="wu-bar"><span id="wu-bar-fill"></span></div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="wu-skip">Skip step</button>
+          <button type="button" class="btn btn-ghost" id="wu-stop">Stop</button>
+        </div>
+      </div>
+
+      <h3 class="fw-subhead">Tongue twisters</h3>
+      <p class="note" style="margin-top:0">Say it slowly first, then faster, keeping every consonant clean. <em>Say it</em> loads the twister into the recorder.</p>
+      <div class="hook-list" id="twister-list"></div>
+    </section>
   </main>
 
   <footer class="foot-note">
-    All recording, transcription and analysis happen locally in your browser &mdash; nothing is uploaded. Metrics are heuristic estimates, not a clinical or certified assessment.
+    All recording, transcription and analysis happen locally in your browser &mdash; nothing is uploaded. Streaks, badges and history are stored on this device only. Metrics are heuristic estimates, not a clinical or certified assessment.
   </footer>
 </div>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabbar-inner">
+    <button type="button" class="tab-btn" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Today</span></button>
+    <button type="button" class="tab-btn" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Practice</span></button>
+    <button type="button" class="tab-btn" data-tab="scenarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Scenarios</span></button>
+    <button type="button" class="tab-btn" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-7M12 20V5M18 20v-10"/></svg><span>Progress</span></button>
+    <button type="button" class="tab-btn" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg><span>Learn</span></button>
+  </div>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -825,71 +1391,531 @@
     {t:"Fuzzy Wuzzy was a bear; Fuzzy Wuzzy had no hair, so Fuzzy Wuzzy wasn't very fuzzy, was he?", len:"long"}
   ];
 
-  var mode = "words";
-  var lastPrompt = "";
+  var TWISTERS = [
+    {t:"Red leather, yellow leather.", level:"easy"},
+    {t:"Toy boat, toy boat, toy boat.", level:"easy"},
+    {t:"Unique New York, you need unique New York.", level:"easy"},
+    {t:"Black background, brown background.", level:"easy"},
+    {t:"She sells seashells by the seashore.", level:"medium"},
+    {t:"How can a clam cram in a clean cream can?", level:"medium"},
+    {t:"Peter Piper picked a peck of pickled peppers.", level:"medium"},
+    {t:"Betty Botter bought some butter, but she said the butter's bitter.", level:"medium"},
+    {t:"Fresh fried fish, fish fresh fried, fried fish fresh, fish fried fresh.", level:"medium"},
+    {t:"Which wristwatches are Swiss wristwatches?", level:"medium"},
+    {t:"Six slippery snails slid slowly seaward.", level:"hard"},
+    {t:"The sixth sick sheikh's sixth sheep's sick.", level:"hard"},
+    {t:"A tutor who tooted the flute tried to tutor two tooters to toot.", level:"hard"},
+    {t:"Lesser leather never weathered wetter weather better.", level:"hard"},
+    {t:"Rubber baby buggy bumpers, rubber baby buggy bumpers, rubber baby buggy bumpers.", level:"hard"},
+    {t:"Pad kid poured curd pulled cod.", level:"hard"}
+  ];
 
-  var cueText = document.getElementById("cue-text");
-  var cueMeta = document.getElementById("cue-meta");
-  var modeWordsBtn = document.getElementById("mode-words");
-  var modeSentencesBtn = document.getElementById("mode-sentences");
-  var generateBtn = document.getElementById("generate-btn");
+  /* ================= Basics: storage, dates, toast ================= */
+  var HISTORY_KEY = "speechbooth_history_v1";
+  var SESSIONS_KEY = "speechbooth_sessions_v1";
+  var BADGES_KEY = "speechbooth_badges_v1";
+  var SETTINGS_KEY = "speechbooth_settings_v1";
+  var MISC_KEY = "speechbooth_misc_v1";
+  var IDB_NAME = "speechbooth";
+  var IDB_STORE = "audio";
+  var SITE_URL = "https://ssinha0207.github.io/speech-booth/";
+  var storageAvailable = true;
 
-  function setMode(next){
-    mode = next;
-    modeWordsBtn.setAttribute("aria-pressed", String(mode === "words"));
-    modeSentencesBtn.setAttribute("aria-pressed", String(mode === "sentences"));
+  function $(id){ return document.getElementById(id); }
+
+  function lsGet(key, fallback){
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e){
+      storageAvailable = false;
+      return fallback;
+    }
   }
-  modeWordsBtn.addEventListener("click", function(){ setMode("words"); });
-  modeSentencesBtn.addEventListener("click", function(){ setMode("sentences"); });
+  function lsSet(key, val){
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e){ storageAvailable = false; return false; }
+  }
+
+  function parseKey(k){ var p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(k, n){ var d = parseKey(k); d.setDate(d.getDate() + n); return todayKey(d); }
+  function dayNumber(k){ var p = k.split("-"); return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
+  function fmtLimit(sec){
+    if (!sec) return "no limit";
+    if (sec < 60) return sec + "s";
+    if (sec % 60 === 0) return (sec / 60) + " min";
+    return Math.floor(sec / 60) + ":" + pad2(sec % 60);
+  }
+  function fmtMinutes(sec){
+    var m = sec / 60;
+    return (m < 10 ? m.toFixed(1) : String(Math.round(m)));
+  }
+
+  var settings = lsGet(SETTINGS_KEY, {});
+  if (!settings || typeof settings !== "object") settings = {};
+  function saveSettings(){ lsSet(SETTINGS_KEY, settings); }
+
+  var toastEl = $("toast");
+  var toastQueue = [];
+  var toastBusy = false;
+  function toast(msg){
+    toastQueue.push(msg);
+    if (!toastBusy) nextToast();
+  }
+  function nextToast(){
+    var m = toastQueue.shift();
+    if (!m){ toastBusy = false; toastEl.classList.remove("show"); return; }
+    toastBusy = true;
+    toastEl.textContent = m;
+    toastEl.classList.add("show");
+    setTimeout(nextToast, 3200);
+  }
+
+  /* ================= Content banks ================= */
+  var FW = {
+    PREP: "PREP — Point → Reason → Example → Point",
+    STAR: "STAR — Situation → Task → Action → Result",
+    WSN: "What / So What / Now What — what happened → why it matters → what's next",
+    PPF: "Past / Present / Future — where it was → where it is → where it's going",
+    PSB: "Problem / Solution / Benefit — the pain → your fix → why it's worth it",
+    R3: "Rule of Three — group your points into exactly three",
+    SBR: "Signpost → body → recap — \"Two things on this… so, bottom line…\""
+  };
+
+  var WHEEL = [
+    { id:"opinion", name:"Opinion", fw:"PREP", limit:60, topics:[
+      "Should every workplace move to a four-day week?",
+      "Is working from home better than working in an office?",
+      "Do social media platforms do more good than harm?",
+      "Should homework be abolished?",
+      "Is it better to specialize or to be a generalist?",
+      "Are big cities better places to live than small towns?",
+      "Should tipping be replaced by higher wages?",
+      "Is failure the best teacher?",
+      "Should school start later in the morning?",
+      "Is it ever okay to read the last page of a book first?" ]},
+    { id:"story", name:"Story", fw:"STAR", limit:90, topics:[
+      "Tell about a time you changed your mind.",
+      "Describe a small mistake that taught you something big.",
+      "Tell about the best advice you ever received.",
+      "Share a moment when you felt completely out of your depth.",
+      "Tell about a time someone surprised you with kindness.",
+      "Describe the first time you were truly proud of yourself.",
+      "Tell about a trip that did not go as planned.",
+      "Share a challenge you thought you couldn't handle.",
+      "Describe a teacher or mentor who stuck with you.",
+      "Tell about a time you had to start something from scratch." ]},
+    { id:"explain", name:"Explain", fw:"SBR", limit:60, topics:[
+      "Explain how a web page gets from the internet to your screen.",
+      "Explain your job to a ten-year-old.",
+      "Explain why the sky is blue.",
+      "Explain how to cook your favorite meal.",
+      "Explain what makes a good teammate.",
+      "Explain how compound interest works.",
+      "Explain a hobby to someone who has never tried it.",
+      "Explain why sleep matters.",
+      "Explain how to get to the nearest airport without using a map.",
+      "Explain the rules of a game you love." ]},
+    { id:"persuade", name:"Persuade", fw:"PSB", limit:60, topics:[
+      "Convince a friend to try a new hobby.",
+      "Persuade your team to adopt one new habit.",
+      "Sell a glass of tap water to someone holding a bottle of water.",
+      "Convince a stranger to visit your hometown.",
+      "Persuade a manager to fund a small idea of yours.",
+      "Convince a friend to read your favorite book.",
+      "Persuade your neighbors to start a community garden.",
+      "Convince someone to take a walk every day.",
+      "Persuade a skeptic that learning a second language is worth it.",
+      "Pitch a brand-new holiday everyone should celebrate." ]},
+    { id:"describe", name:"Describe", fw:"R3", limit:45, topics:[
+      "Describe your ideal Saturday from start to finish.",
+      "Describe the room you're in for someone who cannot see it.",
+      "Describe a place that feels like home.",
+      "Describe the taste of your favorite food without naming it.",
+      "Describe a person you admire.",
+      "Describe the sounds of your morning.",
+      "Describe a city you'd love to visit, and why.",
+      "Describe a perfect meal.",
+      "Describe the most useful object you own.",
+      "Describe a season to someone who has never experienced it." ]},
+    { id:"whatif", name:"What if", fw:"PREP", limit:60, topics:[
+      "What if you could speak any language fluently tomorrow?",
+      "What if every day had one extra hour?",
+      "What if your city banned cars for a month?",
+      "What if you were invited to give a talk on anything you like?",
+      "What if you could meet your future self for five minutes?",
+      "What if you had to live without your phone for a year?",
+      "What if you could master any skill instantly?",
+      "What if every meeting had to end in ten minutes?",
+      "What if you could redesign school from scratch?",
+      "What if you woke up as the boss for a day?" ]}
+  ];
+
+  var ELEVATOR = [
+    "Introduce yourself to a stranger at a conference.",
+    "Pitch your dream project in one breath.",
+    "Explain what you do and why it matters.",
+    "Pitch an app that fixes an everyday annoyance.",
+    "Describe your biggest strength, with one example.",
+    "Sell your favorite local business to a tourist.",
+    "Pitch yourself for a role you want.",
+    "Explain your hobby so well someone wants to try it.",
+    "Pitch a product you couldn't live without.",
+    "Present your team's mission in thirty seconds."
+  ];
+
+  var STORY_EXTRA = [
+    "Tell the story of how you ended up where you are today.",
+    "Tell about the best day you've had in the past year.",
+    "Describe a moment that made you laugh until you couldn't stop.",
+    "Tell about a person who changed your direction.",
+    "Share a time you were nervous and did it anyway."
+  ];
+  var STORY = WHEEL[1].topics.concat(STORY_EXTRA);
+
+  var SCENARIOS = [
+    { id:"interview", name:"Job interview", blurb:"Answer the questions you'll actually be asked.", limit:90, fw:"STAR",
+      tips:["Lead with the headline, then back it up.","Use one concrete result with a number if you can.","Finish by tying it to the role you want."],
+      prompts:["Tell me about yourself.","Why do you want this role?","Describe a time you handled a conflict at work.","What's your biggest weakness, and what are you doing about it?","Tell me about a project you're proud of.","Where do you see yourself in five years?"] },
+    { id:"toast", name:"Toast or tribute", blurb:"Raise a glass and say it well.", limit:60, fw:"R3",
+      tips:["Keep it short — under a minute lands best.","One specific story beats five compliments.","End by clearly inviting everyone to raise a glass."],
+      prompts:["Give a toast for your best friend's wedding.","Toast a colleague who is retiring.","Raise a glass for a parent's birthday.","Congratulate a sibling who just graduated.","Thank the host at a dinner party."] },
+    { id:"pitch", name:"Sales pitch", blurb:"Make the case for an idea or product.", limit:60, fw:"PSB",
+      tips:["Start with the customer's pain, not your product.","Make the benefit concrete and measurable.","Finish with one clear next step."],
+      prompts:["Pitch a subscription service for fresh herbs.","Pitch an app that finds you a quiet place to work.","Pitch a four-day trial of a new team habit.","Pitch a product you use every day to someone who doesn't know it.","Pitch a community event that brings neighbors together."] },
+    { id:"intro", name:"Self-introduction", blurb:"A confident 30-second hello.", limit:30, fw:"PPF",
+      tips:["Say your name and one memorable thing.","Keep it to three beats: past, present, future.","Smile with your voice — and slow down."],
+      prompts:["Introduce yourself at a networking event.","Introduce yourself to a brand-new team.","Open a class presentation by saying who you are.","Introduce yourself on a video call with new clients.","Introduce the guest speaker to the audience."] },
+    { id:"update", name:"Team update", blurb:"Status, wins and blockers — briefly.", limit:90, fw:"WSN",
+      tips:["Lead with the conclusion: on track, at risk or blocked.","Name the one thing you need from the group.","Stop when you're done — don't pad."],
+      prompts:["Give a project status update (real or imagined).","Share one win and one blocker from this week.","Update leadership on a delayed deliverable.","Report the results of last week's experiment.","Explain next week's priorities."] },
+    { id:"hard", name:"Difficult conversation", blurb:"Say the hard thing clearly and kindly.", limit:60, fw:"PREP",
+      tips:["Start with the facts, not accusations.","Name the impact on you or the team.","Offer a path forward — end with a question."],
+      prompts:["Tell a colleague their missed deadlines are affecting you.","Decline a request without damaging the relationship.","Give constructive feedback to a teammate.","Ask your manager for a raise.","Apologize for a mistake that cost others time."] }
+  ];
+
+  var SUBJECTS = ["why sleep matters","learning to cook","the future of cities","teamwork","saving money","kindness at work","your hometown","volunteering","curiosity","public speaking itself"];
+
+  var HOOKS = [
+    { type:"open", name:"The question", how:"Ask something your audience can't help answering in their head.", ex:"When did you last say something out loud and truly mean every word?" },
+    { type:"open", name:"The bold claim", how:"Open with a slightly provocative statement, then earn it.", ex:"Most meetings are decided in the first ninety seconds." },
+    { type:"open", name:"Straight into a scene", how:"One sentence, one specific detail — drop into the middle of a moment.", ex:"Last Tuesday at 6:40 a.m., my train left without me." },
+    { type:"open", name:"The contrast", how:"Set two things side by side so the gap is obvious.", ex:"We spend hours polishing slides and seconds planning our first sentence." },
+    { type:"open", name:"Imagine…", how:"Invite people to picture something vivid and slightly unusual.", ex:"Imagine every email you send this week being read aloud to the whole office." },
+    { type:"open", name:"The promise", how:"Tell them exactly what they'll get and how long it takes.", ex:"Three minutes from now, you'll have one trick for never losing your place." },
+    { type:"open", name:"The pause", how:"Walk to the center, say nothing for three seconds, then begin.", ex:"(three seconds of silence) …Now that I have your attention." },
+    { type:"open", name:"The confession", how:"Admit a flaw — it builds trust fast.", ex:"I used to be so afraid of microphones that I once hid in a coat closet." },
+    { type:"close", name:"The call-back", how:"Return to your opening line, now with new meaning.", ex:"So, that train I missed? I'm glad it left — it taught me to be early." },
+    { type:"close", name:"The call to action", how:"Ask for one specific, small next step.", ex:"This week, before your next meeting, write down your first sentence." },
+    { type:"close", name:"The three-point recap", how:"Repeat your three ideas in a single breath.", ex:"Clarity, courage and a pause — that's the whole recipe." },
+    { type:"close", name:"The quiet line", how:"Slow down, drop your volume and end on your shortest sentence.", ex:"Say less. Mean it." },
+    { type:"close", name:"Full circle", how:"Finish the story you started at the beginning.", ex:"And when the door finally opened, I walked in — on time." }
+  ];
+
+  var WARMUP = [
+    { name:"Breathe", sec:30, text:"Breathe in through your nose for 4, hold for 4, then out slowly through pursed lips for 6. Keep your shoulders low." },
+    { name:"Hum & siren", sec:20, text:"Hum on “mmm”, then glide from low to high and back, like a quiet siren. Feel it buzz in your lips." },
+    { name:"Lip trill", sec:20, text:"Blow air through relaxed lips (“brrr”) while gliding up and down. If it stops, relax your face and try again." },
+    { name:"Mouth shapes", sec:20, text:"Open wide and exaggerate each vowel slowly: ee – eh – ah – oh – oo. Repeat five times." },
+    { name:"Twister, slow to fast", sec:30, text:"", twister:true }
+  ];
+
+  /* ================= Daily challenge ================= */
+  function dailyFor(key){
+    var dn = dayNumber(key);
+    var all = [];
+    WHEEL.forEach(function(w){ w.topics.forEach(function(t){ all.push({ w:w, topic:t }); }); });
+    var item = all[(dn * 7) % all.length];
+    return {
+      key: key,
+      cat: item.w.name,
+      fw: item.w.fw,
+      limit: item.w.limit,
+      topic: item.topic,
+      word: WORDS[(dn * 11) % WORDS.length],
+      twister: TWISTERS[(dn * 5) % TWISTERS.length].t
+    };
+  }
+
+  /* ================= Prompt modes ================= */
+  var MODES = {
+    read: { limit:0, prep:0, generate:"Generate",
+      explain:"Read the word or sentence out loud to sharpen articulation. No time limit — stop whenever you like.",
+      placeholder:"Press Generate for something to read aloud." },
+    elevator: { limit:30, prep:0, generate:"New pitch prompt",
+      explain:"30 seconds to pitch or introduce something. Recording stops by itself when time is up.",
+      placeholder:"Press the button for a 30-second pitch topic." },
+    impromptu: { limit:60, prep:10, generate:"Spin the wheel",
+      explain:"Spin the wheel for a topic, take 10 seconds to think, then speak for 60 seconds.",
+      placeholder:"Spin the wheel to get a topic." },
+    story: { limit:120, prep:5, generate:"New story prompt",
+      explain:"Tell a story in 2 minutes. You get 5 seconds to collect your thoughts first.",
+      placeholder:"Press the button for a story prompt." }
+  };
+
+  var mode = "read";           // read | elevator | impromptu | story | null (external: daily/scenario/opener)
+  var readSub = "words";       // words | sentences | twisters
+  var lastPrompt = "";
+  var cur = { kind:"read", title:"Read aloud", cue:"", hint:"", source:"mode" };
+
+  var cueText = $("cue-text");
+  var cueMeta = $("cue-meta");
+  var cueHint = $("cue-hint");
+  var generateBtn = $("generate-btn");
+  var limitSelect = $("limit-select");
+  var prepSelect = $("prep-select");
+  var modeExplain = $("mode-explain");
+  var readSubEl = $("read-sub");
+  var wheelWrap = $("wheel-wrap");
+  var modeButtons = { read:$("mode-read"), elevator:$("mode-elevator"), impromptu:$("mode-impromptu"), story:$("mode-story") };
+  var readSubButtons = { words:$("mode-words"), sentences:$("mode-sentences"), twisters:$("mode-twisters") };
 
   function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function pickFresh(arr, getText){
+    var g = getText || function(v){ return v; };
+    var x = pick(arr), tries = 0;
+    while (g(x) === lastPrompt && arr.length > 1 && tries++ < 20) x = pick(arr);
+    lastPrompt = g(x);
+    return x;
+  }
+
+  function setSelectValue(sel, val){ sel.value = String(val); }
+  function getLimitSec(){ return parseInt(limitSelect.value, 10) || 0; }
+  function getPrepSec(){ return parseInt(prepSelect.value, 10) || 0; }
+
+  function busy(){ return state === "requesting" || state === "counting" || state === "recording"; }
+  function guardBusy(){
+    if (busy()){ toast("Finish or cancel your current take first."); return true; }
+    return false;
+  }
+
+  function kindForMode(){
+    if (mode === "read") return readSub === "twisters" ? "twister" : "read";
+    return mode;
+  }
+
+  function applyModeUI(){
+    Object.keys(modeButtons).forEach(function(k){ modeButtons[k].setAttribute("aria-pressed", String(mode === k)); });
+    Object.keys(readSubButtons).forEach(function(k){ readSubButtons[k].setAttribute("aria-pressed", String(readSub === k)); });
+    readSubEl.hidden = mode !== "read";
+    wheelWrap.hidden = mode !== "impromptu";
+    if (mode){
+      generateBtn.hidden = false;
+      generateBtn.textContent = MODES[mode].generate;
+      modeExplain.textContent = MODES[mode].explain;
+    } else {
+      generateBtn.hidden = !cur.regen;
+      generateBtn.textContent = "Another prompt";
+      modeExplain.textContent = cur.explain || "";
+    }
+    if (mode === "impromptu") drawWheel();
+  }
+
+  function resetCue(){
+    cur = { kind:kindForMode(), title: mode === "read" ? "Read aloud" : (mode.charAt(0).toUpperCase() + mode.slice(1)), cue:"", hint:"", source:"mode" };
+    cueText.classList.add("placeholder");
+    cueText.textContent = MODES[mode].placeholder;
+    cueMeta.textContent = "";
+    cueHint.textContent = "";
+    syncRecordUI();
+  }
+
+  function selectMode(next){
+    mode = next;
+    setSelectValue(limitSelect, MODES[next].limit);
+    setSelectValue(prepSelect, MODES[next].prep);
+    resetCue();
+    applyModeUI();
+  }
+
+  function showCue(c){
+    cur = c;
+    cueText.classList.remove("placeholder");
+    cueText.textContent = c.cue;
+    cueMeta.textContent = c.meta || "";
+    cueHint.textContent = c.hint ? (c.hintLabel !== undefined ? c.hintLabel : "Try: ") + c.hint : "";
+    syncRecordUI();
+  }
+
+  function startExternal(c, limit, prep){
+    if (guardBusy()) return;
+    mode = null;
+    setSelectValue(limitSelect, limit);
+    setSelectValue(prepSelect, prep);
+    cur = c;
+    applyModeUI();
+    showCue(c);
+    showTab("practice");
+  }
+
+  modeButtons.read.addEventListener("click", function(){ if (!guardBusy()) selectMode("read"); });
+  modeButtons.elevator.addEventListener("click", function(){ if (!guardBusy()) selectMode("elevator"); });
+  modeButtons.impromptu.addEventListener("click", function(){ if (!guardBusy()) selectMode("impromptu"); });
+  modeButtons.story.addEventListener("click", function(){ if (!guardBusy()) selectMode("story"); });
+  Object.keys(readSubButtons).forEach(function(k){
+    readSubButtons[k].addEventListener("click", function(){
+      if (guardBusy()) return;
+      readSub = k;
+      if (mode !== "read") selectMode("read"); else { resetCue(); applyModeUI(); }
+    });
+  });
+  limitSelect.addEventListener("change", syncRecordUI);
+  prepSelect.addEventListener("change", syncRecordUI);
 
   function generatePrompt(){
-    cueText.classList.remove("placeholder");
-    if (mode === "words"){
-      var w = pick(WORDS);
-      while (w === lastPrompt && WORDS.length > 1) w = pick(WORDS);
-      lastPrompt = w;
-      cueText.textContent = w;
-      cueMeta.textContent = w.length + " characters";
-    } else {
-      var s = pick(SENTENCES);
-      while (s.t === lastPrompt && SENTENCES.length > 1) s = pick(SENTENCES);
-      lastPrompt = s.t;
-      cueText.textContent = s.t;
-      var wc = s.t.trim().split(/\s+/).length;
-      cueMeta.textContent = wc + " words · " + s.len + " length";
+    if (spinning || guardBusy()) return;
+    if (mode === null){
+      if (cur.regen) showCue(cur.regen());
+      return;
+    }
+    if (mode === "read"){
+      if (readSub === "words"){
+        var w = pickFresh(WORDS);
+        showCue({ kind:"read", title:"Read aloud · word", cue:w, meta:w.length + " characters", hint:"", source:"mode" });
+      } else if (readSub === "sentences"){
+        var s = pickFresh(SENTENCES, function(v){ return v.t; });
+        showCue({ kind:"read", title:"Read aloud · sentence", cue:s.t, meta:s.t.trim().split(/\s+/).length + " words · " + s.len + " length", hint:"", source:"mode" });
+      } else {
+        var tw = pickFresh(TWISTERS, function(v){ return v.t; });
+        showCue({ kind:"twister", title:"Tongue twister", cue:tw.t, meta:tw.level + " twister — slow first, then faster", hint:"", source:"mode" });
+      }
+    } else if (mode === "elevator"){
+      var e = pickFresh(ELEVATOR);
+      showCue({ kind:"elevator", title:"Elevator pitch", cue:e, meta:"elevator pitch", hint:FW.PPF, source:"mode" });
+    } else if (mode === "impromptu"){
+      spinWheel();
+    } else if (mode === "story"){
+      var st = pickFresh(STORY);
+      showCue({ kind:"story", title:"Story", cue:st, meta:"tell it as a story", hint:FW.STAR, source:"mode" });
     }
   }
   generateBtn.addEventListener("click", generatePrompt);
 
-  /* ================= Recorder ================= */
-  var recordBtn = document.getElementById("record-btn");
-  var timerEl = document.getElementById("timer");
-  var deckStatus = document.getElementById("deck-status");
-  var waveformCanvas = document.getElementById("waveform");
-  var waveCtx = waveformCanvas.getContext("2d");
-  var playbackRow = document.getElementById("playback-row");
-  var playbackEl = document.getElementById("playback");
-  var rerecordBtn = document.getElementById("rerecord-btn");
-  var downloadBtn = document.getElementById("download-btn");
-  var downloadNote = document.getElementById("download-note");
-  var micNote = document.getElementById("mic-note");
-  var analyzeBtn = document.getElementById("analyze-btn");
-  var analyzeEmpty = document.getElementById("analyze-empty");
+  /* ---- topic wheel ---- */
+  var wheelCanvas = $("wheel");
+  var wheelCtx = wheelCanvas.getContext("2d");
+  var wheelAngle = 0;
+  var spinning = false;
+  var WHEEL_COLORS = ["#e2a33b","#4fa491","#e2685c","#c9a96a","#6fb7a6","#c97a5a"];
 
-  var state = "idle"; // idle | requesting | recording | stopped
+  function drawWheel(){
+    var size = wheelCanvas.width, r = size / 2, n = WHEEL.length, seg = Math.PI * 2 / n;
+    var cs = getComputedStyle(document.documentElement);
+    var wellColor = cs.getPropertyValue("--well").trim() || "#0f0d08";
+    var borderColor = cs.getPropertyValue("--border-strong").trim() || "#555";
+    wheelCtx.clearRect(0, 0, size, size);
+    wheelCtx.save();
+    wheelCtx.translate(r, r);
+    wheelCtx.rotate(wheelAngle);
+    for (var i = 0; i < n; i++){
+      wheelCtx.beginPath();
+      wheelCtx.moveTo(0, 0);
+      wheelCtx.arc(0, 0, r - 8, i * seg, (i + 1) * seg);
+      wheelCtx.closePath();
+      wheelCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      wheelCtx.fill();
+      wheelCtx.lineWidth = 3;
+      wheelCtx.strokeStyle = wellColor;
+      wheelCtx.stroke();
+      wheelCtx.save();
+      wheelCtx.rotate((i + 0.5) * seg);
+      wheelCtx.fillStyle = "#1a1206";
+      wheelCtx.font = "700 30px 'Work Sans', sans-serif";
+      wheelCtx.textAlign = "right";
+      wheelCtx.textBaseline = "middle";
+      wheelCtx.fillText(WHEEL[i].name, r - 34, 0);
+      wheelCtx.restore();
+    }
+    wheelCtx.restore();
+    wheelCtx.beginPath();
+    wheelCtx.arc(r, r, 40, 0, Math.PI * 2);
+    wheelCtx.fillStyle = wellColor;
+    wheelCtx.fill();
+    wheelCtx.lineWidth = 4;
+    wheelCtx.strokeStyle = borderColor;
+    wheelCtx.stroke();
+  }
+
+  function landWheel(idx){
+    var w = WHEEL[idx];
+    var topic = pickFresh(w.topics);
+    showCue({ kind:"impromptu", title:"Impromptu · " + w.name, cue:topic, meta:w.name + " topic", hint:FW[w.fw], source:"mode" });
+  }
+
+  function spinWheel(){
+    if (spinning) return;
+    var n = WHEEL.length, seg = Math.PI * 2 / n;
+    var idx = Math.floor(Math.random() * n);
+    var target = -Math.PI / 2 - (idx + 0.5) * seg;
+    var base = wheelAngle;
+    var delta = (((target - base) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    var total = delta + Math.PI * 2 * (4 + Math.floor(Math.random() * 2));
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce){
+      wheelAngle = base + total;
+      drawWheel();
+      landWheel(idx);
+      return;
+    }
+    spinning = true;
+    generateBtn.disabled = true;
+    var t0 = performance.now(), dur = 2600;
+    function step(now){
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      wheelAngle = base + total * e;
+      drawWheel();
+      if (p < 1){ requestAnimationFrame(step); }
+      else {
+        spinning = false;
+        generateBtn.disabled = false;
+        landWheel(idx);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ================= Recorder ================= */
+  var recordBtn = $("record-btn");
+  var timerEl = $("timer");
+  var deckStatus = $("deck-status");
+  var waveformCanvas = $("waveform");
+  var waveCtx = waveformCanvas.getContext("2d");
+  var playbackRow = $("playback-row");
+  var playbackEl = $("playback");
+  var rerecordBtn = $("rerecord-btn");
+  var downloadBtn = $("download-btn");
+  var downloadNote = $("download-note");
+  var micNote = $("mic-note");
+  var analyzeBtn = $("analyze-btn");
+  var analyzeEmpty = $("analyze-empty");
+  var ringFg = $("ring-fg");
+  var skipPrepBtn = $("skip-prep-btn");
+  var chkCountdown = $("countdown-chk");
+  var cueEcho = $("cue-echo");
+  var ceLabel = $("ce-label");
+  var ceText = $("ce-text");
+  var recordSub = $("record-sub");
+  var reviewBox = $("review-box");
+  var reviewNote = $("review-note");
+  var practiceTabBtn = null; // set once the tab bar is wired
+
+  var state = "idle"; // idle | requesting | counting | recording | stopped
   var stream = null;
   var mediaRecorder = null;
   var chunks = [];
   var recordedBlob = null;
   var recordedAudioBuffer = null;
   var timerHandle = null;
+  var leadTimer = null;
+  var skipPhase = null;
   var startTs = 0;
   var elapsedMs = 0;
   var audioCtx = null;
   var analyser = null;
   var rafId = null;
+  var snap = null;               // snapshot of what the current take is about
+  var currentSessionId = null;   // id of the session saved for the current take
 
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var recognition = null;
@@ -897,11 +1923,36 @@
   var finalChunks = []; // {text, atMs, words}
   var interimText = "";
 
+  var RING_C = 2 * Math.PI * 38;
+  ringFg.style.strokeDasharray = String(RING_C);
+  function setRing(frac, cls){
+    ringFg.style.strokeDashoffset = String(RING_C * (1 - Math.max(0, Math.min(1, frac))));
+    ringFg.setAttribute("class", "ring-fg" + (cls ? " " + cls : ""));
+  }
+  setRing(0);
+
+  function setState(next){
+    state = next;
+    if (practiceTabBtn) practiceTabBtn.classList.toggle("rec", next === "recording" || next === "counting");
+  }
+
   function fmtTime(ms){
     var totalSec = Math.floor(ms / 1000);
     var m = Math.floor(totalSec / 60);
     var s = totalSec % 60;
     return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function syncRecordUI(){
+    if (cur && cur.cue){
+      cueEcho.hidden = false;
+      ceLabel.textContent = cur.title || "Prompt";
+      ceText.textContent = cur.cue;
+    } else {
+      cueEcho.hidden = true;
+    }
+    var lim = getLimitSec();
+    recordSub.textContent = lim ? "auto-stops at " + fmtTime(lim * 1000) : "2–3 minutes or more";
   }
 
   function resizeCanvas(){
@@ -913,8 +1964,9 @@
   }
 
   function drawIdleWave(){
-    resizeCanvas();
     var rect = waveformCanvas.getBoundingClientRect();
+    if (!rect.width) return;
+    resizeCanvas();
     waveCtx.clearRect(0, 0, rect.width, 64);
     waveCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--border-strong");
     waveCtx.lineWidth = 1;
@@ -957,7 +2009,10 @@
   }
 
   drawIdleWave();
-  window.addEventListener("resize", function(){ if (state !== "recording") drawIdleWave(); });
+  window.addEventListener("resize", function(){
+    if (state !== "recording") drawIdleWave();
+    drawPaceMap();
+  });
 
   function setupRecognition(){
     if (!SR) return null;
@@ -990,9 +2045,27 @@
 
   function startTimer(){
     startTs = Date.now();
+    var limitMs = snap && snap.limitSec ? snap.limitSec * 1000 : 0;
+    var twoMinNoted = false;
     timerHandle = setInterval(function(){
       elapsedMs = Date.now() - startTs;
+      if (limitMs && elapsedMs >= limitMs){
+        timerEl.textContent = fmtTime(limitMs);
+        stopRecording();
+        return;
+      }
       timerEl.textContent = fmtTime(elapsedMs);
+      if (limitMs){
+        var left = limitMs - elapsedMs;
+        setRing(elapsedMs / limitMs, left <= 10000 ? "warn" : "");
+        if (left <= 10000) deckStatus.textContent = "Recording… " + Math.ceil(left / 1000) + "s left";
+      } else {
+        setRing((elapsedMs % 60000) / 60000, "free");
+        if (!twoMinNoted && elapsedMs >= 120000){
+          twoMinNoted = true;
+          deckStatus.textContent = "2-minute mark reached ✓ — stop whenever you're ready";
+        }
+      }
     }, 250);
   }
   function stopTimer(){
@@ -1001,78 +2074,165 @@
 
   function startRecording(){
     if (state !== "idle" && state !== "stopped") return;
-    state = "requesting";
+    setState("requesting");
     deckStatus.textContent = "Requesting microphone access…";
     recordBtn.disabled = true;
     micNote.textContent = "";
     micNote.classList.remove("warn");
 
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(s){
-      stream = s;
-      chunks = [];
-      finalChunks = [];
-      interimText = "";
-      recordedBlob = null;
-      recordedAudioBuffer = null;
-      playbackRow.style.display = "none";
-
-      var mimeType = "";
-      var candidates = ["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"];
-      for (var i = 0; i < candidates.length; i++){
-        if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])){
-          mimeType = candidates[i]; break;
-        }
-      }
-      try {
-        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
-      } catch(e){
-        mediaRecorder = new MediaRecorder(stream);
-      }
-
-      mediaRecorder.ondataavailable = function(e){ if (e.data && e.data.size > 0) chunks.push(e.data); };
-      mediaRecorder.onstop = function(){
-        recordedBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
-        var url = URL.createObjectURL(recordedBlob);
-        playbackEl.src = url;
-        playbackRow.style.display = "flex";
-        analyzeBtn.disabled = false;
-        analyzeEmpty.style.display = "none";
-      };
-
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      var source = audioCtx.createMediaStreamSource(stream);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 1024;
-      source.connect(analyser);
-
-      mediaRecorder.start();
-      state = "recording";
-      recordBtn.dataset.state = "recording";
-      recordBtn.setAttribute("aria-label", "Stop recording");
-      recordBtn.disabled = false;
-      deckStatus.textContent = "Recording… speak naturally";
-      startTimer();
-      drawLiveWave();
-
-      if (SR){
-        recognition = setupRecognition();
-        recognitionActive = true;
-        try { recognition.start(); } catch(e){ /* ignore */ }
-      } else {
-        micNote.textContent = "Live transcription isn't supported in this browser, so pace/filler/transcript metrics will be unavailable — audio-based metrics will still work. Try Chrome or Edge for full analysis.";
-      }
-    }).catch(function(err){
-      state = "idle";
+    function fail(msg){
+      setState("idle");
       recordBtn.disabled = false;
       deckStatus.textContent = "Idle — press to arm the mic";
       micNote.classList.add("warn");
-      micNote.textContent = "Microphone access failed (" + (err && err.message ? err.message : "permission denied") + "). Allow microphone access and try again.";
+      micNote.textContent = "Microphone access failed (" + msg + "). Allow microphone access and try again.";
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      fail("this page isn't allowed to use the microphone — open it over https");
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function(s){
+      stream = s;
+      beginLeadIn();
+    }).catch(function(err){
+      fail(err && err.message ? err.message : "permission denied");
     });
+  }
+
+  function beginLeadIn(){
+    setState("counting");
+    recordBtn.disabled = false;
+    recordBtn.dataset.state = "counting";
+    recordBtn.setAttribute("aria-label", "Cancel countdown");
+    var phases = [];
+    var prep = getPrepSec();
+    if (prep) phases.push({ label:"Prep — think about how you'll open", sec:prep, skippable:true });
+    if (chkCountdown.checked) phases.push({ label:"Get ready…", sec:3 });
+    if (!phases.length){ actuallyStart(); return; }
+    var i = 0;
+    function runPhase(){
+      if (state !== "counting") return;
+      if (i >= phases.length){ actuallyStart(); return; }
+      var ph = phases[i];
+      var endAt = Date.now() + ph.sec * 1000;
+      skipPrepBtn.hidden = !ph.skippable;
+      deckStatus.textContent = ph.label;
+      function tick(){
+        var leftMs = endAt - Date.now();
+        if (leftMs <= 0){
+          clearInterval(leadTimer); leadTimer = null;
+          i++; runPhase();
+          return;
+        }
+        timerEl.textContent = String(Math.ceil(leftMs / 1000));
+        setRing(1 - leftMs / (ph.sec * 1000), "prep");
+      }
+      skipPhase = function(){
+        clearInterval(leadTimer); leadTimer = null;
+        i++; runPhase();
+      };
+      leadTimer = setInterval(tick, 100);
+      tick();
+    }
+    runPhase();
+  }
+
+  function cancelLeadIn(){
+    if (leadTimer){ clearInterval(leadTimer); leadTimer = null; }
+    skipPhase = null;
+    skipPrepBtn.hidden = true;
+    if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    setState("idle");
+    recordBtn.dataset.state = "idle";
+    recordBtn.setAttribute("aria-label", "Start recording");
+    timerEl.textContent = "00:00";
+    deckStatus.textContent = "Idle — press to arm the mic";
+    setRing(0);
+  }
+
+  skipPrepBtn.addEventListener("click", function(){ if (state === "counting" && skipPhase) skipPhase(); });
+
+  function actuallyStart(){
+    skipPrepBtn.hidden = true;
+    skipPhase = null;
+    chunks = [];
+    finalChunks = [];
+    interimText = "";
+    recordedBlob = null;
+    recordedAudioBuffer = null;
+    playbackRow.style.display = "none";
+    reviewBox.hidden = true;
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = "Analyze recording";
+    analyzeEmpty.style.display = "block";
+    $("analyze-results").style.display = "none";
+    currentSessionId = null;
+    lastPace = null;
+    snap = {
+      kind: cur.kind || "read",
+      title: cur.title || "Free practice",
+      cue: cur.cue || "",
+      scenarioId: cur.scenarioId || null,
+      limitSec: getLimitSec()
+    };
+
+    var mimeType = "";
+    var candidates = ["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"];
+    for (var i = 0; i < candidates.length; i++){
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(candidates[i])){
+        mimeType = candidates[i]; break;
+      }
+    }
+    try {
+      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType: mimeType }) : new MediaRecorder(stream);
+    } catch(e){
+      mediaRecorder = new MediaRecorder(stream);
+    }
+
+    mediaRecorder.ondataavailable = function(e){ if (e.data && e.data.size > 0) chunks.push(e.data); };
+    mediaRecorder.onstop = function(){
+      recordedBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      var url = URL.createObjectURL(recordedBlob);
+      playbackEl.src = url;
+      playbackRow.style.display = "flex";
+      analyzeBtn.disabled = false;
+      analyzeEmpty.style.display = "none";
+      finalizeSession();
+    };
+
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    var source = audioCtx.createMediaStreamSource(stream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+
+    mediaRecorder.start();
+    setState("recording");
+    recordBtn.dataset.state = "recording";
+    recordBtn.setAttribute("aria-label", "Stop recording");
+    recordBtn.disabled = false;
+    timerEl.textContent = "00:00";
+    deckStatus.textContent = snap.limitSec
+      ? "Recording… " + fmtLimit(snap.limitSec) + " limit"
+      : "Recording… speak naturally";
+    setRing(0, snap.limitSec ? "" : "free");
+    startTimer();
+    drawLiveWave();
+
+    if (SR){
+      recognition = setupRecognition();
+      recognitionActive = true;
+      try { recognition.start(); } catch(e){ /* ignore */ }
+    } else {
+      micNote.textContent = "Live transcription isn't supported in this browser, so pace/filler/transcript metrics will be unavailable — audio-based metrics will still work. Try Chrome or Edge for full analysis.";
+    }
   }
 
   function stopRecording(){
     if (state !== "recording") return;
-    state = "stopped";
+    setState("stopped");
+    elapsedMs = Date.now() - startTs;
+    if (snap && snap.limitSec) elapsedMs = Math.min(elapsedMs, snap.limitSec * 1000);
     recordBtn.dataset.state = "idle";
     recordBtn.setAttribute("aria-label", "Start recording");
     deckStatus.textContent = "Stopped — " + fmtTime(elapsedMs) + " captured";
@@ -1089,19 +2249,27 @@
 
   recordBtn.addEventListener("click", function(){
     if (state === "idle" || state === "stopped") startRecording();
+    else if (state === "counting") cancelLeadIn();
     else if (state === "recording") stopRecording();
   });
 
   rerecordBtn.addEventListener("click", function(){
     playbackRow.style.display = "none";
+    reviewBox.hidden = true;
     analyzeBtn.disabled = true;
     analyzeEmpty.style.display = "block";
-    document.getElementById("analyze-results").style.display = "none";
+    $("analyze-results").style.display = "none";
     timerEl.textContent = "00:00";
     deckStatus.textContent = "Idle — press to arm the mic";
     downloadNote.textContent = "";
-    state = "idle";
+    setRing(0);
+    setState("idle");
     startRecording();
+  });
+
+  chkCountdown.addEventListener("change", function(){
+    settings.countdown = chkCountdown.checked;
+    saveSettings();
   });
 
   function extFromMime(mime){
@@ -1112,13 +2280,10 @@
     return "webm";
   }
 
-  downloadBtn.addEventListener("click", function(){
-    if (!recordedBlob) return;
-    var ext = extFromMime(mediaRecorder && mediaRecorder.mimeType);
-    var fname = "speech-booth-" + todayKey() + "-" + Date.now() + "." + ext;
-
+  /* Save a Blob: via the Claude downloads API when inside Claude, else a normal download. */
+  function saveBlob(blob, fname, noteEl, btn){
     if (!window.claude || typeof window.claude.use !== "function"){
-      var url = URL.createObjectURL(recordedBlob);
+      var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url;
       a.download = fname;
@@ -1126,36 +2291,136 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-      downloadNote.textContent = "Saved as " + fname + " — check your browser's downloads.";
+      noteEl.textContent = "Saved as " + fname + " — check your browser's downloads.";
       return;
     }
-
-    downloadBtn.disabled = true;
-    downloadNote.textContent = "Saving…";
+    if (btn) btn.disabled = true;
+    noteEl.textContent = "Saving…";
+    var ext = fname.split(".").pop();
     window.claude.use("downloads").then(function(downloads){
       if (!downloads){
-        downloadNote.textContent = "Downloads aren't available in this environment. Right-click the player above and use \"Save Audio As…\" instead, if your browser offers it.";
+        noteEl.textContent = "Downloads aren't available in this environment.";
         return;
       }
-      return downloads.save({ filename: fname, data: recordedBlob }).then(function(){
-        downloadNote.textContent = "Saved as " + fname + " — check your browser's downloads.";
+      return downloads.save({ filename: fname, data: blob }).then(function(){
+        noteEl.textContent = "Saved as " + fname + " — check your browser's downloads.";
       });
     }).catch(function(err){
       var code = err && err.code;
       var msg;
-      if (code === "rejected_extension") msg = "This browser recorded in a format (." + ext + ") that can't be saved directly — try Chrome or Edge.";
-      else if (code === "too_large") msg = "That recording is over 16MB — try a shorter take.";
+      if (code === "rejected_extension") msg = "This file format (." + ext + ") can't be saved directly here — try Chrome or Edge.";
+      else if (code === "too_large") msg = "That file is over 16MB — try a shorter take.";
       else if (code === "declined") msg = "Download was declined.";
       else if (code === "rate_limited") msg = "A save prompt is already open — try again in a moment.";
-      else msg = "Couldn't save the recording (" + (code || "unavailable") + ").";
-      downloadNote.textContent = msg;
+      else msg = "Couldn't save the file (" + (code || "unavailable") + ").";
+      noteEl.textContent = msg;
     }).finally(function(){
-      downloadBtn.disabled = false;
+      if (btn) btn.disabled = false;
     });
+  }
+
+  downloadBtn.addEventListener("click", function(){
+    if (!recordedBlob) return;
+    var ext = extFromMime(mediaRecorder && mediaRecorder.mimeType);
+    var fname = "speech-booth-" + todayKey() + "-" + Date.now() + "." + ext;
+    saveBlob(recordedBlob, fname, downloadNote, downloadBtn);
   });
 
   if (!SR){
     micNote.textContent = "This browser doesn't support live speech recognition. Recording and audio-based analysis will still work; transcript, pace and filler-word metrics need Chrome or Edge.";
+  }
+
+  /* ---- sessions: one record per saved take (drives streaks, badges, weekly stats) ---- */
+  function loadSessions(){
+    var a = lsGet(SESSIONS_KEY, []);
+    return Array.isArray(a) ? a : [];
+  }
+  function saveSessions(a){
+    if (a.length > 2000) a = a.slice(a.length - 2000);
+    lsSet(SESSIONS_KEY, a);
+  }
+
+  function finalizeSession(){
+    currentSessionId = null;
+    var durSec = elapsedMs / 1000;
+    if (durSec < 5){
+      toast("That take was under 5 seconds, so it didn't count. Try a longer one.");
+      return;
+    }
+    var id = "s" + Date.now();
+    var sessions = loadSessions();
+    sessions.push({
+      id: id, ts: Date.now(), date: todayKey(),
+      durSec: Math.round(durSec * 10) / 10,
+      kind: snap.kind, title: snap.title,
+      scenarioId: snap.scenarioId, limitSec: snap.limitSec,
+      review: null, analyzed: false
+    });
+    saveSessions(sessions);
+    currentSessionId = id;
+    storeTakeAudio(recordedBlob, id, durSec);
+    resetReviewUI();
+    reviewBox.hidden = false;
+    if (snap.kind === "daily") toast("Daily challenge complete ✓");
+    checkBadges();
+    refreshChrome();
+  }
+
+  /* ---- self-review checklist ---- */
+  var REVIEW_KEYS = ["open","point","pause","close"];
+  function resetReviewUI(){
+    Array.prototype.forEach.call(reviewBox.querySelectorAll("input[data-rv]"), function(c){ c.checked = false; });
+    reviewNote.textContent = "";
+  }
+  Array.prototype.forEach.call(reviewBox.querySelectorAll("input[data-rv]"), function(c){
+    c.addEventListener("change", function(){
+      if (!currentSessionId) return;
+      var rv = {};
+      var n = 0;
+      REVIEW_KEYS.forEach(function(k){
+        var el = reviewBox.querySelector("input[data-rv=\"" + k + "\"]");
+        rv[k] = !!(el && el.checked);
+        if (rv[k]) n++;
+      });
+      var sessions = loadSessions();
+      for (var i = sessions.length - 1; i >= 0; i--){
+        if (sessions[i].id === currentSessionId){ sessions[i].review = n ? rv : null; break; }
+      }
+      saveSessions(sessions);
+      reviewNote.textContent = n === 0 ? "" : (n + " of 4 — " + (n === 4 ? "a complete take." : n >= 2 ? "good; pick one thing to add next time." : "start with an opening and a close."));
+      checkBadges();
+    });
+  });
+
+  /* ---- before/after audio store (IndexedDB) ---- */
+  function idbOpen(){
+    return new Promise(function(res, rej){
+      if (!window.indexedDB) return rej(new Error("no indexedDB"));
+      var r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore(IDB_STORE); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  function idbOp(txMode, fn){
+    return idbOpen().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction(IDB_STORE, txMode);
+        var req = fn(tx.objectStore(IDB_STORE));
+        tx.oncomplete = function(){ db.close(); res(req && req.result !== undefined ? req.result : undefined); };
+        tx.onerror = tx.onabort = function(){ db.close(); rej(tx.error); };
+      });
+    });
+  }
+  function idbPut(key, val){ return idbOp("readwrite", function(s){ return s.put(val, key); }); }
+  function idbGet(key){ return idbOp("readonly", function(s){ return s.get(key); }); }
+  function idbClear(){ return idbOp("readwrite", function(s){ return s.clear(); }); }
+
+  function storeTakeAudio(blob, id, durSec){
+    var rec = { id: id, blob: blob, ts: Date.now(), date: todayKey(), durSec: durSec };
+    idbPut("latest", rec).then(function(){ return idbGet("first"); }).then(function(f){
+      if (!f) return idbPut("first", rec);
+    }).then(function(){ renderBeforeAfter(); }).catch(function(){ /* storage unavailable: skip silently */ });
   }
 
   /* ================= Analysis ================= */
@@ -1489,15 +2754,21 @@
       var voicedRms = [], voicedHf = [], pitchEstimates = [];
       var pauseCount = 0, pauseTotalSec = 0, curPauseWins = 0;
       var minPauseWins = Math.max(1, Math.round((0.35 * resampled.sampleRate) / hop));
+      var paceSr = resampled.sampleRate;
+      var pacePauses = [], paceRuns = [], runStartWi = null;
 
-      windows.forEach(function(w){
+      windows.forEach(function(w, wi){
         var voiced = w.rms > threshold;
         if (voiced){
           voicedRms.push(w.rms);
           voicedHf.push(w.hfRatio);
+          if (runStartWi === null) runStartWi = wi;
           if (curPauseWins >= minPauseWins){
             pauseCount++;
             pauseTotalSec += curPauseWins * hop / resampled.sampleRate;
+            pacePauses.push({ start: (wi - curPauseWins) * hop / paceSr, end: wi * hop / paceSr });
+            if (runStartWi < wi - curPauseWins) paceRuns.push({ start: runStartWi * hop / paceSr, end: (wi - curPauseWins) * hop / paceSr });
+            runStartWi = wi;
           }
           curPauseWins = 0;
           var f0 = estimatePitch(resampled.data, w.start, winSize, resampled.sampleRate);
@@ -1509,7 +2780,13 @@
       if (curPauseWins >= minPauseWins){
         pauseCount++;
         pauseTotalSec += curPauseWins * hop / resampled.sampleRate;
+        var tailStart = windows.length - curPauseWins;
+        pacePauses.push({ start: tailStart * hop / paceSr, end: windows.length * hop / paceSr });
+        if (runStartWi !== null && runStartWi < tailStart) paceRuns.push({ start: runStartWi * hop / paceSr, end: tailStart * hop / paceSr });
+      } else if (runStartWi !== null){
+        paceRuns.push({ start: runStartWi * hop / paceSr, end: windows.length * hop / paceSr });
       }
+      lastPace = { duration: durationSec, env: buildEnvelope(windows, sortedRms), pauses: pacePauses, runs: paceRuns, fast: buildFast() };
 
       var volMean = mean(voicedRms);
       var volStdev = stdev(voicedRms);
@@ -1581,6 +2858,8 @@
         { caption: "Heuristic proxy from high-frequency energy in your voiced audio — crisper consonants score higher. Not a clinical measure." }
       ));
 
+      renderPace();
+
       /* ---- transcript ---- */
       if (hasTranscript){
         renderTranscript(fullTranscript);
@@ -1625,6 +2904,7 @@
       });
 
       saveHistoryRecord({
+        sessionId: currentSessionId,
         ts: Date.now(),
         date: todayKey(),
         durationSec: durationSec,
@@ -1635,7 +2915,15 @@
         pitchScore: expressivenessScore,
         artScore: articulationScore
       });
-      renderProgress();
+      if (currentSessionId){
+        var sess = loadSessions();
+        for (var si = sess.length - 1; si >= 0; si--){
+          if (sess[si].id === currentSessionId){ sess[si].analyzed = true; break; }
+        }
+        saveSessions(sess);
+      }
+      checkBadges();
+      refreshAll();
 
       analyzeBtn.disabled = false;
       analyzeBtn.textContent = "Re-analyze";
@@ -1654,13 +2942,11 @@
   analyzeBtn.addEventListener("click", runAnalysis);
 
   /* ================= Progress (daily history) ================= */
-  var HISTORY_KEY = "speechbooth_history_v1";
-  var progressEmpty = document.getElementById("progress-empty");
-  var progressBody = document.getElementById("progress-body");
-  var deltaRow = document.getElementById("delta-row");
-  var historyTable = document.getElementById("history-table");
-  var clearHistoryBtn = document.getElementById("clear-history-btn");
-  var storageAvailable = true;
+  var progressEmpty = $("progress-empty");
+  var progressBody = $("progress-body");
+  var deltaRow = $("delta-row");
+  var historyTable = $("history-table");
+  var clearHistoryBtn = $("clear-history-btn");
 
   function pad2(n){ return n < 10 ? "0" + n : String(n); }
   function todayKey(d){
@@ -1669,24 +2955,21 @@
   }
 
   function loadHistory(){
-    try {
-      var raw = localStorage.getItem(HISTORY_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e){
-      storageAvailable = false;
-      return [];
-    }
+    var a = lsGet(HISTORY_KEY, []);
+    return Array.isArray(a) ? a : [];
   }
 
   function saveHistoryRecord(record){
-    try {
-      var arr = loadHistory();
-      arr.push(record);
-      if (arr.length > 500) arr = arr.slice(arr.length - 500);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
-    } catch (e){
-      storageAvailable = false;
+    var arr = loadHistory();
+    var replaced = false;
+    if (record.sessionId){
+      for (var i = arr.length - 1; i >= 0; i--){
+        if (arr[i].sessionId === record.sessionId){ arr[i] = record; replaced = true; break; }
+      }
     }
+    if (!replaced) arr.push(record);
+    if (arr.length > 500) arr = arr.slice(arr.length - 500);
+    lsSet(HISTORY_KEY, arr);
   }
 
   function avgField(records, field){
@@ -1814,11 +3097,888 @@
   }
 
   clearHistoryBtn.addEventListener("click", function(){
-    if (!window.confirm("Clear all saved progress history on this device? This can't be undone.")) return;
+    if (!window.confirm("Clear all saved analysis history on this device? Your streak, badges and takes are kept. This can't be undone.")) return;
     try { localStorage.removeItem(HISTORY_KEY); } catch(e){}
-    renderProgress();
+    refreshAll();
   });
 
+  /* ================= Pace & pause map ================= */
+  var lastPace = null;
+
+  function buildEnvelope(windows, sortedRms){
+    var n = windows.length;
+    if (!n) return [];
+    var buckets = Math.min(240, n);
+    var norm = sortedRms[Math.floor(sortedRms.length * 0.97)] || sortedRms[sortedRms.length - 1] || 1;
+    if (norm <= 0) norm = 1;
+    var env = [];
+    for (var b = 0; b < buckets; b++){
+      var from = Math.floor(b * n / buckets), to = Math.max(from + 1, Math.floor((b + 1) * n / buckets));
+      var m = 0;
+      for (var i = from; i < to && i < n; i++) if (windows[i].rms > m) m = windows[i].rms;
+      env.push(clamp(m / norm, 0, 1));
+    }
+    return env;
+  }
+
+  function buildFast(){
+    var fast = [], prev = 0;
+    finalChunks.forEach(function(c){
+      var dur = (c.atMs - prev) / 1000;
+      if (c.words >= 8 && dur >= 3){
+        var wpm = c.words / (dur / 60);
+        if (wpm > 185) fast.push({ start: prev / 1000, end: c.atMs / 1000, wpm: wpm });
+      }
+      prev = c.atMs;
+    });
+    return fast;
+  }
+
+  function renderPace(){
+    var wrap = $("pacemap-wrap");
+    var notes = $("pace-notes");
+    notes.innerHTML = "";
+    if (!lastPace || !lastPace.env.length){ wrap.style.display = "none"; return; }
+    wrap.style.display = "block";
+    var D = lastPace.duration;
+    function add(text){ var li = document.createElement("li"); li.textContent = text; notes.appendChild(li); }
+
+    if (lastPace.pauses.length === 1 && lastPace.pauses[0].start <= 0.1 && lastPace.pauses[0].end >= D - 0.2){
+      add("We couldn't hear any speech in this recording — check your mic and try again.");
+      drawPaceMap();
+      return;
+    }
+    var inner = lastPace.pauses.filter(function(p){ return p.start > 0.5 && p.end < D - 0.5; });
+    var longest = null;
+    inner.forEach(function(p){ if (!longest || (p.end - p.start) > (longest.end - longest.start)) longest = p; });
+    if (longest){
+      var ld = longest.end - longest.start;
+      add("Longest pause: " + ld.toFixed(1) + "s at " + fmtTime(longest.start * 1000) + "." +
+        (ld >= 3 ? " That's long enough to feel like a lost thread — aim for 1–2 seconds." :
+         ld >= 1 ? " A pause like that works well right before a key point." : ""));
+    } else {
+      add("No clear pauses inside your speech — try a beat of silence after each key point.");
+    }
+
+    var rush = null;
+    lastPace.runs.forEach(function(r){ if ((r.end - r.start) >= 10 && (!rush || (r.end - r.start) > (rush.end - rush.start))) rush = r; });
+    if (rush){
+      add("You spoke for " + Math.round(rush.end - rush.start) + "s without a breath-length pause (from " + fmtTime(rush.start * 1000) + "). Mark the end of sentences with a short pause.");
+    } else if (inner.length){
+      add("Good breathing room — no stretch of 10 seconds or more without a pause.");
+    }
+
+    var fastest = null;
+    lastPace.fast.forEach(function(f){ if (!fastest || f.wpm > fastest.wpm) fastest = f; });
+    if (fastest){
+      add("Fastest stretch: about " + Math.round(fastest.wpm) + " wpm around " + fmtTime(fastest.start * 1000) + " (from the live transcript). Slow down on your key points.");
+    }
+    drawPaceMap();
+  }
+
+  function drawPaceMap(){
+    var wrap = $("pacemap-wrap");
+    if (!lastPace || wrap.style.display === "none") return;
+    var cv = $("pacemap");
+    var rect = cv.getBoundingClientRect();
+    if (!rect.width) return;
+    var dpr = window.devicePixelRatio || 1, H = 100, W = rect.width;
+    cv.width = Math.floor(W * dpr);
+    cv.height = Math.floor(H * dpr);
+    var g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    var cs = getComputedStyle(document.documentElement);
+    function col(v){ return cs.getPropertyValue(v).trim(); }
+    var D = lastPace.duration || 1;
+    function xAt(t){ return t / D * W; }
+    var mid = 34, ph = 60;
+
+    lastPace.pauses.forEach(function(p){
+      var long = (p.end - p.start) >= 2;
+      g.globalAlpha = long ? 0.3 : 0.24;
+      g.fillStyle = long ? col("--danger") : col("--teal");
+      g.fillRect(xAt(p.start), 4, Math.max(2, xAt(p.end) - xAt(p.start)), ph);
+    });
+    g.globalAlpha = 1;
+
+    var env = lastPace.env, bw = W / env.length;
+    g.fillStyle = col("--accent-fill");
+    env.forEach(function(v, i){
+      var h = Math.max(1.5, v * ph);
+      g.fillRect(i * bw, mid - h / 2, Math.max(1, bw - 0.8), h);
+    });
+
+    g.fillStyle = col("--accent-text");
+    lastPace.runs.forEach(function(r){
+      if (r.end - r.start >= 10) g.fillRect(xAt(r.start), 70, Math.max(2, xAt(r.end) - xAt(r.start)), 4);
+    });
+    g.fillStyle = col("--danger");
+    lastPace.fast.forEach(function(f){ g.fillRect(xAt(f.start), 77, Math.max(2, xAt(f.end) - xAt(f.start)), 4); });
+
+    g.fillStyle = col("--text-dim");
+    g.font = "10px 'IBM Plex Mono', monospace";
+    var steps = [5, 10, 15, 30, 60, 120, 300], step = 300;
+    for (var s = 0; s < steps.length; s++){ if (D / steps[s] <= 8){ step = steps[s]; break; } }
+    for (var t = 0; t <= D; t += step){
+      var x = xAt(t);
+      g.fillRect(x, 86, 1, 4);
+      var label = fmtTime(t * 1000);
+      g.textAlign = x > W - 36 ? "right" : "left";
+      g.fillText(label, x > W - 36 ? x - 2 : x + 3, 98);
+    }
+  }
+
+  /* ================= Streaks ================= */
+  function dateSet(sessions){
+    var set = {};
+    sessions.forEach(function(s){ set[s.date] = true; });
+    return set;
+  }
+  function currentStreak(set){
+    var k = todayKey();
+    if (!set[k]){ k = addDays(k, -1); if (!set[k]) return 0; }
+    var n = 0;
+    while (set[k]){ n++; k = addDays(k, -1); }
+    return n;
+  }
+  function bestStreak(set){
+    var keys = Object.keys(set).sort();
+    var best = 0, run = 0, prev = null;
+    keys.forEach(function(k){
+      if (prev && addDays(prev, 1) === k) run++; else run = 1;
+      if (run > best) best = run;
+      prev = k;
+    });
+    return best;
+  }
+
+  /* ================= Stats & badges ================= */
+  function computeStats(){
+    var sessions = loadSessions(), hist = loadHistory();
+    var misc = lsGet(MISC_KEY, {}) || {};
+    var set = dateSet(sessions);
+    var st = {
+      sessions: sessions.length, totalSec: 0, maxDur: 0,
+      streak: currentStreak(set), best: bestStreak(set),
+      dailyDays: {}, dailies: 0, kinds: {}, scn: {}, scenarios: 0, reviews: 0,
+      warmups: misc.warmups || 0, analyses: hist.length,
+      goodPace: false, lowFiller: false, noFiller: false
+    };
+    sessions.forEach(function(s){
+      st.totalSec += s.durSec || 0;
+      if ((s.durSec || 0) > st.maxDur) st.maxDur = s.durSec;
+      st.kinds[s.kind] = (st.kinds[s.kind] || 0) + 1;
+      if (s.kind === "daily" && !st.dailyDays[s.date]){ st.dailyDays[s.date] = true; st.dailies++; }
+      if (s.scenarioId && !st.scn[s.scenarioId]){ st.scn[s.scenarioId] = true; st.scenarios++; }
+      if (s.review) st.reviews++;
+    });
+    hist.forEach(function(h){
+      if ((h.durationSec || 0) < 30) return;
+      if (h.wpm !== null && h.wpm !== undefined && h.wpm >= 130 && h.wpm <= 160) st.goodPace = true;
+      if (h.fillerRate !== null && h.fillerRate !== undefined){
+        if (h.fillerRate < 2) st.lowFiller = true;
+        if (h.fillerRate === 0) st.noFiller = true;
+      }
+    });
+    return st;
+  }
+
+  var BADGES = [
+    { id:"first",   icon:"🎙️", name:"First take",       desc:"Record your first practice take.",              prog:function(s){ return [s.sessions, 1, ""]; } },
+    { id:"streak3", icon:"🔥", name:"3-day streak",     desc:"Practice 3 days in a row.",                    prog:function(s){ return [s.best, 3, " days"]; } },
+    { id:"streak7", icon:"🔥", name:"Week warrior",     desc:"Practice 7 days in a row.",                    prog:function(s){ return [s.best, 7, " days"]; } },
+    { id:"streak30",icon:"🏆", name:"30-day streak",    desc:"Practice 30 days in a row.",                   prog:function(s){ return [s.best, 30, " days"]; } },
+    { id:"min10",   icon:"⏱️", name:"Ten minutes",      desc:"Speak for 10 minutes in total.",               prog:function(s){ return [Math.floor(s.totalSec / 60), 10, " min"]; } },
+    { id:"min60",   icon:"🕐", name:"One hour",         desc:"Speak for an hour in total.",                  prog:function(s){ return [Math.floor(s.totalSec / 60), 60, " min"]; } },
+    { id:"twomin",  icon:"🎤", name:"Two-minute club",  desc:"Record one take of 2 minutes or more.",        prog:function(s){ return [Math.floor(s.maxDur), 120, " s"]; } },
+    { id:"daily1",  icon:"📅", name:"Daily champion",   desc:"Complete a daily challenge.",                  prog:function(s){ return [s.dailies, 1, ""]; } },
+    { id:"daily7",  icon:"🗓️", name:"Daily regular",    desc:"Complete 7 daily challenges.",                 prog:function(s){ return [s.dailies, 7, ""]; } },
+    { id:"imp5",    icon:"⚡", name:"Quick thinker",    desc:"Finish 5 impromptu rounds.",                   prog:function(s){ return [s.kinds.impromptu || 0, 5, ""]; } },
+    { id:"scn3",    icon:"🎭", name:"Role player",      desc:"Practice 3 different scenarios.",              prog:function(s){ return [s.scenarios, 3, ""]; } },
+    { id:"tw5",     icon:"👅", name:"Twister tamer",    desc:"Record 5 tongue twisters.",                    prog:function(s){ return [s.kinds.twister || 0, 5, ""]; } },
+    { id:"wu3",     icon:"🧘", name:"Warmed up",        desc:"Finish the guided warm-up 3 times.",           prog:function(s){ return [s.warmups, 3, ""]; } },
+    { id:"rv5",     icon:"📝", name:"Self-critic",      desc:"Complete 5 self-reviews.",                     prog:function(s){ return [s.reviews, 5, ""]; } },
+    { id:"pace",    icon:"🎯", name:"Goldilocks pace",  desc:"Hold 130–160 wpm in a take of 30s+. Needs a transcript (desktop Chrome or Edge).", prog:function(s){ return [s.goodPace ? 1 : 0, 1, ""]; } },
+    { id:"fill",    icon:"🛡️", name:"Filler fighter",   desc:"A 30s+ take under 2 fillers per 100 words. Needs a transcript.", prog:function(s){ return [s.lowFiller ? 1 : 0, 1, ""]; } },
+    { id:"clean",   icon:"✨", name:"Smooth operator",  desc:"A 30s+ take with zero filler words. Needs a transcript.", prog:function(s){ return [s.noFiller ? 1 : 0, 1, ""]; } }
+  ];
+
+  function checkBadges(silent){
+    var st = computeStats();
+    var earned = lsGet(BADGES_KEY, {}) || {};
+    var fresh = [];
+    BADGES.forEach(function(b){
+      var p = b.prog(st);
+      if (!earned[b.id] && p[0] >= p[1]){ earned[b.id] = Date.now(); fresh.push(b); }
+    });
+    if (fresh.length){
+      lsSet(BADGES_KEY, earned);
+      if (!silent) fresh.forEach(function(b){ toast("🏅 Badge unlocked: " + b.name); });
+    }
+    return st;
+  }
+
+  /* ================= Weekly windows ================= */
+  function windowStats(from, to){
+    var ss = loadSessions().filter(function(s){ return s.date >= from && s.date <= to; });
+    var hs = loadHistory().filter(function(h){ return h.date >= from && h.date <= to; });
+    var days = {}, sec = 0;
+    ss.forEach(function(s){ days[s.date] = true; sec += s.durSec || 0; });
+    return { takes: ss.length, days: Object.keys(days).length, sec: sec, filler: avgField(hs, "fillerRate"), wpm: avgField(hs, "wpm") };
+  }
+  function thisWeek(){ var t = todayKey(); return windowStats(addDays(t, -6), t); }
+  function lastWeek(){ var t = todayKey(); return windowStats(addDays(t, -13), addDays(t, -7)); }
+
+  function weekLine(w1, w0){
+    if (!w1.takes) return "No takes in the last 7 days yet — a 30-second one today gets you going.";
+    var s = "You practiced on " + w1.days + " of the last 7 days and spoke for " + fmtMinutes(w1.sec) + " min across " + w1.takes + (w1.takes === 1 ? " take" : " takes");
+    if (w0.takes){
+      var d = (w1.sec - w0.sec) / 60;
+      if (Math.abs(d) >= 0.1) s += ", " + (d > 0 ? "up " : "down ") + Math.abs(d).toFixed(1) + " min on the week before";
+    }
+    s += ".";
+    if (w1.filler !== null && w0.filler !== null && w0.filler > 0 && w1.filler < w0.filler * 0.9){
+      s += " Your filler words fell to " + w1.filler.toFixed(1) + " per 100 words.";
+    }
+    return s;
+  }
+
+  /* ================= Rendering ================= */
+  function makeChip(label, value, caption, cls){
+    var chip = document.createElement("div");
+    chip.className = "delta-chip";
+    var l = document.createElement("div"); l.className = "dc-label"; l.textContent = label;
+    var v = document.createElement("div"); v.className = "dc-value" + (cls ? " " + cls : ""); v.textContent = value;
+    chip.appendChild(l); chip.appendChild(v);
+    if (caption){ var c = document.createElement("div"); c.className = "dc-caption"; c.textContent = caption; chip.appendChild(c); }
+    return chip;
+  }
+
+  function fmtDate(key){
+    return parseKey(key).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  }
+
+  function refreshChrome(){
+    var st = computeStats();
+    $("np-streak").textContent = st.streak > 0 ? "🔥 " + st.streak + "-day streak" : "No streak yet";
+  }
+
+  function renderToday(){
+    var sessions = loadSessions(), set = dateSet(sessions), t = todayKey();
+    var streak = currentStreak(set), best = bestStreak(set);
+    var hr = new Date().getHours();
+    $("streak-greeting").textContent = hr < 12 ? "good morning" : hr < 18 ? "good afternoon" : "good evening";
+    $("streak-num").textContent = String(streak);
+    $("streak-sub").textContent = best ? "best: " + best + (best === 1 ? " day" : " days") : "";
+    var dots = $("streak-dots");
+    dots.innerHTML = "";
+    for (var i = 13; i >= 0; i--){
+      var k = addDays(t, -i);
+      var wrap = document.createElement("div"); wrap.className = "sday";
+      var dot = document.createElement("span");
+      dot.className = "sdot" + (set[k] ? " on" : "") + (i === 0 ? " today" : "");
+      dot.title = fmtDate(k) + (set[k] ? " — practiced" : "");
+      var lab = document.createElement("span");
+      lab.textContent = "SMTWTFS".charAt(parseKey(k).getDay());
+      wrap.appendChild(dot); wrap.appendChild(lab);
+      dots.appendChild(wrap);
+    }
+    var today = !!set[t];
+    $("streak-msg").textContent = today
+      ? "You've practiced today — streak safe. Come back tomorrow to make it " + (streak + 1) + "."
+      : streak > 0
+        ? "Practice today to keep your " + streak + "-day streak alive."
+        : "Record one take today to start your streak.";
+
+    var d = dailyFor(t);
+    var done = sessions.some(function(s){ return s.kind === "daily" && s.date === t; });
+    $("daily-date").textContent = fmtDate(t);
+    $("daily-cat").textContent = d.cat + " · " + fmtLimit(d.limit);
+    $("daily-topic").textContent = d.topic;
+    $("daily-meta").textContent = "Suggested structure: " + FW[d.fw];
+    $("daily-twister").textContent = "“" + d.twister + "” — say it three times, fast.";
+    $("daily-word").textContent = d.word + " — work it into your answer.";
+    $("daily-start").textContent = done ? "Practice it again" : "Start challenge";
+    $("daily-done").textContent = done ? "✓ Completed today" : "";
+
+    $("week-line").textContent = weekLine(thisWeek(), lastWeek());
+    var st = computeStats(), earned = lsGet(BADGES_KEY, {}) || {};
+    var nextB = null, bestRatio = -1;
+    BADGES.forEach(function(b){
+      if (earned[b.id]) return;
+      var p = b.prog(st), ratio = p[0] / p[1];
+      if (ratio > bestRatio){ bestRatio = ratio; nextB = { b: b, p: p }; }
+    });
+    $("next-badge").textContent = nextB
+      ? "Next badge: " + nextB.b.name + " — " + nextB.b.desc.split(". ")[0].replace(/\.$/, "") + " (" + nextB.p[0] + " of " + nextB.p[1] + nextB.p[2] + ")."
+      : "You've earned every badge. Impressive.";
+  }
+
+  function renderOverview(){
+    var st = computeStats(), hist = loadHistory();
+    var oc = $("overview-chips");
+    oc.innerHTML = "";
+    oc.appendChild(makeChip("Takes", String(st.sessions), "all time"));
+    oc.appendChild(makeChip("Time spoken", fmtMinutes(st.totalSec) + " min", "all time"));
+    oc.appendChild(makeChip("Streak", st.streak + (st.streak === 1 ? " day" : " days"), "current"));
+    oc.appendChild(makeChip("Analyses", String(st.analyses), "saved"));
+
+    var bc = $("best-chips");
+    bc.innerHTML = "";
+    bc.appendChild(makeChip("Longest take", st.maxDur ? fmtTime(st.maxDur * 1000) : "–", ""));
+    bc.appendChild(makeChip("Best streak", st.best + (st.best === 1 ? " day" : " days"), ""));
+    var lowFill = null, bestPace = null;
+    hist.forEach(function(h){
+      if ((h.durationSec || 0) < 30) return;
+      if (h.fillerRate !== null && h.fillerRate !== undefined && (lowFill === null || h.fillerRate < lowFill)) lowFill = h.fillerRate;
+      if (h.wpm !== null && h.wpm !== undefined && (bestPace === null || Math.abs(h.wpm - 145) < Math.abs(bestPace - 145))) bestPace = h.wpm;
+    });
+    bc.appendChild(makeChip("Fewest fillers", lowFill === null ? "–" : lowFill.toFixed(1) + "/100w", "takes of 30s+"));
+    bc.appendChild(makeChip("Best pace", bestPace === null ? "–" : Math.round(bestPace) + " wpm", "closest to 145"));
+  }
+
+  function deltaChip(label, now, prev, digits, suffix, higherBetter){
+    var val = now === null ? "–" : now.toFixed(digits) + (suffix || "");
+    var cap = "vs last week: –", cls = "";
+    if (now !== null && prev !== null){
+      var diff = now - prev;
+      var r = Math.round(diff * Math.pow(10, digits)) / Math.pow(10, digits);
+      cap = "vs last week: " + (r > 0 ? "+" : "") + r.toFixed(digits) + (suffix || "");
+      if (r !== 0){ var good = higherBetter ? diff > 0 : diff < 0; cls = good ? "up" : "down"; }
+    }
+    return makeChip(label, val, cap, cls);
+  }
+
+  function renderWeekly(){
+    var w1 = thisWeek(), w0 = lastWeek();
+    $("weekly-line").textContent = weekLine(w1, w0);
+    var row = $("weekly-chips");
+    row.innerHTML = "";
+    row.appendChild(deltaChip("Days practiced", w1.days, w0.days, 0, "/7", true));
+    row.appendChild(deltaChip("Takes", w1.takes, w0.takes, 0, "", true));
+    row.appendChild(deltaChip("Minutes spoken", w1.sec / 60, w0.sec / 60, 1, "", true));
+    row.appendChild(deltaChip("Fillers /100w", w1.filler, w0.filler, 1, "", false));
+    row.appendChild(deltaChip("Pace", w1.wpm, w0.wpm, 0, " wpm", true));
+  }
+
+  function renderBadges(){
+    var st = computeStats(), earned = lsGet(BADGES_KEY, {}) || {};
+    var grid = $("badge-grid");
+    grid.innerHTML = "";
+    var count = 0;
+    BADGES.forEach(function(b){
+      var p = b.prog(st), got = !!earned[b.id];
+      if (got) count++;
+      var card = document.createElement("div");
+      card.className = "badge " + (got ? "earned" : "locked");
+      var ic = document.createElement("div"); ic.className = "b-icon"; ic.textContent = b.icon;
+      var nm = document.createElement("div"); nm.className = "b-name"; nm.textContent = b.name;
+      var ds = document.createElement("div"); ds.className = "b-desc"; ds.textContent = b.desc;
+      card.appendChild(ic); card.appendChild(nm); card.appendChild(ds);
+      var pr = document.createElement("div"); pr.className = "b-prog";
+      if (got){
+        pr.textContent = "Earned " + new Date(earned[b.id]).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        card.appendChild(pr);
+      } else {
+        pr.textContent = Math.min(p[0], p[1]) + " / " + p[1] + p[2];
+        var bar = document.createElement("div"); bar.className = "b-bar";
+        var fill = document.createElement("span"); fill.style.width = Math.round(Math.min(1, p[0] / p[1]) * 100) + "%";
+        bar.appendChild(fill);
+        card.appendChild(bar); card.appendChild(pr);
+      }
+      grid.appendChild(card);
+    });
+    $("badge-count").textContent = count + " of " + BADGES.length + " earned";
+  }
+
+  var baUrls = [];
+  function renderBeforeAfter(){
+    var box = $("ba-body");
+    Promise.all([idbGet("first"), idbGet("latest")]).then(function(r){
+      var f = r[0], l = r[1];
+      baUrls.forEach(function(u){ URL.revokeObjectURL(u); });
+      baUrls = [];
+      box.innerHTML = "";
+      if (!f || !l || f.id === l.id){
+        var p = document.createElement("p");
+        p.className = "analyze-empty";
+        p.textContent = "Record at least two takes and your first and latest will appear here side by side.";
+        box.appendChild(p);
+        return;
+      }
+      var hist = loadHistory();
+      function histFor(id){ for (var i = hist.length - 1; i >= 0; i--) if (hist[i].sessionId === id) return hist[i]; return null; }
+      var grid = document.createElement("div"); grid.className = "ba-grid";
+      [["First take", f], ["Latest take", l]].forEach(function(pair){
+        var col = document.createElement("div"); col.className = "ba-col";
+        var t = document.createElement("div"); t.className = "ba-title"; t.textContent = pair[0];
+        var sub = document.createElement("div"); sub.className = "ba-sub";
+        var h = histFor(pair[1].id);
+        var bits = [pair[1].date, fmtTime(pair[1].durSec * 1000)];
+        if (h && h.fillerRate !== null && h.fillerRate !== undefined) bits.push(h.fillerRate.toFixed(1) + " fillers/100w");
+        if (h && h.wpm !== null && h.wpm !== undefined) bits.push(Math.round(h.wpm) + " wpm");
+        sub.textContent = bits.join(" · ");
+        var au = document.createElement("audio"); au.controls = true;
+        var url = URL.createObjectURL(pair[1].blob); baUrls.push(url); au.src = url;
+        col.appendChild(t); col.appendChild(sub); col.appendChild(au);
+        grid.appendChild(col);
+      });
+      box.appendChild(grid);
+      var row = document.createElement("div"); row.className = "btn-row";
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-ghost";
+      btn.textContent = "Use my latest take as the new baseline";
+      btn.addEventListener("click", function(){
+        if (!window.confirm("Replace your first take with the latest one?")) return;
+        idbPut("first", l).then(renderBeforeAfter).catch(function(){});
+      });
+      row.appendChild(btn); box.appendChild(row);
+    }).catch(function(){
+      box.innerHTML = "";
+      var p = document.createElement("p");
+      p.className = "analyze-empty";
+      p.textContent = "Saved audio isn't available in this browser, so the comparison is turned off.";
+      box.appendChild(p);
+    });
+  }
+
+  function renderProgressTab(){
+    renderOverview();
+    renderWeekly();
+    renderBadges();
+    renderBeforeAfter();
+    renderProgress();
+    drawShareCard();
+  }
+
+  function refreshAll(){
+    refreshChrome();
+    renderToday();
+    if (!$("tab-progress").hidden) renderProgressTab();
+  }
+
+  /* ================= Share card ================= */
+  function wrapText(g, text, x, y, maxW, lineH){
+    var words = text.split(" "), line = "";
+    for (var i = 0; i < words.length; i++){
+      var test = line ? line + " " + words[i] : words[i];
+      if (g.measureText(test).width > maxW && line){ g.fillText(line, x, y); line = words[i]; y += lineH; }
+      else line = test;
+    }
+    if (line) g.fillText(line, x, y);
+  }
+
+  function shareHighlight(st){
+    var hs = loadHistory().filter(function(h){ return h.fillerRate !== null && h.fillerRate !== undefined && (h.durationSec || 0) >= 20; });
+    hs.sort(function(a, b){ return a.ts - b.ts; });
+    if (hs.length >= 4){
+      var k = Math.min(3, Math.floor(hs.length / 2));
+      var first = mean(hs.slice(0, k).map(function(h){ return h.fillerRate; }));
+      var last = mean(hs.slice(-k).map(function(h){ return h.fillerRate; }));
+      if (first > 0 && last < first * 0.9) return "Filler words down " + Math.round((1 - last / first) * 100) + "% since I started.";
+    }
+    if (st.totalSec >= 60) return "I've spoken out loud for " + fmtMinutes(st.totalSec) + " minutes so far.";
+    return "Practicing out loud, one take at a time.";
+  }
+
+  function drawShareCard(){
+    var c = $("share-canvas"), g = c.getContext("2d");
+    var W = 1080, H = 1350;
+    var st = computeStats(), w1 = thisWeek();
+    var earnedCount = Object.keys(lsGet(BADGES_KEY, {}) || {}).length;
+    var BG = "#15130d", PANEL = "#1c1811", TEXT = "#efe9db", DIM = "#a89f8c", ACC = "#e2a33b";
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = BG; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(239,233,219,.2)"; g.lineWidth = 2; g.strokeRect(48, 48, W - 96, H - 96);
+    g.textBaseline = "alphabetic";
+
+    g.fillStyle = DIM; g.font = "500 30px 'IBM Plex Mono', monospace";
+    g.textAlign = "left"; g.fillText("SPEECH BOOTH", 96, 130);
+    g.textAlign = "right"; g.fillText(fmtDate(todayKey()).toUpperCase(), W - 96, 130);
+    g.textAlign = "left";
+
+    g.fillStyle = TEXT; g.font = "italic 700 74px Fraunces, Georgia, serif";
+    g.fillText("My practice streak", 96, 270);
+
+    g.fillStyle = ACC; g.font = "italic 700 440px Fraunces, Georgia, serif";
+    g.fillText(String(st.streak), 86, 660);
+
+    g.fillStyle = TEXT; g.font = "600 56px 'Work Sans', sans-serif";
+    g.fillText(st.streak === 1 ? "day in a row" : "days in a row", 96, 750);
+
+    var tiles = [
+      [String(w1.takes), "takes this week"],
+      [fmtMinutes(w1.sec), "minutes spoken"],
+      [String(earnedCount), "badges earned"]
+    ];
+    var tw = (W - 192 - 48) / 3;
+    tiles.forEach(function(t, i){
+      var x = 96 + i * (tw + 24), y = 830, h = 230;
+      g.fillStyle = PANEL; g.fillRect(x, y, tw, h);
+      g.strokeStyle = "rgba(239,233,219,.16)"; g.lineWidth = 2; g.strokeRect(x, y, tw, h);
+      g.fillStyle = ACC; g.font = "italic 700 100px Fraunces, Georgia, serif";
+      g.fillText(t[0], x + 28, y + 128);
+      g.fillStyle = DIM; g.font = "500 28px 'Work Sans', sans-serif";
+      g.fillText(t[1], x + 28, y + 184);
+    });
+
+    g.fillStyle = TEXT; g.font = "italic 700 52px Fraunces, Georgia, serif";
+    wrapText(g, shareHighlight(st), 96, 1170, W - 192, 66);
+
+    g.fillStyle = DIM; g.font = "500 28px 'IBM Plex Mono', monospace";
+    g.fillText(SITE_URL.replace("https://", ""), 96, H - 96);
+  }
+
+  var fontsReady = (document.fonts && document.fonts.load)
+    ? Promise.all([
+        document.fonts.load("italic 700 100px Fraunces"),
+        document.fonts.load("600 40px 'Work Sans'"),
+        document.fonts.load("500 28px 'IBM Plex Mono'")
+      ]).catch(function(){})
+    : Promise.resolve();
+
+  function shareCardBlob(cb){
+    drawShareCard();
+    $("share-canvas").toBlob(function(blob){ cb(blob); }, "image/png");
+  }
+  $("share-btn").addEventListener("click", function(){
+    shareCardBlob(function(blob){
+      if (!blob) return;
+      var file = null;
+      try { file = new File([blob], "speech-booth-progress.png", { type: "image/png" }); } catch(e){}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })){
+        navigator.share({ files: [file], title: "My Speech Booth progress" }).catch(function(){});
+      } else {
+        saveBlob(blob, "speech-booth-progress.png", $("share-note"));
+      }
+    });
+  });
+  $("share-dl-btn").addEventListener("click", function(){
+    shareCardBlob(function(blob){ if (blob) saveBlob(blob, "speech-booth-progress.png", $("share-note")); });
+  });
+
+  /* ================= Backup, reminder, reset ================= */
+  var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  $("export-btn").addEventListener("click", function(){
+    var data = {
+      app: "speech-booth", version: 2, exportedAt: new Date().toISOString(),
+      sessions: loadSessions(), history: loadHistory(),
+      badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings
+    };
+    saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "speech-booth-backup-" + todayKey() + ".json", $("backup-note"));
+  });
+  $("import-btn").addEventListener("click", function(){ $("import-file").click(); });
+  $("import-file").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    var input = this;
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var note = $("backup-note");
+      try {
+        var d = JSON.parse(String(reader.result));
+        if (!d || d.app !== "speech-booth" || !Array.isArray(d.sessions) || !Array.isArray(d.history)) throw new Error("not a Speech Booth backup");
+        var sessions = d.sessions.filter(function(s){ return s && DATE_RE.test(String(s.date)) && typeof s.durSec === "number"; });
+        var hist = d.history.filter(function(h){ return h && DATE_RE.test(String(h.date)); });
+        if (!window.confirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses)?")) { note.textContent = "Import cancelled."; return; }
+        saveSessions(sessions);
+        lsSet(HISTORY_KEY, hist);
+        lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
+        lsSet(MISC_KEY, d.misc && typeof d.misc === "object" ? d.misc : {});
+        checkBadges(true);
+        refreshAll();
+        note.textContent = "Imported " + sessions.length + " takes and " + hist.length + " analyses.";
+      } catch (e){
+        note.textContent = "Couldn't import that file (" + (e && e.message ? e.message : "unreadable") + ").";
+      }
+    };
+    reader.readAsText(f);
+    input.value = "";
+  });
+
+  function buildIcs(hhmm){
+    var t = (hhmm || "19:00").split(":");
+    var now = new Date();
+    var dtstart = todayKey(now).replace(/-/g, "") + "T" + pad2(+t[0]) + pad2(+t[1]) + "00";
+    var stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    return [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Speech Booth//EN", "CALSCALE:GREGORIAN",
+      "BEGIN:VEVENT",
+      "UID:speechbooth-reminder-" + now.getTime() + "@ssinha0207.github.io",
+      "DTSTAMP:" + stamp,
+      "DTSTART:" + dtstart,
+      "DURATION:PT10M",
+      "RRULE:FREQ=DAILY",
+      "SUMMARY:Speech Booth practice",
+      "DESCRIPTION:Your daily speaking practice. Open " + SITE_URL,
+      "URL:" + SITE_URL,
+      "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:Time to practice", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+  }
+  $("reminder-btn").addEventListener("click", function(){
+    var time = $("reminder-time").value || "19:00";
+    saveBlob(new Blob([buildIcs(time)], { type: "text/calendar" }), "speech-booth-reminder.ics", $("reminder-note"));
+  });
+
+  $("erase-btn").addEventListener("click", function(){
+    if (!window.confirm("Erase ALL Speech Booth data on this device — streak, badges, history and saved takes? This can't be undone.")) return;
+    [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+    idbClear().catch(function(){}).then(function(){ window.location.reload(); });
+  });
+
+  /* ================= Scenarios ================= */
+  var scnSel = null;
+  var scnPrompt = "";
+
+  function scenarioCue(s, prompt){
+    return {
+      kind: "scenario", scenarioId: s.id, title: "Scenario · " + s.name, cue: prompt,
+      meta: "Scenario · " + s.name, hint: FW[s.fw] + " · " + s.tips[0], source: "scenario",
+      explain: "Scenario practice. “Another prompt” gives a different question in the same scenario.",
+      regen: function(){ return scenarioCue(s, otherThan(s.prompts, prompt)); }
+    };
+  }
+  function otherThan(arr, current){
+    var x = pick(arr), tries = 0;
+    while (x === current && arr.length > 1 && tries++ < 20) x = pick(arr);
+    return x;
+  }
+
+  function renderScenarios(){
+    var grid = $("scn-grid");
+    grid.innerHTML = "";
+    SCENARIOS.forEach(function(s){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "scn-btn"; b.dataset.id = s.id;
+      b.setAttribute("aria-pressed", "false");
+      var n = document.createElement("strong"); n.textContent = s.name;
+      var d = document.createElement("span"); d.textContent = s.blurb;
+      var m = document.createElement("em"); m.textContent = fmtLimit(s.limit) + " · " + s.fw;
+      b.appendChild(n); b.appendChild(d); b.appendChild(m);
+      b.addEventListener("click", function(){ selectScenario(s.id); });
+      grid.appendChild(b);
+    });
+  }
+
+  function showScenarioPrompt(){
+    $("scn-prompt").textContent = scnPrompt;
+  }
+
+  function selectScenario(id){
+    var s = null;
+    SCENARIOS.forEach(function(x){ if (x.id === id) s = x; });
+    if (!s) return;
+    scnSel = s;
+    scnPrompt = pick(s.prompts);
+    Array.prototype.forEach.call(document.querySelectorAll(".scn-btn"), function(b){ b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
+    $("module-scn-detail").hidden = false;
+    $("scn-name").textContent = s.name;
+    $("scn-sub").textContent = fmtLimit(s.limit) + " · " + s.fw;
+    showScenarioPrompt();
+    $("scn-fw").textContent = "Structure: " + FW[s.fw];
+    var tips = $("scn-tips");
+    tips.innerHTML = "";
+    s.tips.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; tips.appendChild(li); });
+    $("module-scn-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  $("scn-another").addEventListener("click", function(){
+    if (!scnSel) return;
+    scnPrompt = otherThan(scnSel.prompts, scnPrompt);
+    showScenarioPrompt();
+  });
+  $("scn-practice").addEventListener("click", function(){
+    if (!scnSel) return;
+    startExternal(scenarioCue(scnSel, scnPrompt), scnSel.limit, 5);
+  });
+
+  /* ================= Daily challenge ================= */
+  $("daily-start").addEventListener("click", function(){
+    var d = dailyFor(todayKey());
+    startExternal({
+      kind: "daily", title: "Daily challenge · " + d.cat, cue: d.topic,
+      meta: "Daily challenge · bonus: work in the word “" + d.word + "”",
+      hint: FW[d.fw], source: "daily",
+      explain: "Today's challenge — the same for everyone. Completing it keeps your streak alive."
+    }, d.limit, 10);
+  });
+
+  /* ================= Quick start ================= */
+  Array.prototype.forEach.call(document.querySelectorAll(".quick-btn"), function(b){
+    b.addEventListener("click", function(){
+      if (guardBusy()) return;
+      var q = b.dataset.quick;
+      if (q === "twister"){ readSub = "twisters"; selectMode("read"); }
+      else selectMode(q);
+      showTab("practice");
+      generatePrompt();
+    });
+  });
+
+  /* ================= Openers & closers, twisters, warm-up ================= */
+  var hookFilter = "all";
+  function hookCue(h, subject){
+    return {
+      kind: "opener", title: (h.type === "open" ? "Opener" : "Closer") + " drill · " + h.name,
+      cue: (h.type === "open" ? "Open" : "Close") + " a short talk about “" + subject + "” using the technique: " + h.name.toLowerCase() + ".",
+      meta: "20-second drill · " + h.how,
+      hintLabel: "Example — ", hint: "“" + h.ex + "”",
+      source: "opener",
+      explain: "A 20-second drill: say only your " + (h.type === "open" ? "opening" : "closing") + " lines. “Another prompt” changes the subject.",
+      regen: function(){ return hookCue(h, otherThan(SUBJECTS, subject)); }
+    };
+  }
+
+  function renderHooks(){
+    var list = $("hook-list");
+    list.innerHTML = "";
+    HOOKS.forEach(function(h){
+      if (hookFilter !== "all" && h.type !== hookFilter) return;
+      var item = document.createElement("div"); item.className = "hook-item";
+      var top = document.createElement("div"); top.className = "h-top";
+      var nm = document.createElement("span"); nm.className = "h-name"; nm.textContent = h.name;
+      var tg = document.createElement("span"); tg.className = "h-tag"; tg.textContent = h.type === "open" ? "opener" : "closer";
+      top.appendChild(nm); top.appendChild(tg);
+      var how = document.createElement("div"); how.className = "h-how"; how.textContent = h.how;
+      var ex = document.createElement("div"); ex.className = "h-ex"; ex.textContent = "“" + h.ex + "”";
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Drill it (20s)";
+      btn.addEventListener("click", function(){ startExternal(hookCue(h, pick(SUBJECTS)), 20, 10); });
+      item.appendChild(top); item.appendChild(how); item.appendChild(ex); item.appendChild(btn);
+      list.appendChild(item);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#hook-filter button"), function(b){
+    b.addEventListener("click", function(){
+      hookFilter = b.dataset.hf;
+      Array.prototype.forEach.call(document.querySelectorAll("#hook-filter button"), function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      renderHooks();
+    });
+  });
+
+  function twisterCue(tw){
+    return {
+      kind: "twister", title: "Tongue twister", cue: tw.t, meta: tw.level + " twister — slow first, then faster",
+      source: "twister",
+      explain: "Say it slowly first, then speed up without losing the consonants. “Another prompt” loads a different twister.",
+      regen: function(){ return twisterCue(otherThan(TWISTERS, tw)); }
+    };
+  }
+  function renderTwisterList(){
+    var list = $("twister-list");
+    list.innerHTML = "";
+    TWISTERS.forEach(function(tw){
+      var item = document.createElement("div"); item.className = "hook-item";
+      var top = document.createElement("div"); top.className = "h-top";
+      var ex = document.createElement("span"); ex.className = "h-ex"; ex.textContent = tw.t;
+      var tg = document.createElement("span"); tg.className = "h-tag"; tg.textContent = tw.level;
+      top.appendChild(ex); top.appendChild(tg);
+      var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Say it";
+      btn.addEventListener("click", function(){ startExternal(twisterCue(tw), 0, 0); });
+      item.appendChild(top); item.appendChild(btn);
+      list.appendChild(item);
+    });
+  }
+
+  /* guided warm-up */
+  var wuTimer = null, wuIdx = 0, wuEnd = 0, wuTotal = 0;
+  function wuShowIdle(msg){
+    $("wu-run").hidden = true;
+    $("wu-idle").hidden = false;
+    $("wu-done").textContent = msg || "";
+  }
+  function wuStep(){
+    if (wuIdx >= WARMUP.length){ wuFinish(); return; }
+    var s = WARMUP[wuIdx];
+    $("wu-name").textContent = "Step " + (wuIdx + 1) + " of " + WARMUP.length + " · " + s.name;
+    $("wu-text").textContent = s.twister
+      ? "Say it slow, then normal, then fast: “" + pick(TWISTERS).t + "”"
+      : s.text;
+    wuTotal = s.sec * 1000;
+    wuEnd = Date.now() + wuTotal;
+    clearInterval(wuTimer);
+    wuTimer = setInterval(wuTick, 200);
+    wuTick();
+  }
+  function wuTick(){
+    var left = wuEnd - Date.now();
+    if (left <= 0){ wuIdx++; wuStep(); return; }
+    $("wu-timer").textContent = fmtTime(left + 999).replace(/^0/, "");
+    $("wu-bar-fill").style.width = Math.round((1 - left / wuTotal) * 100) + "%";
+  }
+  function wuFinish(){
+    clearInterval(wuTimer); wuTimer = null;
+    var misc = lsGet(MISC_KEY, {}) || {};
+    misc.warmups = (misc.warmups || 0) + 1;
+    lsSet(MISC_KEY, misc);
+    wuShowIdle("✓ Warm-up complete — nice work.");
+    toast("Warm-up complete ✓");
+    checkBadges();
+    refreshAll();
+  }
+  $("wu-start").addEventListener("click", function(){
+    wuIdx = 0;
+    $("wu-idle").hidden = true;
+    $("wu-run").hidden = false;
+    wuStep();
+  });
+  $("wu-skip").addEventListener("click", function(){ wuIdx++; wuStep(); });
+  $("wu-stop").addEventListener("click", function(){
+    clearInterval(wuTimer); wuTimer = null;
+    wuShowIdle("");
+  });
+
+  /* ================= Tabs & theme ================= */
+  var TABS = ["today", "practice", "scenarios", "progress", "learn"];
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+  practiceTabBtn = document.querySelector(".tab-btn[data-tab=\"practice\"]");
+
+  function showTab(name){
+    if (TABS.indexOf(name) < 0) name = "today";
+    TABS.forEach(function(t){ $("tab-" + t).hidden = (t !== name); });
+    tabButtons.forEach(function(b){
+      if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    settings.tab = name;
+    saveSettings();
+    window.scrollTo(0, 0);
+    if (name === "today") renderToday();
+    if (name === "progress"){ renderProgressTab(); fontsReady.then(drawShareCard); }
+    if (name === "practice"){
+      if (state !== "recording") drawIdleWave();
+      drawPaceMap();
+      if (mode === "impromptu") drawWheel();
+    }
+  }
+  tabButtons.forEach(function(b){ b.addEventListener("click", function(){ showTab(b.dataset.tab); }); });
+
+  var themeBtn = $("theme-btn");
+  var metaTheme = document.querySelector("meta[name=\"theme-color\"]");
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    metaTheme.setAttribute("content", t === "light" ? "#f3eee1" : "#15130d");
+    themeBtn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
+    settings.theme = t;
+    saveSettings();
+    if (state !== "recording") drawIdleWave();
+    drawWheel();
+    drawPaceMap();
+  }
+  themeBtn.addEventListener("click", function(){
+    applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+  });
+
+  /* ================= Init ================= */
+  chkCountdown.checked = settings.countdown !== false;
+  renderScenarios();
+  renderHooks();
+  renderTwisterList();
+  selectMode("read");
+  checkBadges(true);
+  applyTheme(settings.theme === "light" ? "light" : "dark");
+  refreshChrome();
   renderProgress();
+  showTab(settings.tab || "today");
 })();
 </script>
+</body>
+</html>
