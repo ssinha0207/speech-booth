@@ -612,6 +612,42 @@
     color-scheme:light;
   }
 
+  /* ---------- Voice trends ---------- */
+  .trend-controls{ display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-3); align-items:center; margin-bottom:var(--sp-3); }
+  .trend-controls .segmented + .segmented{ margin-top:0; }
+  @media (max-width:520px){
+    #trend-metric{ display:flex; width:100%; flex-wrap:nowrap; }
+    #trend-metric button{ flex:1; padding:.5rem .1rem; font-size:.74rem; letter-spacing:0; }
+  }
+  .trend-summary{ font-family:var(--font-display); font-size:1.12rem; line-height:1.35; margin:0 0 var(--sp-2); min-height:1.4em; }
+  .trend-summary .ts-good{ color:var(--teal); }
+  .trend-summary .ts-bad{ color:var(--danger); }
+  .trend-chart{ background:var(--well); border:1px solid var(--border); border-radius:6px; padding:.4rem .2rem .2rem; position:relative; }
+  .trend-chart svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .trend-chart .tc-grid{ stroke:var(--border); stroke-width:1; }
+  .trend-chart .tc-axis{ fill:var(--text-dim); font-family:var(--font-mono); font-size:10.5px; }
+  .trend-chart .tc-band{ fill:var(--teal); opacity:.16; }
+  .trend-chart .tc-bandlbl{ fill:var(--teal); font-family:var(--font-mono); font-size:10px; }
+  .trend-chart .tc-line{ fill:none; stroke:var(--accent-text); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round; }
+  .trend-chart .tc-area{ fill:var(--accent); opacity:.12; }
+  .trend-chart .tc-dot{ fill:var(--panel); stroke:var(--accent-text); stroke-width:2.5; }
+  .trend-chart .tc-dot.sel{ fill:var(--accent-text); }
+  .trend-chart .tc-hit{ fill:transparent; cursor:pointer; }
+  .trend-chart .tc-hit:focus-visible{ stroke:var(--accent-strong); stroke-width:2; outline:none; }
+  .trend-empty{ text-align:center; padding:2rem 1rem; color:var(--text-dim); font-size:var(--fs-small); }
+  .trend-empty strong{ display:block; font-family:var(--font-display); font-size:1.05rem; color:var(--text); margin-bottom:.3rem; }
+  .trend-readout{ font-family:var(--font-mono); font-size:var(--fs-mono-sm); color:var(--text-dim); margin:var(--sp-2) 0 0; min-height:1.3em; }
+  .trend-honest{ border-left:2px solid var(--border-strong); padding-left:.7rem; }
+
+  /* ---------- What to work on ---------- */
+  .focus-card{ background:var(--well); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:6px; padding:var(--sp-3) var(--sp-3) var(--sp-3) calc(var(--sp-3) + .1rem); margin-bottom:var(--sp-4); }
+  .focus-card .fc-kicker{ font-family:var(--font-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.12em; color:var(--text-dim); }
+  .focus-card h3{ font-family:var(--font-display); font-size:1.3rem; margin:.15rem 0 .3rem; text-wrap:balance; }
+  .focus-card p{ margin:.3rem 0; }
+  .focus-card .fc-why{ font-size:var(--fs-small); color:var(--text-dim); }
+  .focus-card .btn-row{ margin-top:var(--sp-3); }
+
+
   .page{ padding-bottom:calc(var(--sp-5) + 76px + env(safe-area-inset-bottom)); }
 
   /* header */
@@ -1127,8 +1163,44 @@
       <div class="delta-row" id="weekly-chips"></div>
     </section>
 
-    <section class="module" id="module-badges">
+    <section class="module" id="module-trends">
       <span class="ch">03</span>
+      <div class="module-head">
+        <h2>Voice trends</h2>
+        <span class="module-sub">your daily average, take after take</span>
+      </div>
+      <div class="trend-controls">
+        <div class="segmented segmented-wrap" role="group" aria-label="Metric to chart" id="trend-metric">
+          <button type="button" data-m="clarity" aria-pressed="true" title="Clarity: a rough estimate of how crisply your consonants come through. Higher is clearer.">Clarity</button>
+          <button type="button" data-m="tone" aria-pressed="false" title="Tone: how much your pitch rises and falls. Higher is more expressive; low means flat or monotone.">Tone</button>
+          <button type="button" data-m="volume" aria-pressed="false" title="Volume: how steady your loudness stayed. Higher means fewer big swings.">Volume</button>
+          <button type="button" data-m="fillers" aria-pressed="false" title="Fillers: um, uh, like... per 100 words. Lower is better. Needs a transcript.">Fillers</button>
+          <button type="button" data-m="pace" aria-pressed="false" title="Pace: words per minute. The shaded band (130-160) is a comfortable conversational range. Needs a transcript.">Pace</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Time range" id="trend-range">
+          <button type="button" data-r="7" aria-pressed="true" title="Show the last 7 days">7 days</button>
+          <button type="button" data-r="30" aria-pressed="false" title="Show the last 30 days">30 days</button>
+          <button type="button" data-r="90" aria-pressed="false" title="Show the last 90 days">90 days</button>
+        </div>
+      </div>
+      <p class="trend-summary" id="trend-summary"></p>
+      <div class="trend-chart" id="trend-chart"></div>
+      <p class="trend-readout" id="trend-readout" aria-live="polite"></p>
+      <p class="note" id="trend-metric-note"></p>
+      <p class="note trend-honest">Clarity and tone are audio-based estimates, not clinical measures. A single number means little &mdash; the trend over time is what matters.</p>
+    </section>
+
+    <section class="module" id="module-focus">
+      <span class="ch">04</span>
+      <div class="module-head">
+        <h2>What to work on</h2>
+        <span class="module-sub">picked from your last 7 days</span>
+      </div>
+      <div id="focus-body"></div>
+    </section>
+
+    <section class="module" id="module-badges">
+      <span class="ch">05</span>
       <div class="module-head">
         <h2>Badges</h2>
         <span class="module-sub" id="badge-count"></span>
@@ -1137,7 +1209,7 @@
     </section>
 
     <section class="module" id="module-ba">
-      <span class="ch">04</span>
+      <span class="ch">06</span>
       <div class="module-head">
         <h2>Before &amp; after</h2>
         <span class="module-sub">hear how far you've come</span>
@@ -1148,7 +1220,7 @@
 
     <!-- Day-over-day (kept from the original) -->
     <section class="module" id="module-progress">
-      <span class="ch">05</span>
+      <span class="ch">07</span>
       <div class="module-head">
         <h2>Day over day</h2>
         <span class="module-sub">analysis results, saved on this device</span>
@@ -1165,7 +1237,7 @@
     </section>
 
     <section class="module" id="module-share">
-      <span class="ch">06</span>
+      <span class="ch">08</span>
       <div class="module-head">
         <h2>Share card</h2>
         <span class="module-sub">a snapshot of your progress</span>
@@ -1179,7 +1251,7 @@
     </section>
 
     <section class="module" id="module-backup">
-      <span class="ch">07</span>
+      <span class="ch">09</span>
       <div class="module-head">
         <h2>Backup &amp; reminders</h2>
         <span class="module-sub">keep your data safe</span>
@@ -3542,9 +3614,285 @@
     });
   }
 
+  /* ================= Voice trends + "what to work on" ================= */
+  var TREND_METRICS = {
+    clarity: { label:"Clarity", field:"artScore",   unit:"%",     digits:0, higher:true,
+      note:"Clarity is a rough estimate of how crisply your consonants come through, taken from the audio. Higher is clearer." },
+    tone:    { label:"Tone",    field:"pitchScore", unit:"%",     digits:0, higher:true,
+      note:"Tone tracks how much your pitch rises and falls. Higher is more expressive; a low line means flat or monotone delivery." },
+    volume:  { label:"Volume",  field:"volScore",   unit:"%",     digits:0, higher:true,
+      note:"Volume tracks how steady your loudness stayed. Higher means fewer big swings (e.g. drifting away from the mic)." },
+    fillers: { label:"Fillers", field:"fillerRate", unit:"/100w", digits:1, higher:false,
+      note:"Filler words (um, uh, like…) per 100 words. Lower is better. Needs a transcript, so only takes from desktop Chrome or Edge appear." },
+    pace:    { label:"Pace",    field:"wpm",        unit:" wpm",  digits:0, higher:null, band:[130,160],
+      note:"Words per minute. The shaded band (130–160) is a comfortable conversational range. Needs a transcript, so only takes from desktop Chrome or Edge appear." }
+  };
+  var trendMetric = (settings.gMetric && TREND_METRICS[settings.gMetric]) ? settings.gMetric : "clarity";
+  var trendRange = (settings.gRange === 30 || settings.gRange === 90) ? settings.gRange : 7;
+  var trendSel = null;
+
+  function shortDate(key){
+    return parseKey(key).toLocaleDateString(undefined, { month:"short", day:"numeric" });
+  }
+  function trendFmt(m, v){ return v.toFixed(m.digits) + m.unit; }
+
+  /* daily averages for a metric over the last n days: [{key, idx, v, n}] (days with data only) */
+  function trendSeries(metric, n){
+    var m = TREND_METRICS[metric], t = todayKey(), from = addDays(t, -(n - 1)), by = {};
+    loadHistory().forEach(function(r){
+      if (!r || !r.date || r.date < from || r.date > t) return;
+      var v = r[m.field];
+      if (v === null || v === undefined || isNaN(v)) return;
+      (by[r.date] = by[r.date] || []).push(+v);
+    });
+    var out = [];
+    for (var i = 0; i < n; i++){
+      var k = addDays(from, i);
+      if (by[k]) out.push({ key:k, idx:i, v:mean(by[k]), n:by[k].length });
+    }
+    return out;
+  }
+
+  /* compare early vs late part of the series: returns diff or null */
+  function trendDelta(pts){
+    if (pts.length < 2) return null;
+    var k = pts.length >= 6 ? Math.floor(pts.length / 3) : 1;
+    var a = mean(pts.slice(0, k).map(function(p){ return p.v; }));
+    var b = mean(pts.slice(-k).map(function(p){ return p.v; }));
+    return b - a;
+  }
+
+  function trendSummaryHTML(metric, pts, n){
+    var m = TREND_METRICS[metric];
+    if (!pts.length) return "";
+    if (pts.length === 1) return "One day of data so far: <strong>" + trendFmt(m, pts[0].v) + "</strong> on " + shortDate(pts[0].key) + ". Practice on another day and your trend line appears.";
+    var d = trendDelta(pts), eps = m.digits ? 0.3 : (metric === "pace" ? 5 : 2);
+    var avg = mean(pts.map(function(p){ return p.v; }));
+    var span = "over the last " + n + " days";
+    if (Math.abs(d) < eps) return m.label + " is <strong>steady</strong> " + span + " (average " + trendFmt(m, avg) + ").";
+    var up = d > 0, arrow = up ? "▲" : "▼", good;
+    if (m.higher === true) good = up; else if (m.higher === false) good = !up;
+    else { /* pace: good if moving toward the band */
+      var first = pts[0].v, last = pts[pts.length - 1].v, mid = 145;
+      good = Math.abs(last - mid) < Math.abs(first - mid);
+    }
+    var amt = Math.abs(d).toFixed(m.digits) + (m.unit === "%" ? " points" : m.unit);
+    return m.label + " is <span class=\"" + (good ? "ts-good" : "ts-bad") + "\">" + arrow + " " + (up ? "up " : "down ") + amt + "</span> " + span + (good ? " — nice." : (m.higher === null ? " — drifting out of the comfortable range." : " — worth a little attention.")) + " Average " + trendFmt(m, avg) + ".";
+  }
+
+  function drawTrend(){
+    var m = TREND_METRICS[trendMetric], n = trendRange;
+    var box = $("trend-chart"), pts = trendSeries(trendMetric, n);
+    $("trend-metric-note").textContent = m.note;
+    $("trend-summary").innerHTML = trendSummaryHTML(trendMetric, pts, n);
+    box.innerHTML = "";
+    $("trend-readout").textContent = "";
+    if (!pts.length){
+      var any = loadHistory().length > 0;
+      var msg = (trendMetric === "fillers" || trendMetric === "pace")
+        ? "Needs a transcript. Record and analyze a take in desktop Chrome or Edge to see " + m.label.toLowerCase() + " here."
+        : (any ? "No analyzed takes in the last " + n + " days. Record one and it will appear here." : "Record a take and tap Analyze — your first dot appears here.");
+      box.innerHTML = "<div class=\"trend-empty\"><strong>Nothing to chart yet</strong>" + msg + "</div>";
+      return;
+    }
+    var W = Math.max(280, box.clientWidth || 320), H = 230;
+    var padL = 36, padR = 14, padT = 14, padB = 28;
+    var lo, hi;
+    var vals = pts.map(function(p){ return p.v; });
+    if (m.unit === "%"){ lo = 0; hi = 100; }
+    else if (trendMetric === "fillers"){ lo = 0; hi = Math.max(5, Math.ceil(Math.max.apply(null, vals) / 5) * 5); }
+    else { lo = Math.min(110, Math.floor((Math.min.apply(null, vals) - 5) / 10) * 10); hi = Math.max(180, Math.ceil((Math.max.apply(null, vals) + 5) / 10) * 10); }
+    var iw = W - padL - padR, ih = H - padT - padB;
+    function X(idx){ return padL + (n === 1 ? iw / 2 : (idx / (n - 1)) * iw); }
+    function Y(v){ return padT + (1 - (v - lo) / (hi - lo)) * ih; }
+    var g = "";
+    var steps = 4;
+    for (var i = 0; i <= steps; i++){
+      var gv = lo + (hi - lo) * i / steps, gy = Y(gv);
+      g += "<line class=\"tc-grid\" x1=\"" + padL + "\" x2=\"" + (W - padR) + "\" y1=\"" + gy + "\" y2=\"" + gy + "\"/>";
+      g += "<text class=\"tc-axis\" x=\"" + (padL - 6) + "\" y=\"" + (gy + 3.5) + "\" text-anchor=\"end\">" + Math.round(gv) + "</text>";
+    }
+    if (m.band){
+      var by1 = Y(m.band[1]), by0 = Y(m.band[0]);
+      g += "<rect class=\"tc-band\" x=\"" + padL + "\" y=\"" + by1 + "\" width=\"" + iw + "\" height=\"" + (by0 - by1) + "\"/>";
+      g += "<text class=\"tc-bandlbl\" x=\"" + (W - padR - 4) + "\" y=\"" + (by1 + 12) + "\" text-anchor=\"end\">comfortable 130–160</text>";
+    }
+    /* x ticks */
+    var tickN = Math.max(2, Math.min(n, Math.floor(iw / 64))), tickIdx = {};
+    for (var ti = 0; ti < tickN; ti++) tickIdx[Math.round(ti * (n - 1) / (tickN - 1))] = true;
+    Object.keys(tickIdx).forEach(function(ix){
+      ix = +ix;
+      var anchor = ix === 0 ? "start" : (ix === n - 1 ? "end" : "middle");
+      g += "<text class=\"tc-axis\" x=\"" + X(ix) + "\" y=\"" + (H - 8) + "\" text-anchor=\"" + anchor + "\">" + shortDate(addDays(todayKey(), -(n - 1 - ix))) + "</text>";
+    });
+    if (pts.length > 1){
+      var path = pts.map(function(p, i){ return (i ? "L" : "M") + X(p.idx).toFixed(1) + " " + Y(p.v).toFixed(1); }).join(" ");
+      var area = path + " L" + X(pts[pts.length - 1].idx).toFixed(1) + " " + Y(lo) + " L" + X(pts[0].idx).toFixed(1) + " " + Y(lo) + " Z";
+      g += "<path class=\"tc-area\" d=\"" + area + "\"/><path class=\"tc-line\" d=\"" + path + "\"/>";
+    }
+    var r = pts.length > 40 ? 2.5 : 4.5;
+    pts.forEach(function(p, i){
+      var label = shortDate(p.key) + ": " + trendFmt(m, p.v) + " (" + p.n + (p.n === 1 ? " take" : " takes") + ")";
+      g += "<circle class=\"tc-dot\" data-i=\"" + i + "\" cx=\"" + X(p.idx).toFixed(1) + "\" cy=\"" + Y(p.v).toFixed(1) + "\" r=\"" + r + "\"/>";
+      g += "<circle class=\"tc-hit\" data-i=\"" + i + "\" tabindex=\"0\" role=\"button\" aria-label=\"" + label + "\" cx=\"" + X(p.idx).toFixed(1) + "\" cy=\"" + Y(p.v).toFixed(1) + "\" r=\"14\"><title>" + label + "</title></circle>";
+    });
+    box.innerHTML = "<svg viewBox=\"0 0 " + W + " " + H + "\" role=\"img\" aria-label=\"" + m.label + " daily average, last " + n + " days\">" + g + "</svg>";
+    function select(i){
+      var p = pts[i];
+      Array.prototype.forEach.call(box.querySelectorAll(".tc-dot"), function(d){ d.classList.toggle("sel", +d.getAttribute("data-i") === i); });
+      $("trend-readout").textContent = shortDate(p.key) + " · " + trendFmt(m, p.v) + " · " + p.n + (p.n === 1 ? " take" : " takes") + " that day";
+    }
+    Array.prototype.forEach.call(box.querySelectorAll(".tc-hit"), function(h){
+      var i = +h.getAttribute("data-i");
+      h.addEventListener("click", function(){ select(i); });
+      h.addEventListener("focus", function(){ select(i); });
+      h.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); select(i); } });
+    });
+    select(pts.length - 1);
+  }
+
+  function bindTrendControls(){
+    function wire(id, attr, apply){
+      var grp = $(id);
+      Array.prototype.forEach.call(grp.querySelectorAll("button"), function(b){
+        b.addEventListener("click", function(){
+          Array.prototype.forEach.call(grp.querySelectorAll("button"), function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+          apply(b.getAttribute(attr));
+          saveSettings();
+          drawTrend();
+        });
+      });
+    }
+    wire("trend-metric", "data-m", function(v){ trendMetric = v; settings.gMetric = v; });
+    wire("trend-range", "data-r", function(v){ trendRange = +v; settings.gRange = +v; });
+  }
+  function syncTrendControls(){
+    Array.prototype.forEach.call($("trend-metric").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-m") === trendMetric ? "true" : "false"); });
+    Array.prototype.forEach.call($("trend-range").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", +b.getAttribute("data-r") === trendRange ? "true" : "false"); });
+  }
+  bindTrendControls();
+  syncTrendControls();
+  window.addEventListener("resize", function(){ if (!$("tab-progress").hidden) drawTrend(); });
+
+  /* ---- what to work on ---- */
+  function goLearn(id){
+    showTab("learn");
+    setTimeout(function(){ var el = $(id); if (el) el.scrollIntoView({ block:"start" }); }, 60);
+  }
+  var FOCUS_DRILLS = {
+    clarity: { title:"Sharpen your word endings",
+      text:"Pick a tongue twister and over-articulate every word ending — the t, d, k and s sounds — at half speed, then build back up. Then re-record the same take and compare.",
+      links:[{ label:"Open tongue twisters", act:function(){ goLearn("module-warmup"); } }] },
+    tone: { title:"Add some melody",
+      text:"Read a paragraph aloud with exaggerated emphasis: stress one key word in every sentence and let your pitch climb and fall on purpose. Then record a take at about 70% of that energy.",
+      links:[{ label:"Record a read-aloud", act:function(){ showTab("practice"); } }, { label:"Voice warm-up", act:function(){ goLearn("module-warmup"); } }] },
+    volume: { title:"Keep a steady mic distance",
+      text:"Fix your distance to the mic (about a fist-width from your mouth, or the phone propped at one spot) and keep it there. Breathe low and finish each sentence as strongly as you started it.",
+      links:[{ label:"Breathing warm-up", act:function(){ goLearn("module-warmup"); } }, { label:"Record a take", act:function(){ showTab("practice"); } }] },
+    fillers: { title:"Swap fillers for pauses",
+      text:"Every time an “um” or “like” wants out, close your mouth and pause for half a second instead. Lead with your point, and slow down about 10% so your thoughts can keep up.",
+      links:[{ label:"See “Phrasing for impact”", act:function(){ goLearn("module-frameworks"); } }, { label:"Record a take", act:function(){ showTab("practice"); } }] },
+    paceFast: { title:"Ease off the accelerator",
+      text:"Breathe at every full stop and pause a beat after your key points. Try the slow-to-fast tongue twister to feel how control sounds at a lower gear.",
+      links:[{ label:"Open tongue twisters", act:function(){ goLearn("module-warmup"); } }] },
+    paceSlow: { title:"Bring a little more energy",
+      text:"Say each sentence as if you're telling it to a friend across a table: shorter pauses, one idea per breath. Check the pace map after a take to see where you drag.",
+      links:[{ label:"Record a take", act:function(){ showTab("practice"); } }] }
+  };
+
+  /* 0-100 "how good" so different metrics can be compared */
+  function goodness(metric, v){
+    if (metric === "fillers") return clamp(100 - v * 10, 0, 100);
+    if (metric === "pace"){ var d = v < 130 ? 130 - v : (v > 160 ? v - 160 : 0); return clamp(100 - d * 2.5, 0, 100); }
+    return clamp(v, 0, 100);
+  }
+
+  function renderFocus(){
+    var box = $("focus-body"), t = todayKey();
+    var cur = { from:addDays(t, -6), to:t }, prev = { from:addDays(t, -13), to:addDays(t, -7) };
+    var hs = loadHistory();
+    function avgIn(w, field){ return avgField(hs.filter(function(h){ return h.date >= w.from && h.date <= w.to; }), field); }
+    box.innerHTML = "";
+    var rows = [], any = false;
+    Object.keys(TREND_METRICS).forEach(function(k){
+      var m = TREND_METRICS[k], c = avgIn(cur, m.field), p = avgIn(prev, m.field);
+      if (c !== null) any = true;
+      rows.push({ key:k, m:m, cur:c, prev:p });
+    });
+    if (!any){
+      var e = document.createElement("p");
+      e.className = "analyze-empty";
+      e.textContent = "Analyze a take this week and I'll suggest one thing to work on, with a drill.";
+      box.appendChild(e);
+      return;
+    }
+    /* pick: lowest goodness, extra weight for a decline vs last week */
+    var best = null;
+    rows.forEach(function(r){
+      if (r.cur === null) return;
+      var gd = goodness(r.key, r.cur);
+      var drop = (r.prev !== null) ? Math.max(0, goodness(r.key, r.prev) - gd) : 0;
+      r.gd = gd; r.drop = drop; r.score = gd - drop * 1.5;
+      if (!best || r.score < best.score) best = r;
+    });
+    var card = document.createElement("div");
+    card.className = "focus-card";
+    var strong = best.gd >= 75 && best.drop < 8;
+    var drillKey = best.key === "pace" ? (best.cur > 160 ? "paceFast" : "paceSlow") : best.key;
+    var dr = FOCUS_DRILLS[drillKey];
+    var why;
+    if (strong){
+      why = "All your measured areas look solid this week. " + best.m.label + " is your lowest at " + trendFmt(best.m, best.cur) + ", so a little polish there goes furthest.";
+    } else {
+      why = "Your 7-day " + best.m.label.toLowerCase() + " averages " + trendFmt(best.m, best.cur);
+      if (best.prev !== null){
+        var dd = best.cur - best.prev, up = dd > 0;
+        if (Math.abs(dd) >= (best.m.digits ? 0.3 : 2)) why += " (" + (up ? "up " : "down ") + Math.abs(dd).toFixed(best.m.digits) + (best.m.unit === "%" ? " points" : best.m.unit) + " on the week before)";
+      }
+      why += best.drop >= 8 ? ", and it slipped the most." : ", the weakest of your measured areas.";
+    }
+    card.innerHTML = "<div class=\"fc-kicker\">" + (strong ? "Polish" : "Focus") + " · " + best.m.label + "</div>";
+    var h = document.createElement("h3"); h.textContent = dr.title; card.appendChild(h);
+    var w = document.createElement("p"); w.className = "fc-why"; w.textContent = why; card.appendChild(w);
+    var tx = document.createElement("p"); tx.textContent = dr.text; card.appendChild(tx);
+    var row = document.createElement("div"); row.className = "btn-row";
+    dr.links.forEach(function(l, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn" + (i === 0 ? " btn-primary" : "");
+      b.textContent = l.label;
+      b.addEventListener("click", l.act);
+      row.appendChild(b);
+    });
+    card.appendChild(row);
+    box.appendChild(card);
+
+    var sub = document.createElement("h3"); sub.className = "fw-subhead"; sub.textContent = "Your last 7 days, at a glance";
+    box.appendChild(sub);
+    var chips = document.createElement("div"); chips.className = "delta-row";
+    rows.forEach(function(r){
+      var chip;
+      if (r.cur === null){
+        chip = makeChip(r.m.label, "–", "no data this week", "");
+      } else {
+        var cap = "vs last week: –", cls = "";
+        if (r.prev !== null){
+          var df = r.cur - r.prev, rr = Math.round(df * Math.pow(10, r.m.digits)) / Math.pow(10, r.m.digits);
+          cap = "vs last week: " + (rr > 0 ? "+" : "") + rr.toFixed(r.m.digits);
+          if (rr !== 0 && r.m.higher !== null) cls = ((df > 0) === r.m.higher) ? "up" : "down";
+        }
+        chip = makeChip(r.m.label, trendFmt(r.m, r.cur), cap, cls);
+      }
+      chip.title = r.m.note;
+      chips.appendChild(chip);
+    });
+    box.appendChild(chips);
+  }
+
   function renderProgressTab(){
     renderOverview();
     renderWeekly();
+    drawTrend();
+    renderFocus();
     renderBadges();
     renderBeforeAfter();
     renderProgress();
