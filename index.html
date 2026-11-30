@@ -870,6 +870,133 @@
   .wu-text{ margin:.3rem 0 var(--sp-2); }
   .wu-bar{ height:6px; border-radius:3px; background:var(--well); border:1px solid var(--border); overflow:hidden; margin-top:var(--sp-2); }
   .wu-bar span{ display:block; height:100%; width:0; background:var(--accent-fill); }
+
+  /* ---------- 28-day program ---------- */
+  @media (max-width:420px){ .tab-btn{ font-size:.62rem; letter-spacing:0; padding-left:0; padding-right:0; } }
+  .pg-today{ background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--panel)), var(--panel) 62%); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .pg-today-row{ display:flex; align-items:center; gap:var(--sp-3); }
+  .pg-day-badge{ width:92px; height:92px; flex:none; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--well); border:3px solid var(--accent); line-height:1; }
+  .pg-day-badge strong{ font-family:var(--font-display); font-style:italic; font-size:2.3rem; color:var(--accent-text); }
+  .pg-day-badge span{ font-family:var(--font-mono); font-size:.66rem; color:var(--text-dim); margin-top:.2rem; }
+  .pg-today-text{ min-width:0; }
+  .pg-today-title{ margin:0; font-family:var(--font-display); font-size:1.25rem; line-height:1.3; text-wrap:balance; }
+  .pg-today-text .note{ margin:.25rem 0 0; }
+
+  .pg-hero{ background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 60%),
+    radial-gradient(90% 80% at 0% 100%, color-mix(in srgb, var(--teal) 14%, transparent), transparent 60%),
+    var(--panel); }
+  .pg-kicker{ margin:0 0 .25rem; font-family:var(--font-mono); font-size:.72rem; text-transform:uppercase; letter-spacing:.14em; color:var(--accent-text); }
+  .pg-headline{ margin:0; font-family:var(--font-display); font-style:italic; font-weight:700; font-size:clamp(1.7rem, 6vw, 2.5rem); line-height:1.15; text-wrap:balance; }
+  .pg-lead{ margin:var(--sp-2) 0 0; max-width:52ch; }
+  .pg-track{ display:flex; gap:3px; margin-top:var(--sp-4); }
+  .pg-track i{ flex:1; min-width:0; height:22px; border-radius:3px; background:var(--well); border:1px solid var(--border); }
+  .pg-track i.done{ background:var(--accent-fill); border-color:var(--accent-strong); }
+  .pg-track i.open{ border-color:var(--accent-text); border-style:dashed; }
+  .pg-track i:nth-child(7n):not(:last-child){ margin-right:5px; }
+
+  .pg-week{ margin-bottom:var(--sp-3); }
+  .pg-week-head{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-2); flex-wrap:wrap; margin-bottom:.45rem; }
+  .pg-week-head strong{ font-family:var(--font-display); font-size:1.05rem; }
+  .pg-week-head span{ font-size:.76rem; color:var(--text-dim); }
+  .pg-days{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:6px; }
+  .pg-cell{ aspect-ratio:1; min-height:38px; border-radius:8px; background:var(--well); border:1px solid var(--border); cursor:pointer; font-family:var(--font-mono); font-size:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; transition:transform .1s ease, border-color .15s ease; padding:0; }
+  .pg-cell:hover{ transform:translateY(-2px); border-color:var(--accent-strong); }
+  .pg-cell small{ font-size:.62rem; }
+  .pg-cell.done{ background:var(--accent-fill); border-color:var(--accent-strong); color:#1a1206; font-weight:600; }
+  .pg-cell.open{ border:2px dashed var(--accent-text); color:var(--accent-text); }
+  .pg-cell.locked{ color:var(--text-dim); opacity:.6; }
+  .pg-cell[aria-pressed="true"]{ outline:3px solid var(--teal); outline-offset:2px; }
+  .pg-cp{ display:flex; width:100%; align-items:center; gap:.6rem; margin-top:6px; padding:.55rem .7rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--well); cursor:pointer; text-align:left; }
+  .pg-cp:hover{ border-color:var(--teal); }
+  .pg-cp i{ width:12px; height:12px; flex:none; transform:rotate(45deg); border:2px solid var(--teal); }
+  .pg-cp.done i{ background:var(--teal); }
+  .pg-cp.due{ border-color:var(--teal); background:color-mix(in srgb, var(--teal) 14%, var(--well)); }
+  .pg-cp strong{ font-family:var(--font-display); }
+  @media (max-width:420px){ .pg-cp strong{ font-size:.92rem; white-space:nowrap; } .pg-cp span{ font-size:.7rem; } }
+  .pg-cp span{ margin-left:auto; font-size:.76rem; color:var(--text-dim); text-align:right; }
+  .pg-week-head + .pg-cp{ margin:0 0 6px; }
+  .pg-legend{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; font-size:.72rem; color:var(--text-dim); margin-top:var(--sp-2); }
+  .pg-legend span{ display:inline-flex; align-items:center; gap:.35rem; }
+  .pg-key{ width:11px; height:11px; border-radius:3px; border:1px solid var(--border-strong); background:var(--well); }
+  .pg-key.done{ background:var(--accent-fill); }
+  .pg-key.open{ border:2px dashed var(--accent-text); }
+  .pg-key.locked{ opacity:.5; }
+  .pg-key.cp{ transform:rotate(45deg); border:2px solid var(--teal); border-radius:0; }
+  .pg-detail{ margin-top:var(--sp-3); padding:var(--sp-3); border-radius:8px; background:var(--well); border:1px solid var(--border-strong); border-left:4px solid var(--accent); }
+  .pg-detail h3{ margin:0 0 .3rem; font-family:var(--font-display); font-size:1.25rem; }
+  .pg-detail p{ margin:.3rem 0; }
+  .pg-detail ol{ margin:.5rem 0 0; padding-left:1.2rem; font-size:var(--fs-small); }
+  .pg-first{ margin-top:0; }
+  .pg-name{ flex-wrap:wrap; margin-bottom:var(--sp-2); }
+  .pg-name input, .pg-input{ font:inherit; font-size:var(--fs-body); background:var(--well); color:var(--text); border:1px solid var(--border-strong); border-radius:5px; padding:.5rem .6rem; min-width:0; }
+  .pg-cert{ display:block; width:100%; height:auto; border-radius:6px; border:1px solid var(--border); }
+  .pg-words{ font-size:var(--fs-small); margin-bottom:var(--sp-2); }
+  .pg-words summary{ cursor:pointer; color:var(--accent-text); }
+
+  /* session sheet */
+  .pg-sheet{ position:fixed; inset:0; z-index:25; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; background:
+    radial-gradient(90% 60% at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), var(--bg); }
+  .pg-sheet-inner{ max-width:640px; margin:0 auto; padding:calc(var(--sp-4) + env(safe-area-inset-top)) var(--sp-3) calc(var(--sp-5) + env(safe-area-inset-bottom)); }
+  .pg-sheet-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:var(--sp-3); }
+  .pg-sheet-head h2{ margin:0; font-family:var(--font-display); font-style:italic; font-size:clamp(1.5rem, 5.5vw, 2rem); line-height:1.2; text-wrap:balance; }
+  .pg-sheet-head h2:focus{ outline:none; }
+  .pg-steps{ display:flex; gap:6px; list-style:none; margin:var(--sp-3) 0; padding:0; }
+  .pg-steps li{ flex:1; font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.06em; color:var(--text-dim); border-top:4px solid var(--border-strong); padding-top:.35rem; }
+  .pg-steps li.on{ color:var(--accent-text); border-color:var(--accent-fill); }
+  .pg-steps li.past{ border-color:var(--teal); }
+  .pg-card{ background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:var(--sp-4); margin-bottom:var(--sp-3); box-shadow:0 10px 30px color-mix(in srgb, var(--shadow) 45%, transparent); }
+  .pg-card h3{ margin:0 0 .4rem; font-family:var(--font-display); font-size:1.25rem; }
+  .pg-card p{ margin:.4rem 0; }
+  .pg-prompt{ font-family:var(--font-display); font-size:clamp(1.35rem, 5vw, 1.8rem); line-height:1.4; margin:.4rem 0; text-wrap:balance; }
+  .pg-passage{ font-family:var(--font-display); font-size:1.22rem; line-height:1.75; }
+  .pg-clock{ font-family:var(--font-mono); font-size:3.4rem; line-height:1.1; font-variant-numeric:tabular-nums; text-align:center; color:var(--accent-text); }
+  .pg-clock-sub{ text-align:center; font-size:var(--fs-small); color:var(--text-dim); }
+  .pg-bar{ height:8px; border-radius:4px; background:var(--well); border:1px solid var(--border); overflow:hidden; margin-top:var(--sp-2); }
+  .pg-bar span{ display:block; height:100%; width:100%; background:var(--accent-fill); transform-origin:left; transform:scaleX(0); }
+  .pg-level{ margin-top:var(--sp-3); }
+  .pg-level .pg-bar span{ background:var(--teal); transition:transform .08s linear; }
+  .pg-live{ display:flex; align-items:center; justify-content:center; gap:.5rem; font-size:var(--fs-small); color:var(--danger); font-weight:600; }
+  .pg-live::before{ content:""; width:10px; height:10px; border-radius:50%; background:var(--danger); animation:pulse 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ .pg-live::before{ animation:none; } .pg-cell, .pg-level .pg-bar span{ transition:none; } }
+  .pg-actions{ display:flex; flex-wrap:wrap; gap:var(--sp-2); justify-content:center; margin-top:var(--sp-3); }
+  .pg-actions .btn{ min-height:44px; }
+  .pg-sticky{ position:sticky; bottom:0; z-index:2; padding:var(--sp-2) 0 calc(var(--sp-2) + env(safe-area-inset-bottom)); background:linear-gradient(to top, var(--bg) 62%, transparent); }
+  .pg-sheet input[type="range"]{ accent-color:var(--accent-fill); }
+  .pg-big{ font-size:1.05rem; padding:.9rem 1.6rem; border-radius:999px; }
+  .pg-caption{ font-size:var(--fs-small); color:var(--text-dim); text-align:center; margin:var(--sp-2) 0 0; }
+  .pg-tiles{ display:grid; grid-template-columns:repeat(auto-fill, minmax(104px,1fr)); gap:var(--sp-2); }
+  @media (max-width:420px){ .pg-card{ padding:var(--sp-3); } }
+  .pg-tile{ background:var(--well); border:1px solid var(--border); border-radius:8px; padding:.65rem .75rem; }
+  .pg-tile span{ display:block; font-size:.72rem; color:var(--text-dim); }
+  .pg-tile strong{ display:block; font-family:var(--font-mono); font-size:1.15rem; font-weight:600; }
+  .pg-choices{ display:flex; flex-direction:column; gap:.45rem; margin-top:var(--sp-2); }
+  .pg-choice{ display:flex; gap:.6rem; align-items:flex-start; padding:.65rem .75rem; border:1px solid var(--border-strong); border-radius:8px; background:var(--well); cursor:pointer; }
+  .pg-choice input{ accent-color:var(--accent-fill); margin-top:.25rem; flex:none; }
+  .pg-choice:has(input:checked){ border-color:var(--accent-fill); box-shadow:inset 0 0 0 1px var(--accent-fill); }
+  .pg-input{ width:100%; }
+  .pg-tally{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-2); }
+  .pg-tally .btn{ display:flex; flex-direction:column; align-items:center; gap:.1rem; padding:.7rem; }
+  .pg-tally .btn strong{ font-family:var(--font-mono); font-size:1.7rem; color:var(--accent-text); }
+  .pg-stepper{ display:flex; align-items:center; gap:var(--sp-2); justify-content:center; }
+  .pg-stepper output{ font-family:var(--font-mono); font-size:1.6rem; min-width:3.2ch; text-align:center; }
+  .pg-stepper .btn{ width:48px; height:48px; padding:0; font-size:1.3rem; }
+  .pg-warn{ border-color:var(--danger); }
+  .pg-card audio{ width:100%; }
+
+  /* checkpoint report */
+  .pg-metrics{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:var(--sp-2); margin-top:var(--sp-3); }
+  .pg-metric{ text-align:left; background:var(--well); border:1px solid var(--border); border-radius:8px; padding:.75rem .85rem; cursor:pointer; display:flex; flex-direction:column; gap:.25rem; }
+  .pg-metric:hover{ border-color:var(--accent-strong); }
+  .pg-metric[aria-pressed="true"]{ border-color:var(--accent-fill); box-shadow:inset 0 0 0 1px var(--accent-fill); }
+  .pg-metric .m-name{ font-size:.76rem; color:var(--text-dim); }
+  .pg-metric .m-vals{ font-family:var(--font-mono); font-size:1.05rem; }
+  .pg-metric .m-base{ font-family:var(--font-mono); font-size:.7rem; color:var(--text-dim); }
+  .pg-chip{ align-self:flex-start; font-size:.72rem; font-weight:600; border-radius:999px; padding:.15rem .6rem; border:1px solid var(--border-strong); color:var(--text-dim); }
+  .pg-chip.good{ color:var(--teal); border-color:var(--teal); }
+  .pg-chip.bad{ color:var(--danger); border-color:var(--danger); }
+  .pg-chip.moved{ color:var(--accent-text); border-color:var(--accent-text); }
+  .trend-chart .tc-spread{ fill:var(--accent); opacity:.16; }
 </style>
 </head>
 <body>
@@ -885,8 +1012,24 @@
 
   <!-- ================= TODAY ================= -->
   <main class="rack tab-panel" id="tab-today">
-    <section class="module" id="module-streak">
+    <section class="module pg-today" id="module-pg-today">
       <span class="ch">01</span>
+      <div class="module-head">
+        <h2>28-day program</h2>
+        <span class="module-sub">9 minutes a day</span>
+      </div>
+      <div class="pg-today-row">
+        <div class="pg-day-badge" aria-hidden="true"><strong id="pg-today-num">0</strong><span>of 28</span></div>
+        <div class="pg-today-text">
+          <p id="pg-today-title" class="pg-today-title"></p>
+          <p id="pg-today-sub" class="note"></p>
+        </div>
+      </div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="pg-today-btn">Open program</button></div>
+    </section>
+
+    <section class="module" id="module-streak">
+      <span class="ch">02</span>
       <div class="module-head">
         <h2>Streak</h2>
         <span class="module-sub" id="streak-greeting">practice a little, every day</span>
@@ -903,7 +1046,7 @@
     </section>
 
     <section class="module" id="module-daily">
-      <span class="ch">02</span>
+      <span class="ch">03</span>
       <div class="module-head">
         <h2>Daily challenge</h2>
         <span class="module-sub" id="daily-date"></span>
@@ -925,7 +1068,7 @@
     </section>
 
     <section class="module" id="module-quick">
-      <span class="ch">03</span>
+      <span class="ch">04</span>
       <div class="module-head">
         <h2>Quick start</h2>
         <span class="module-sub">jump straight into a mode</span>
@@ -939,13 +1082,95 @@
     </section>
 
     <section class="module" id="module-week-mini">
-      <span class="ch">04</span>
+      <span class="ch">05</span>
       <div class="module-head">
         <h2>This week</h2>
         <span class="module-sub">last 7 days</span>
       </div>
       <p class="week-line" id="week-line"></p>
       <p class="note" id="next-badge"></p>
+    </section>
+  </main>
+
+  <!-- ================= 28-DAY PROGRAM ================= -->
+  <main class="rack tab-panel" id="tab-program" hidden>
+    <section class="module pg-hero" id="module-pg-hero">
+      <span class="ch">01</span>
+      <div class="module-head">
+        <h2>28 days</h2>
+        <span class="module-sub">articulation &middot; 9 minutes a day</span>
+      </div>
+      <p class="pg-kicker" id="pg-kicker"></p>
+      <p class="pg-headline" id="pg-headline"></p>
+      <p class="pg-lead" id="pg-lead"></p>
+      <div class="pg-track" id="pg-track" role="img" aria-label="Lessons completed"></div>
+      <p class="note" id="pg-track-note"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="pg-next-btn">Start</button>
+        <button type="button" class="btn" id="pg-report-btn" hidden>Checkpoint report</button>
+      </div>
+      <p class="note" id="pg-next-note"></p>
+    </section>
+
+    <section class="module" id="module-pg-plan">
+      <span class="ch">02</span>
+      <div class="module-head">
+        <h2>Your plan</h2>
+        <span class="module-sub">tap a day to see the lesson</span>
+      </div>
+      <div id="pg-plan"></div>
+      <div class="pg-legend" aria-hidden="true">
+        <span><i class="pg-key done"></i>done</span>
+        <span><i class="pg-key open"></i>open now</span>
+        <span><i class="pg-key locked"></i>not yet</span>
+        <span><i class="pg-key cp"></i>checkpoint</span>
+      </div>
+      <div class="pg-detail" id="pg-detail" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="module" id="module-pg-finish">
+      <span class="ch">03</span>
+      <div class="module-head">
+        <h2>Finish line</h2>
+        <span class="module-sub">certificate and blind listening</span>
+      </div>
+      <h3 class="fw-subhead pg-first">Completion certificate</h3>
+      <p class="note" id="pg-cert-status"></p>
+      <div id="pg-cert-box" hidden>
+        <label class="opt pg-name">Name on certificate (optional)
+          <input type="text" id="pg-cert-name" maxlength="60" autocomplete="off" placeholder="Your name">
+        </label>
+        <canvas id="pg-cert-canvas" class="pg-cert" width="1600" height="1131" aria-label="Completion certificate preview"></canvas>
+        <div class="btn-row"><button type="button" class="btn btn-primary" id="pg-cert-save">Save certificate image</button></div>
+        <p class="note">A record of what you completed and what was measured. It is not an accredited or professional qualification.</p>
+        <p class="note" id="pg-cert-note" aria-live="polite"></p>
+      </div>
+
+      <h3 class="fw-subhead">Blind listening test</h3>
+      <p class="note">Save your day 0 and day 28 clips under random file names, then ask someone to say which of each pair sounds clearer. Don't show them the answer key.</p>
+      <div id="pg-blind"></div>
+      <p class="note" id="pg-blind-note"></p>
+    </section>
+
+    <section class="module" id="module-pg-how">
+      <span class="ch">04</span>
+      <div class="module-head">
+        <h2>How it is measured</h2>
+        <span class="module-sub">read before day 0</span>
+      </div>
+      <ul class="fw-list" id="pg-how-list">
+        <li>Five checkpoints: day 0, 7, 14, 21 and 28. Each has a fixed reading passage and a 45-second &ldquo;make one point&rdquo; take.</li>
+        <li>Day 0 is three takes. A later change counts as real only if it is bigger than the spread between those three (with a small minimum for each measure).</li>
+        <li><strong>Use the same device, microphone, browser, room and distance every time.</strong></li>
+        <li>Word-based scores (reading, fillers and hedges per 100 words, pace) work only in Chrome or Edge on a computer. Elsewhere you get timing and sound measures plus your own tally.</li>
+        <li>Speech recognition often drops &ldquo;um&rdquo; and &ldquo;uh&rdquo;, guesses words from context, and is affected by accent, microphone and noise. Treat the scores as estimates.</li>
+        <li>Reading the same passage again makes it familiar, so part of a reading gain can be practice with that text.</li>
+        <li>The point in time and sentence count are your own tap and correction.</li>
+        <li>The app's older &ldquo;articulation clarity&rdquo; estimate is not used here or on the certificate.</li>
+        <li>In Chrome and Edge the browser's built-in speech recognition may send audio to the browser maker's servers to produce the transcript. Saved recordings stay on this device.</li>
+      </ul>
+      <details class="pg-words"><summary>Which words are counted as fillers and hedges</summary><p class="note" id="pg-word-list"></p></details>
+      <button type="button" class="btn btn-ghost" id="pg-restart-btn" hidden>Restart the program from day 0</button>
     </section>
   </main>
 
@@ -1190,8 +1415,17 @@
       <p class="note trend-honest">Clarity and tone are audio-based estimates, not clinical measures. A single number means little &mdash; the trend over time is what matters.</p>
     </section>
 
-    <section class="module" id="module-focus">
+    <section class="module" id="module-pg-report">
       <span class="ch">04</span>
+      <div class="module-head">
+        <h2>Checkpoint report</h2>
+        <span class="module-sub">28-day program, compared with day 0</span>
+      </div>
+      <div id="pg-report"></div>
+    </section>
+
+    <section class="module" id="module-focus">
+      <span class="ch">05</span>
       <div class="module-head">
         <h2>What to work on</h2>
         <span class="module-sub">picked from your last 7 days</span>
@@ -1200,7 +1434,7 @@
     </section>
 
     <section class="module" id="module-badges">
-      <span class="ch">05</span>
+      <span class="ch">06</span>
       <div class="module-head">
         <h2>Badges</h2>
         <span class="module-sub" id="badge-count"></span>
@@ -1209,7 +1443,7 @@
     </section>
 
     <section class="module" id="module-ba">
-      <span class="ch">06</span>
+      <span class="ch">07</span>
       <div class="module-head">
         <h2>Before &amp; after</h2>
         <span class="module-sub">hear how far you've come</span>
@@ -1220,7 +1454,7 @@
 
     <!-- Day-over-day (kept from the original) -->
     <section class="module" id="module-progress">
-      <span class="ch">07</span>
+      <span class="ch">08</span>
       <div class="module-head">
         <h2>Day over day</h2>
         <span class="module-sub">analysis results, saved on this device</span>
@@ -1237,7 +1471,7 @@
     </section>
 
     <section class="module" id="module-share">
-      <span class="ch">08</span>
+      <span class="ch">09</span>
       <div class="module-head">
         <h2>Share card</h2>
         <span class="module-sub">a snapshot of your progress</span>
@@ -1251,14 +1485,14 @@
     </section>
 
     <section class="module" id="module-backup">
-      <span class="ch">09</span>
+      <span class="ch">10</span>
       <div class="module-head">
         <h2>Backup &amp; reminders</h2>
         <span class="module-sub">keep your data safe</span>
       </div>
 
       <h3 class="fw-subhead">Back up your progress</h3>
-      <p class="note">Your streak and history live in this browser. Export a file now and then &mdash; it also lets you move to a new phone.</p>
+      <p class="note">Your streak, history and 28-day program live in this browser. Export a file now and then &mdash; it also lets you move to a new phone. Recordings are not in the file.</p>
       <div class="btn-row">
         <button type="button" class="btn" id="export-btn">Export progress</button>
         <button type="button" class="btn" id="import-btn">Import progress</button>
@@ -1403,12 +1637,26 @@
 <nav class="tabbar" aria-label="Sections">
   <div class="tabbar-inner">
     <button type="button" class="tab-btn" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Today</span></button>
+    <button type="button" class="tab-btn" data-tab="program"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.8-5.2"/></svg><span>28 days</span></button>
     <button type="button" class="tab-btn" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Practice</span></button>
     <button type="button" class="tab-btn" data-tab="scenarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Scenarios</span></button>
     <button type="button" class="tab-btn" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20v-7M12 20V5M18 20v-10"/></svg><span>Progress</span></button>
     <button type="button" class="tab-btn" data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16"/></svg><span>Learn</span></button>
   </div>
 </nav>
+<div class="pg-sheet" id="pg-sheet" role="dialog" aria-modal="true" aria-labelledby="pg-sheet-title" hidden>
+  <div class="pg-sheet-inner">
+    <header class="pg-sheet-head">
+      <div>
+        <p class="pg-kicker" id="pg-sheet-kicker"></p>
+        <h2 id="pg-sheet-title" tabindex="-1"></h2>
+      </div>
+      <button type="button" class="btn" id="pg-sheet-close">Close</button>
+    </header>
+    <ol class="pg-steps" id="pg-steps"></ol>
+    <div id="pg-sheet-body"></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -2804,6 +3052,21 @@
     transcriptBox.innerHTML = html.join(" ");
   }
 
+  function voiceScores(voicedRms, voicedHf, pitchEstimates){
+    var volMean = mean(voicedRms);
+    var volCv = volMean > 0 ? stdev(voicedRms) / volMean : 0;
+    var pitchCv = 0;
+    if (pitchEstimates.length > 3){
+      var pMean = mean(pitchEstimates);
+      pitchCv = pMean > 0 ? stdev(pitchEstimates) / pMean : 0;
+    }
+    return {
+      vol: clamp(100 - volCv * 140, 0, 100),
+      pitch: clamp(((pitchCv - 0.02) / (0.28 - 0.02)) * 100, 0, 100),
+      art: clamp((mean(voicedHf) / 1.1) * 100, 0, 100)
+    };
+  }
+
   function runAnalysis(){
     analyzeBtn.disabled = true;
     analyzeBtn.textContent = "Analyzing…";
@@ -2860,21 +3123,8 @@
       }
       lastPace = { duration: durationSec, env: buildEnvelope(windows, sortedRms), pauses: pacePauses, runs: paceRuns, fast: buildFast() };
 
-      var volMean = mean(voicedRms);
-      var volStdev = stdev(voicedRms);
-      var volCv = volMean > 0 ? volStdev / volMean : 0;
-      var volConsistencyScore = clamp(100 - volCv * 140, 0, 100);
-
-      var pitchCv = 0;
-      if (pitchEstimates.length > 3){
-        var pMean = mean(pitchEstimates);
-        var pStd = stdev(pitchEstimates);
-        pitchCv = pMean > 0 ? pStd / pMean : 0;
-      }
-      var expressivenessScore = clamp(((pitchCv - 0.02) / (0.28 - 0.02)) * 100, 0, 100);
-
-      var avgHf = mean(voicedHf);
-      var articulationScore = clamp((avgHf / 1.1) * 100, 0, 100);
+      var scores = voiceScores(voicedRms, voicedHf, pitchEstimates);
+      var volConsistencyScore = scores.vol, expressivenessScore = scores.pitch, articulationScore = scores.art;
 
       var fullTranscript = finalChunks.map(function(c){ return c.text; }).join(" ").trim();
       var hasTranscript = fullTranscript.length > 0;
@@ -3892,6 +4142,7 @@
     renderOverview();
     renderWeekly();
     drawTrend();
+    renderPgReport();
     renderFocus();
     renderBadges();
     renderBeforeAfter();
@@ -3902,6 +4153,7 @@
   function refreshAll(){
     refreshChrome();
     renderToday();
+    renderPgToday();
     if (!$("tab-progress").hidden) renderProgressTab();
   }
 
@@ -4009,9 +4261,10 @@
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   $("export-btn").addEventListener("click", function(){
     var data = {
-      app: "speech-booth", version: 2, exportedAt: new Date().toISOString(),
+      app: "speech-booth", version: 3, exportedAt: new Date().toISOString(),
       sessions: loadSessions(), history: loadHistory(),
-      badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings
+      badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings,
+      program: loadProgram()
     };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "speech-booth-backup-" + todayKey() + ".json", $("backup-note"));
   });
@@ -4028,7 +4281,12 @@
         if (!d || d.app !== "speech-booth" || !Array.isArray(d.sessions) || !Array.isArray(d.history)) throw new Error("not a Speech Booth backup");
         var sessions = d.sessions.filter(function(s){ return s && DATE_RE.test(String(s.date)) && typeof s.durSec === "number"; });
         var hist = d.history.filter(function(h){ return h && DATE_RE.test(String(h.date)); });
-        if (!window.confirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses)?")) { note.textContent = "Import cancelled."; return; }
+        /* Older backups have no program; in that case the one on this device is left alone. */
+        var program = d.program ? PG.sanitize(d.program) : null;
+        var programText = program ? ", and a 28-day program with " + Object.keys(program.lessons).length + " lessons done"
+          : ". This backup has no 28-day program, so the one here is kept";
+        if (!window.confirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?")) { note.textContent = "Import cancelled."; return; }
+        if (program) saveProgram(program);
         saveSessions(sessions);
         lsSet(HISTORY_KEY, hist);
         lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
@@ -4071,7 +4329,7 @@
 
   $("erase-btn").addEventListener("click", function(){
     if (!window.confirm("Erase ALL Speech Booth data on this device — streak, badges, history and saved takes? This can't be undone.")) return;
-    [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+    [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY, PROGRAM_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
     idbClear().catch(function(){}).then(function(){ window.location.reload(); });
   });
 
@@ -4275,8 +4533,1756 @@
     wuShowIdle("");
   });
 
+  /* ================= 28-day program: content ================= */
+  /* @pg-content-start */
+  var PG_PASSAGE = "On the north side of the old market, a baker opens her shop before the streets are fully awake. She weighs the flour, checks the temperature of the water, and writes a short list on a scrap of paper. Her first customer is usually a driver who asks for a couple of warm rolls and strong black coffee. They rarely talk for long, yet each of them seems glad of the brief greeting. By the time the buses begin to crowd the square, the shelves hold crusty loaves, soft buns, and a plum cake that vanishes within minutes. She does not rush. Every tray is turned, every crust is tested, and the final line on her list always reads, thank the person who helps you.";
+
+  /* "Make one point" topics: three for day 0, then one each for days 7, 14, 21 and 28. */
+  var PG_TOPICS = [
+    "Name one change that would make weekday mornings easier, and say why.",
+    "Which small habit has been worth keeping? Make the case for it.",
+    "Recommend one place near you and give the strongest reason to go.",
+    "What should every newcomer at work or school hear in their first week?",
+    "Pick one tool you rely on. Why should someone else try it?",
+    "What is one thing most meetings could do without?",
+    "Argue for your favourite way to spend a free evening."
+  ];
+
+  var PG_MOVES = {
+    breath:    ["Low breath", "Breathe in through your nose for four counts and let your belly move. Say one slow sentence on the way out."],
+    jaw:       ["Loose jaw", "Massage the hinge of your jaw, let it hang, then chew an imaginary toffee in big, slow circles."],
+    hum:       ["Buzz, then open", "Hum on one note until your lips tingle, then open into a long “maa” without getting louder."],
+    lips:      ["Lip bounce", "Say “buh-puh” on a steady beat. Start slow, speed up, and keep both lips busy."],
+    tongue:    ["Tongue taps", "Tap “tuh, duh, nuh, luh” just behind your top teeth. Go faster only while each stays distinct."],
+    back:      ["Back of the mouth", "Alternate “kuh” and “guh” slowly. Feel the back of your tongue lift and let go."],
+    ends:      ["Finish the word", "Say “ask, asked, list, lists, cold, called” so that every last sound can be heard."],
+    glide:     ["Pitch slide", "Glide from a low comfortable note to a high one and back on “ooo”. Do it three times."],
+    far:       ["Reach the far wall", "Say “good morning, everyone” to a spot across the room. Add breath, not throat."],
+    pause:     ["Count with gaps", "Count from one to ten with a full silent beat after each number. Leave the gap empty."],
+    stress:    ["Move the stress", "Say “I did not send that today” six times, leaning on a different word each time."],
+    shoulders: ["Drop the shoulders", "Roll your shoulders back, open your hands, and breathe out on a long “sss” until empty."]
+  };
+
+  var PG_WEEKS = [
+    { name: "Clear openers", blurb: "Get your point into the first sentence." },
+    { name: "Fewer hedges and fillers", blurb: "Swap padding for short silences." },
+    { name: "Under pressure", blurb: "Keep your shape when the moment is awkward." },
+    { name: "Putting it together", blurb: "Longer pieces that use everything so far." }
+  ];
+
+  var PG_LESSONS = [
+    /* ---- Week 1: clear openers ---- */
+    { title: "Headline first", aim: "Say your conclusion in the very first sentence, then support it.", check: "Was your point in sentence one?", warm: ["breath", "jaw", "tongue", "pause"], rounds: [
+      "Say what you did yesterday. Sentence one is the single most important part.",
+      "Is your commute, or your morning, good or bad? Verdict first, reasons after.",
+      "Report on a chore you have been putting off. Start with its current status.",
+      "Recommend a lunch. Name it in your first five words.",
+      "Repeat any earlier round with a shorter first sentence." ] },
+    { title: "One sentence, one idea", aim: "Finish a sentence before you start the next thought.", check: "Did any sentence chain three ideas with “and”?", warm: ["breath", "lips", "ends", "pause"], rounds: [
+      "Describe your desk or kitchen in short, complete sentences.",
+      "Explain how you make a hot drink. One step per sentence.",
+      "Say why a hobby appeals to you. Stop fully after each reason.",
+      "Give directions from your door to the nearest shop.",
+      "Tell what you will do this weekend without using “and” to join sentences." ] },
+    { title: "Open with something concrete", aim: "Begin with a number, a name or a thing people can picture.", check: "Could a listener picture your first sentence?", warm: ["jaw", "hum", "stress", "far"], rounds: [
+      "Open with a number: how long a routine task really takes you.",
+      "Open with an object: something within reach and why it is there.",
+      "Open with a person: someone who taught you a useful skill.",
+      "Open with a time of day and what usually happens then.",
+      "Pick your best opening so far and give it a second attempt." ] },
+    { title: "Name the question", aim: "State the question you are answering, then answer it directly.", check: "Did the answer come right after the question?", warm: ["breath", "tongue", "back", "pause"], rounds: [
+      "“What makes a good neighbour?” Name it, then answer in one line first.",
+      "“Is it better to plan a trip or improvise?” Choose a side at once.",
+      "“What would you change about your town?” One change only.",
+      "“How do you know a day went well?” Give your own test.",
+      "Invent a question you wish people asked you, and answer it." ] },
+    { title: "Show the road", aim: "Tell listeners how many parts are coming, then deliver exactly that many.", check: "Did you cover the number of parts you announced?", warm: ["shoulders", "lips", "ends", "stress"], rounds: [
+      "Two things that make a room comfortable.",
+      "Three steps for packing a bag for one night away.",
+      "Two reasons to learn a few words of another language.",
+      "Three signs that food at a market is fresh.",
+      "Announce, deliver and close any topic from this week." ] },
+    { title: "Start with their problem", aim: "Open on what the listener cares about before you talk about yourself.", check: "Was “you” in your opening before “I”?", warm: ["breath", "hum", "glide", "far"], rounds: [
+      "Persuade a friend to try a walk after dinner. Start with how they feel now.",
+      "Offer to help a colleague. Open with the difficulty they are facing.",
+      "Suggest a better way to share photos with family.",
+      "Pitch a quiet hour at home. Begin with what everyone loses without it.",
+      "Take any earlier round and sharpen the first sentence." ] },
+    { title: "Three-second start", aim: "Look at the prompt, breathe once, and begin cleanly.", check: "Did you start without a warm-up phrase?", warm: ["breath", "jaw", "tongue", "stress"], rounds: [
+      "Rain. Go.",
+      "A key you no longer use. Go.",
+      "The best seat in a room. Go.",
+      "Something that is cheaper than it used to be, or dearer. Go.",
+      "What this week taught you about your openings. Point first." ] },
+
+    /* ---- Week 2: removing hedges and fillers ---- */
+    { title: "Silence beats um", aim: "When you need time, close your mouth and wait.", check: "Where did a filler slip in instead of a pause?", warm: ["breath", "pause", "lips", "far"], rounds: [
+      "Describe a photo you remember, pausing a full beat between sentences.",
+      "Explain a game you know. Pause before every new rule.",
+      "Talk about a meal from childhood, slowly and with gaps.",
+      "List what is on your plan tomorrow with a silent beat between items.",
+      "Choose any topic. Aim for pauses you can hear and no “um”." ] },
+    { title: "State it, don't circle it", aim: "Swap “I think maybe we could” for a verb that commits.", check: "How many sentences began with “I think”?", warm: ["jaw", "stress", "ends", "far"], rounds: [
+      "Recommend a time to meet. Begin with “Let's” or “I recommend”.",
+      "Advise a visitor what to skip in your area.",
+      "Propose one change to a shared kitchen or office.",
+      "Rate a film or programme and stand by the rating.",
+      "Ask for a decision and say which option you choose." ] },
+    { title: "Sorry, only when meant", aim: "Keep apologies for real mistakes. Replace the others with thanks or the point.", check: "Did you apologise for simply speaking?", warm: ["shoulders", "hum", "stress", "pause"], rounds: [
+      "Join a discussion late and add your view without apologising.",
+      "Ask a shop assistant to explain something again.",
+      "Thank someone for waiting instead of apologising for the delay.",
+      "Admit a real small mistake: one apology, then the fix.",
+      "Interrupt politely to point out the time." ] },
+    { title: "Cut the runway", aim: "Delete the preamble. Take off on the first word.", check: "What did you say before the real first sentence?", warm: ["breath", "tongue", "lips", "glide"], rounds: [
+      "Update a flatmate or partner on the bills. No “so, basically”.",
+      "Explain why a plan changed, starting on the new plan.",
+      "Describe your job or studies to a stranger with no lead-in.",
+      "Give feedback on a recipe you tried.",
+      "Redo your weakest start from this session." ] },
+    { title: "Land and stop", aim: "End on your last real word. Don't ask whether it made sense.", check: "What came after your true ending?", warm: ["breath", "ends", "stress", "pause"], rounds: [
+      "Explain why you chose your phone, and finish on the reason.",
+      "Teach one cooking tip. Stop right after the tip.",
+      "Share a worry about a plan and end with your request.",
+      "Describe a good teacher, closing on one strong word.",
+      "Summarise your day and finish with a clear last sentence." ] },
+    { title: "One honest doubt", aim: "If you are unsure, say what you don't know once, precisely.", check: "Was each doubt specific and said only once?", warm: ["jaw", "back", "glide", "pause"], rounds: [
+      "Forecast your coming week. Name the one thing that is uncertain.",
+      "Estimate how long a household job will take and why it might differ.",
+      "Answer “Will it be worth it?” about a purchase you are weighing.",
+      "Explain something you only half know, marking the edge of it clearly.",
+      "Give a confident recommendation with exactly one condition." ] },
+    { title: "The clean minute", aim: "Aim for a full minute of speech with no padding.", check: "Which word or phrase came back most often?", warm: ["breath", "lips", "tongue", "stress"], rounds: [
+      "A season you enjoy and what you do in it.",
+      "A skill you would like to have and the first step toward it.",
+      "A rule at home or work and whether it should stay.",
+      "A journey that went wrong and how it ended.",
+      "Your cleanest topic again, calmer than the first time." ] },
+
+    /* ---- Week 3: pressure situations ---- */
+    { title: "Pick up the thread", aim: "After an interruption, restate your point and carry on.", check: "Did you restart from the point, not from the beginning?", warm: ["breath", "shoulders", "far", "pause"], rounds: [
+      "Explain a plan. At 30 seconds stop, say “as I was saying”, and give the point.",
+      "Describe a purchase. Break off halfway for an imaginary question, then return.",
+      "Tell about a trip. Stop twice and resume in one sentence each time.",
+      "Argue for an earlier start. Handle an imaginary “But why?” and continue.",
+      "Resume any earlier topic as if the call had just dropped." ] },
+    { title: "The surprise question", aim: "Pause, repeat the question in your own words, then answer.", check: "Did you give yourself a silent beat first?", warm: ["breath", "jaw", "hum", "pause"], rounds: [
+      "“Why should we pick you for this?”",
+      "“What went wrong last month?” Use any real or invented example.",
+      "“If you had one extra hour a day, what would you drop instead?”",
+      "“What do you disagree with that most people accept?”",
+      "“Can you explain that more simply?” about your own last answer." ] },
+    { title: "Half the time", aim: "Say it in sixty seconds, then in thirty, keeping the point.", check: "What survived the cut, and was it the point?", warm: ["lips", "tongue", "ends", "far"], rounds: [
+      "Explain your main current task in full.",
+      "The same task in thirty seconds, then silence.",
+      "Describe a recent decision in full.",
+      "The same decision in thirty seconds, then silence.",
+      "Pick either one and say it in two sentences." ] },
+    { title: "Disagree calmly", aim: "Acknowledge their view in one line, then give yours without softening it away.", check: "Was your own position unmistakable?", warm: ["breath", "shoulders", "stress", "glide"], rounds: [
+      "A friend says cooking at home is never worth the time.",
+      "A colleague wants every update in a meeting.",
+      "A relative says it is too late to learn something new.",
+      "A neighbour wants to remove the shared bench.",
+      "Choose the hardest one and answer it more slowly." ] },
+    { title: "Find your place again", aim: "If you blank, pause, name where you are, and move to the next part.", check: "How did you get moving after a gap?", warm: ["breath", "pause", "back", "far"], rounds: [
+      "Speak in three parts about a place. After part one, stay silent for five beats.",
+      "Explain a routine. Skip a step on purpose and recover gracefully.",
+      "Tell a story and, midway, say “the key thing here is” and continue.",
+      "List four items from memory, pausing whenever you need to.",
+      "Any topic: stop mid-flow, breathe, give your point, finish." ] },
+    { title: "A clear no", aim: "Decline in one sentence, give one reason, offer what you can.", check: "Did the word “no” or “can't” come early and plainly?", warm: ["shoulders", "jaw", "stress", "ends"], rounds: [
+      "Decline taking on another task today.",
+      "Turn down an invitation you would rather skip.",
+      "Say no to lending something you need.",
+      "Refuse a discount request politely and firmly.",
+      "Decline again to someone who asks twice, using the same calm words." ] },
+    { title: "Quick turns", aim: "Short, complete answers, one after another.", check: "Did the pace stay under control as you tired?", warm: ["breath", "lips", "tongue", "glide"], rounds: [
+      "Answer in ten seconds each: breakfast, weather, transport, music.",
+      "Opinions in ten seconds each: early starts, queues, group chats, gifts.",
+      "Fixes in ten seconds each: a lost key, a late train, a flat battery.",
+      "Introductions: yourself to a client, a child, a new neighbour.",
+      "Ask yourself rapid “why” questions and answer each in one sentence." ] },
+
+    /* ---- Week 4: putting it together ---- */
+    { title: "Update in three parts", aim: "Done, next, blocked: give each its own short section.", check: "Could someone act on your update?", warm: ["breath", "jaw", "ends", "far"], rounds: [
+      "Update on a home project.",
+      "Update on something you are learning.",
+      "Update on a plan involving other people.",
+      "The same update for a busy manager: shortest version.",
+      "The same update for someone new who lacks the background." ] },
+    { title: "One scene", aim: "Make a point through one specific moment: where, who, what changed.", check: "Did the scene clearly serve the point?", warm: ["hum", "glide", "stress", "pause"], rounds: [
+      "A moment when patience paid off.",
+      "A moment when asking for help worked.",
+      "A moment when a small detail mattered.",
+      "A moment that changed your mind about something.",
+      "Retell your best one, ending on the point." ] },
+    { title: "For a newcomer", aim: "Use everyday words and one example. Check your own jargon.", check: "Which word would a newcomer not know?", warm: ["breath", "tongue", "back", "ends"], rounds: [
+      "Explain how to use public transport where you live.",
+      "Explain a tool from your work or study.",
+      "Explain a tradition your family or friends keep.",
+      "Explain why saving a little regularly matters to you.",
+      "Explain the hardest of these again with a fresh example." ] },
+    { title: "Make the ask", aim: "Say what you want, why it matters to them, and by when.", check: "Was there a clear request with a date or time?", warm: ["shoulders", "far", "stress", "pause"], rounds: [
+      "Ask for a deadline to move.",
+      "Ask a friend to help you move furniture.",
+      "Ask for feedback on something you made.",
+      "Ask for a quieter workspace or study spot.",
+      "Repeat your most important ask without a single softener." ] },
+    { title: "The follow-up", aim: "Answer, then answer the harder question behind it.", check: "Did the second answer add something new?", warm: ["breath", "hum", "lips", "pause"], rounds: [
+      "Propose a change, then answer “What will it cost?”",
+      "Praise a product, then answer “What is wrong with it?”",
+      "Describe a success, then answer “What would you redo?”",
+      "Set a goal, then answer “What if it slips?”",
+      "Take your toughest follow-up once more, answer first." ] },
+    { title: "Full rehearsal", aim: "Open, two points, an example, a close: all in one sitting.", check: "Which part was weakest: open, middle or close?", warm: ["breath", "jaw", "glide", "far"], rounds: [
+      "Pick a real talk you may give. Say only the opening, twice.",
+      "Deliver the first main point with an example.",
+      "Deliver the second main point with an example.",
+      "Say only the close, twice, ending cleanly.",
+      "Run the whole thing from start to finish." ] },
+    { title: "Your talk, start to finish", aim: "Give your own short talk and notice how it feels compared with week one.", check: "What will you keep practising after today?", warm: ["breath", "shoulders", "ends", "stress"], rounds: [
+      "Choose a subject you care about. State the headline and the road ahead.",
+      "First part: your strongest reason, told simply.",
+      "Second part: one scene that shows it.",
+      "Answer the objection you expect most.",
+      "Give your final minute: point, reason, request, stop." ] }
+  ];
+  /* @pg-content-end */
+
+  /* ================= 28-day program: logic (no DOM, unit tested) ================= */
+  /* @pg-pure-start */
+  var PG = (function(){
+    var CHECKPOINT_DAYS = [0, 7, 14, 21, 28];
+    var BASELINE_TAKES = 3;
+    var LESSON_MIN_SEC = 180;
+    var CERT_MIN_LESSONS = 24;
+    var DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+    /* Order here is the order used in reports. floor = smallest change we would ever call real. */
+    var METRICS = [
+      { id:"read",      label:"Reading: words recognised",        short:"Reading",   unit:"%",    digits:0, better:"high", floor:2,   needs:"transcript" },
+      { id:"rate",      label:"Fillers + hedges per 100 words",   short:"Fillers",   unit:"",     digits:1, better:"low",  floor:1,   needs:"transcript" },
+      { id:"tally",     label:"Fillers + hedges per minute (your count)", short:"Tally", unit:"", digits:1, better:"low",  floor:1,   needs:"self" },
+      { id:"pointSec",  label:"Seconds to your point",            short:"To point",  unit:" s",   digits:0, better:"low",  floor:2,   needs:"tap" },
+      { id:"pointSent", label:"Sentences to your point",          short:"Sentences", unit:"",     digits:1, better:"low",  floor:0.9, needs:"tap" },
+      { id:"wpm",       label:"Pace (words per minute)",          short:"Pace",      unit:" wpm", digits:0, better:"band", floor:5,   needs:"transcript", band:[130, 160] },
+      { id:"ppm",       label:"Pauses per minute",                short:"Pauses",    unit:"",     digits:1, better:"none", floor:2,   needs:"audio" },
+      { id:"longP",     label:"Long pauses (2 s or more)",        short:"Long gaps", unit:"",     digits:1, better:"low",  floor:0.9, needs:"audio" },
+      { id:"pitch",     label:"Pitch variety (semitones)",        short:"Pitch",     unit:" st",  digits:1, better:"high", floor:0.3, needs:"audio" },
+      { id:"vol",       label:"Voice level (dB, this mic only)",  short:"Level",     unit:" dB",  digits:0, better:"none", floor:2,   needs:"audio" },
+      { id:"volVar",    label:"Volume swing (dB)",                short:"Swing",     unit:" dB",  digits:1, better:"none", floor:1,   needs:"audio" }
+    ];
+
+    var FILLERS = ["um","umm","uh","uhh","uhm","erm","er","hmm","mm","you know","i mean","basically","like"];
+    var HEDGES = ["i think maybe","i just wanted to","just wanted to","does that make sense","if that makes sense",
+      "i could be wrong","i might be wrong","i am not sure","im not sure","i dont know if","i think","i guess",
+      "i suppose","i feel like","kind of","sort of","kinda","sorta","maybe","perhaps","possibly","probably",
+      "a little bit","or something","or whatever","sorry"];
+    /* "like" and "kind of" are ordinary English after these words, so they are not counted there. */
+    var LIKE_OK_AFTER = ["i","we","you","they","would","id","youd","wed","theyd","look","looks","looked","feel","feels","felt",
+      "sound","sounds","sounded","seem","seems","seemed","something","anything","nothing","things","really","dont","didnt","doesnt","much","just","more"];
+    var KIND_OK_AFTER = ["what","a","the","this","that","which","any","some","every","one","same","different","new","another","no","each","other"];
+    var NUMBERS = { "0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","1st":"first","2nd":"second","3rd":"third" };
+
+    function avg(a){ return a.length ? a.reduce(function(s, v){ return s + v; }, 0) / a.length : 0; }
+    function sd(a){ if (a.length < 2) return 0; var m = avg(a); return Math.sqrt(avg(a.map(function(v){ return (v - m) * (v - m); }))); }
+    function isNum(v){ return typeof v === "number" && isFinite(v); }
+
+    function tokens(text){
+      return String(text || "").toLowerCase().replace(/[’']/g, "").split(/[^a-z0-9]+/).filter(Boolean)
+        .map(function(t){ return Object.prototype.hasOwnProperty.call(NUMBERS, t) ? NUMBERS[t] : t; });
+    }
+
+    /* Longest common subsequence of words: share of passage words recognised, in order. */
+    function readScore(passage, heard){
+      var a = tokens(passage), b = tokens(heard);
+      var prev = new Array(b.length + 1).fill(0);
+      for (var i = 1; i <= a.length; i++){
+        var row = new Array(b.length + 1).fill(0);
+        for (var j = 1; j <= b.length; j++){
+          row[j] = a[i-1] === b[j-1] ? prev[j-1] + 1 : Math.max(prev[j], row[j-1]);
+        }
+        prev = row;
+      }
+      var matched = a.length ? prev[b.length] : 0;
+      return { matched: matched, total: a.length, pct: a.length ? matched / a.length * 100 : 0 };
+    }
+
+    var PHRASES = FILLERS.map(function(p){ return { p:p, type:"filler" }; })
+      .concat(HEDGES.map(function(p){ return { p:p, type:"hedge" }; }))
+      .map(function(x){ return { phrase:x.p, type:x.type, parts:x.p.split(" ") }; })
+      .sort(function(x, y){ return y.parts.length - x.parts.length; });
+
+    function skipped(phrase, prevWord){
+      if (phrase === "like") return LIKE_OK_AFTER.indexOf(prevWord) >= 0;
+      if (phrase === "kind of" || phrase === "sort of") return KIND_OK_AFTER.indexOf(prevWord) >= 0;
+      return false;
+    }
+
+    function countPhrases(text){
+      var w = tokens(text), found = {}, fillers = 0, hedges = 0, i = 0;
+      while (i < w.length){
+        var hit = null;
+        for (var k = 0; k < PHRASES.length && !hit; k++){
+          var ph = PHRASES[k];
+          var ok = ph.parts.every(function(part, n){ return w[i + n] === part; });
+          if (ok && !skipped(ph.phrase, w[i-1])) hit = ph;
+        }
+        if (!hit){ i++; continue; }
+        if (!found[hit.phrase]) found[hit.phrase] = { phrase: hit.phrase, type: hit.type, n: 0 };
+        found[hit.phrase].n++;
+        if (hit.type === "filler") fillers++; else hedges++;
+        i += hit.parts.length;
+      }
+      var list = Object.keys(found).map(function(k){ return found[k]; }).sort(function(x, y){ return y.n - x.n; });
+      return { words: w.length, fillers: fillers, hedges: hedges, total: fillers + hedges,
+        rate: w.length >= 15 ? (fillers + hedges) / w.length * 100 : null, found: list };
+    }
+
+    /* A change is only called real when it is larger than the spread of the three day 0 takes. */
+    function verdict(metric, baseline, value){
+      var base = (baseline || []).filter(isNum);
+      if (base.length < BASELINE_TAKES) return { status:"nobase", good:null };
+      var mean = avg(base), min = Math.min.apply(null, base), max = Math.max.apply(null, base);
+      var threshold = Math.max(max - min, metric.floor || 0);
+      var out = { mean: mean, min: min, max: max, threshold: threshold, good: null };
+      if (!isNum(value)) return Object.assign(out, { status:"nodata" });
+      var diff = value - mean;
+      out.diff = diff;
+      out.dir = diff > 0 ? "up" : (diff < 0 ? "down" : "same");
+      if (!(Math.abs(diff) > threshold + 1e-9)) return Object.assign(out, { status:"within" });
+      out.status = "beyond";
+      if (metric.better === "high") out.good = diff > 0;
+      else if (metric.better === "low") out.good = diff < 0;
+      else if (metric.better === "band"){
+        var dist = function(v){ return Math.max(0, metric.band[0] - v, v - metric.band[1]); };
+        var d = dist(value) - dist(mean);
+        out.good = d < 0 ? true : (d > 0 ? false : null);
+      }
+      return out;
+    }
+
+    function dayNo(k){ var p = k.split("-"); return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
+    function programDay(startDate, today){ return startDate ? Math.max(0, dayNo(today) - dayNo(startDate)) : 0; }
+    function unlocked(startDate, today){ return Math.min(28, programDay(startDate, today)); }
+
+    function emptyState(){ return { v:1, startDate:null, name:"", checkpoints:{}, lessons:{}, codes:{} }; }
+    function takesNeeded(day){ return day === 0 ? BASELINE_TAKES : 1; }
+    function takesOf(state, day){ var c = state.checkpoints[day]; return c && c.takes ? c.takes : []; }
+    function checkpointDone(state, day){ return takesOf(state, day).length >= takesNeeded(day); }
+
+    function checkpointStatus(state, day, today){
+      if (checkpointDone(state, day)) return "done";
+      if (day === 0) return "due";
+      if (!state.startDate) return "locked";
+      var d = programDay(state.startDate, today);
+      if (d < day) return "locked";
+      if (day < 28 && d >= day + 7) return "missed";
+      return "due";
+    }
+
+    function withCheckpoint(state, day, patch){
+      var old = state.checkpoints[day] || { takes:[], discarded:0 };
+      var cps = Object.assign({}, state.checkpoints);
+      cps[day] = Object.assign({}, old, patch(old));
+      return Object.assign({}, state, { checkpoints: cps });
+    }
+    function addTake(state, day, take){
+      if (checkpointDone(state, day)) return state;
+      var next = withCheckpoint(state, day, function(c){ return { takes: c.takes.concat([take]) }; });
+      if (day === 0 && !next.startDate && checkpointDone(next, 0)) next = Object.assign({}, next, { startDate: take.date });
+      return next;
+    }
+    function addDiscard(state, day){
+      return withCheckpoint(state, day, function(c){ return { discarded: (c.discarded || 0) + 1 }; });
+    }
+    function saveLesson(state, n, entry){
+      var lessons = Object.assign({}, state.lessons);
+      var old = lessons[n];
+      lessons[n] = Object.assign({}, entry, old ? { date: old.date } : null);
+      return Object.assign({}, state, { lessons: lessons });
+    }
+
+    function certificateStatus(state){
+      var done = Object.keys(state.lessons).length;
+      var base = checkpointDone(state, 0), after = checkpointDone(state, 28);
+      return { lessons: done, needed: CERT_MIN_LESSONS, baseline: base, after: after,
+        eligible: done >= CERT_MIN_LESSONS && base && after };
+    }
+
+    function metricValues(state, day, id){
+      return takesOf(state, day).map(function(t){ return t.m && isNum(t.m[id]) ? t.m[id] : null; });
+    }
+
+    /* Timing and loudness from per-window RMS levels. Leading and trailing silence is ignored. */
+    function audioStats(rms, hopSec, pitches){
+      if (!rms.length) return null;
+      var sorted = rms.slice().sort(function(a, b){ return a - b; });
+      var floor = sorted[Math.floor(sorted.length * 0.05)], peak = sorted[Math.floor(sorted.length * 0.95)];
+      var thr = Math.max(0.0025, Math.min(floor * 3, peak * 0.3), peak * 0.08);
+      var voiced = [];
+      for (var i = 0; i < rms.length; i++) if (rms[i] > thr) voiced.push(i);
+      if (voiced.length * hopSec < 2) return null;
+      var first = voiced[0], last = voiced[voiced.length - 1];
+      var pauses = [], phraseStarts = [first * hopSec];
+      for (var j = 1; j < voiced.length; j++){
+        var gap = (voiced[j] - voiced[j-1] - 1) * hopSec;
+        if (gap >= 0.35) pauses.push({ start: (voiced[j-1] + 1) * hopSec, len: gap });
+        if (gap >= 0.6) phraseStarts.push(voiced[j] * hopSec);
+      }
+      var span = (last - first + 1) * hopSec;
+      var db = voiced.map(function(k){ return 20 * Math.log10(rms[k]); });
+      var f = (pitches || []).slice().sort(function(a, b){ return a - b; });
+      var pitchSt = null;
+      if (f.length >= 20){
+        var med = f[Math.floor(f.length / 2)];
+        var st = f.map(function(v){ return 12 * Math.log2(v / med); }).filter(function(v){ return Math.abs(v) <= 12; });
+        pitchSt = st.length >= 20 ? sd(st) : null;
+      }
+      return { threshold: thr, speechStart: first * hopSec, span: span, pauses: pauses, pauseCount: pauses.length,
+        ppm: pauses.length / (span / 60),
+        longPauses: pauses.filter(function(p){ return p.len >= 2; }).length,
+        phraseStarts: phraseStarts, volDb: avg(db), volVarDb: sd(db), pitchSt: pitchSt };
+    }
+
+    function phrasesBefore(starts, markSec){
+      return Math.max(1, starts.filter(function(s){ return s < markSec; }).length);
+    }
+
+    /* Rebuild program data from storage or a backup, keeping only known, well-typed fields. */
+    function sanitize(raw){
+      if (!raw || typeof raw !== "object" || raw.v !== 1) return null;
+      var str = function(v, n){ return typeof v === "string" ? v.slice(0, n) : ""; };
+      var num = function(v){ return isNum(v) ? v : null; };
+      var date = function(v){ return typeof v === "string" && DATE.test(v) ? v : null; };
+      var out = emptyState();
+      out.startDate = date(raw.startDate);
+      out.name = str(raw.name, 60);
+      CHECKPOINT_DAYS.forEach(function(day){
+        var c = raw.checkpoints && raw.checkpoints[day];
+        if (!c || !Array.isArray(c.takes)) return;
+        var takes = c.takes.filter(function(t){ return t && date(t.date); }).slice(0, takesNeeded(day)).map(function(t){
+          var m = {};
+          METRICS.forEach(function(x){ m[x.id] = num(t.m && t.m[x.id]); });
+          return { date: t.date, ts: num(t.ts) || 0, hasTranscript: t.hasTranscript === true, reached: t.reached !== false,
+            device: { mic: str(t.device && t.device.mic, 80), browser: str(t.device && t.device.browser, 40) }, m: m };
+        });
+        out.checkpoints[day] = { takes: takes, discarded: Math.max(0, num(c.discarded) || 0) };
+      });
+      for (var n = 1; n <= 28; n++){
+        var l = raw.lessons && raw.lessons[n];
+        if (!l || !date(l.date)) continue;
+        out.lessons[n] = { date: l.date, durSec: Math.max(0, num(l.durSec) || 0), fix: str(l.fix, 160) };
+      }
+      if (raw.codes && typeof raw.codes === "object"){
+        ["0:read","0:point","28:read","28:point"].forEach(function(k){
+          if (typeof raw.codes[k] === "string" && /^[A-Z0-9]{4}$/.test(raw.codes[k])) out.codes[k] = raw.codes[k];
+        });
+      }
+      return out;
+    }
+
+    /* Plain 16-bit mono WAV: playable anywhere and carries no date or device information. */
+    function encodeWav(samples, rate){
+      var buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+      var tag = function(o, s){ for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      tag(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); tag(8, "WAVE"); tag(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      tag(36, "data"); v.setUint32(40, samples.length * 2, true);
+      for (var i = 0; i < samples.length; i++){
+        var s = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(44 + i * 2, Math.round(s * 32767), true);
+      }
+      return buf;
+    }
+
+    return { CHECKPOINT_DAYS: CHECKPOINT_DAYS, BASELINE_TAKES: BASELINE_TAKES, LESSON_MIN_SEC: LESSON_MIN_SEC,
+      CERT_MIN_LESSONS: CERT_MIN_LESSONS, METRICS: METRICS, FILLERS: FILLERS, HEDGES: HEDGES,
+      tokens: tokens, readScore: readScore, countPhrases: countPhrases, verdict: verdict,
+      programDay: programDay, unlocked: unlocked, emptyState: emptyState, takesNeeded: takesNeeded, takesOf: takesOf,
+      checkpointDone: checkpointDone, checkpointStatus: checkpointStatus, addTake: addTake, addDiscard: addDiscard,
+      saveLesson: saveLesson, certificateStatus: certificateStatus, metricValues: metricValues,
+      audioStats: audioStats, phrasesBefore: phrasesBefore, sanitize: sanitize, encodeWav: encodeWav };
+  })();
+  /* @pg-pure-end */
+
+  /* ================= 28-day program: storage, recorder, screens ================= */
+  var PROGRAM_KEY = "speechbooth_program_v1";
+  var pgSelected = null;      // plan item shown in the detail panel
+  var pgReportMetric = null;  // metric drawn in the report chart
+
+  function loadProgram(){ return PG.sanitize(lsGet(PROGRAM_KEY, null)) || PG.emptyState(); }
+  function saveProgram(s){
+    if (!lsSet(PROGRAM_KEY, s)) toast("Couldn't save your program — browser storage is full or blocked.");
+  }
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function add(parent){
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+    return parent;
+  }
+  function button(label, cls, onClick){
+    var b = el("button", "btn" + (cls ? " " + cls : ""), label);
+    b.type = "button";
+    if (onClick) b.addEventListener("click", onClick);
+    return b;
+  }
+
+  /* ---- what this browser can measure ---- */
+  function pgSpeechApi(){ return window.SpeechRecognition || window.webkitSpeechRecognition; }
+  function pgCanScore(){
+    var ua = navigator.userAgent;
+    var mobile = /Android|iPhone|iPad|iPod|Mobi/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
+    return !!pgSpeechApi() && !mobile && /(Chrome|Edg)\//.test(ua) && !/OPR\//.test(ua);
+  }
+  function pgBrowserName(){
+    var ua = navigator.userAgent;
+    var b = /Edg\//.test(ua) ? "Edge" : /Firefox\/|FxiOS/.test(ua) ? "Firefox" : /Chrome\/|CriOS/.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "Browser";
+    var os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "computer";
+    return b + " on " + os;
+  }
+
+  /* ---- a self-contained recorder for program takes ---- */
+  function pgStartRecorder(opts){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      return Promise.reject(new Error("this page isn't allowed to use the microphone — open it over https"));
+    }
+    /* Processing is switched off so loudness stays comparable from one checkpoint to the next. */
+    var constraints = { audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } };
+    return navigator.mediaDevices.getUserMedia(constraints).then(function(media){
+      try { return pgBuildRecorder(media, opts); }
+      catch (e){ media.getTracks().forEach(function(t){ t.stop(); }); throw e; }
+    });
+  }
+
+  function pgBuildRecorder(media, opts){
+    var types = ["audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus","audio/mp4"];
+    var type = types.filter(function(t){ return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0];
+    var rec = type ? new MediaRecorder(media, { mimeType: type }) : new MediaRecorder(media);
+    var parts = [], live = true, started = Date.now();
+    var track = media.getAudioTracks && media.getAudioTracks()[0];
+    var mic = (track && track.label) || "unnamed microphone";
+    var ctx = null, meter = null, wake = null;
+    rec.ondataavailable = function(e){ if (e.data && e.data.size > 0) parts.push(e.data); };
+    rec.start();
+
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.resume) ctx.resume().catch(function(){});
+      var an = ctx.createAnalyser();
+      an.fftSize = 512;
+      ctx.createMediaStreamSource(media).connect(an);
+      var buf = new Uint8Array(an.fftSize);
+      meter = setInterval(function(){
+        an.getByteTimeDomainData(buf);
+        var peak = 0;
+        for (var i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128) / 128);
+        if (opts.onLevel) opts.onLevel(Math.min(1, peak * 2.2));
+      }, 90);
+    } catch (e){ /* the level bar is optional */ }
+
+    if (navigator.wakeLock && navigator.wakeLock.request){
+      navigator.wakeLock.request("screen").then(function(w){ if (live) wake = w; else w.release(); }).catch(function(){});
+    }
+
+    var heard = [], interim = "", speechError = "", sr = null, restarts = 0, ended = null;
+    var speechDone = new Promise(function(res){ ended = res; });
+    if (opts.wantTranscript){
+      sr = new (pgSpeechApi())();
+      sr.continuous = true; sr.interimResults = true; sr.lang = "en-US";
+      sr.onresult = function(evt){
+        var tail = "";
+        for (var i = evt.resultIndex; i < evt.results.length; i++){
+          var r = evt.results[i];
+          if (r.isFinal) heard.push(r[0].transcript.trim()); else tail += r[0].transcript;
+        }
+        interim = tail;
+      };
+      sr.onerror = function(e){ if (e && e.error && e.error !== "no-speech" && e.error !== "aborted") speechError = e.error; };
+      sr.onend = function(){
+        if (interim.trim()){ heard.push(interim.trim()); interim = ""; }
+        var fatal = ["not-allowed","service-not-allowed","language-not-supported","audio-capture"].indexOf(speechError) >= 0;
+        if (live && !fatal && restarts++ < 60){
+          try { sr.start(); return; } catch (e){ speechError = speechError || "restart-failed"; }
+        }
+        ended();
+      };
+      try { sr.start(); } catch (e){ speechError = "start-failed"; ended(); }
+    } else ended();
+
+    function release(){
+      if (meter) clearInterval(meter);
+      media.getTracks().forEach(function(t){ t.stop(); });
+      if (ctx) ctx.close().catch(function(){});
+      if (wake) wake.release().catch(function(){});
+    }
+
+    return {
+      mic: mic,
+      elapsed: function(){ return (Date.now() - started) / 1000; },
+      stop: function(){
+        var durSec = (Date.now() - started) / 1000;
+        live = false;
+        var audio = new Promise(function(res){
+          rec.onstop = function(){ res(new Blob(parts, { type: rec.mimeType || "audio/webm" })); release(); };
+        });
+        if (rec.state !== "inactive") rec.stop(); else rec.onstop();
+        if (sr){ try { sr.stop(); } catch (e){ ended(); } }
+        /* Final words arrive a moment after stop; never wait more than a few seconds for them. */
+        var words = Promise.race([speechDone, new Promise(function(res){ setTimeout(res, 4000); })]);
+        return Promise.all([audio, words]).then(function(r){
+          var text = heard.concat(interim.trim() ? [interim.trim()] : []).join(" ").trim();
+          return { blob: r[0], durSec: durSec, transcript: text, speechError: speechError, mic: mic };
+        });
+      },
+      cancel: function(){
+        live = false;
+        if (sr){ try { sr.abort(); } catch (e){} }
+        rec.onstop = null;
+        try { if (rec.state !== "inactive") rec.stop(); } catch (e){}
+        release();
+      }
+    };
+  }
+
+  /* ---- measurements from a recording ---- */
+  function pgMeasure(blob, pitchStride){
+    return decodeRecording(blob).then(function(audio){
+      var mono = resampleMono16k(audio);
+      var wins = computeWindows(mono.data, mono.sampleRate, 1024, 512);
+      var rms = wins.map(function(w){ return w.rms; });
+      var hop = 512 / mono.sampleRate;
+      var first = PG.audioStats(rms, hop, []);
+      if (!first) return { duration: audio.duration, stats: null, windows: wins, mono: mono };
+      var pitches = [], n = 0;
+      wins.forEach(function(w){
+        if (w.rms <= first.threshold || n++ % pitchStride) return;
+        var f = estimatePitch(mono.data, w.start, 1024, mono.sampleRate);
+        if (f) pitches.push(f);
+      });
+      return { duration: audio.duration, stats: PG.audioStats(rms, hop, pitches), windows: wins, mono: mono, pitches: pitches };
+    });
+  }
+
+  /* The same scores the Analyze button saves, so program drills show up in Voice trends. */
+  function pgTrendRecord(m, transcript, sessionId){
+    var sorted = m.windows.map(function(w){ return w.rms; }).sort(function(a, b){ return a - b; });
+    var thr = Math.max(0.006, (sorted[Math.floor(sorted.length * 0.4)] || 0) * 2);
+    var voiced = m.windows.filter(function(w){ return w.rms > thr; });
+    var scores = voiceScores(voiced.map(function(w){ return w.rms; }), voiced.map(function(w){ return w.hfRatio; }), m.pitches || []);
+    var words = transcript ? transcript.split(/\s+/).length : 0;
+    var fillers = transcript ? transcript.toLowerCase().split(/\s+/).filter(function(w){ return FILLERS.indexOf(w.replace(/[^a-z']/g, "")) !== -1; }).length : 0;
+    return { sessionId: sessionId, ts: Date.now(), date: todayKey(), durationSec: m.duration,
+      wpm: words ? words / (m.duration / 60) : null, fillerRate: words ? fillers / words * 100 : null,
+      pauseCount: m.stats ? m.stats.pauseCount : 0, volScore: scores.vol, pitchScore: scores.pitch, artScore: scores.art };
+  }
+
+  function pgAddSession(kind, title, durSec){
+    var id = "s" + Date.now();
+    var all = loadSessions();
+    saveSessions(all.concat([{ id: id, ts: Date.now(), date: todayKey(), durSec: Math.round(durSec * 10) / 10,
+      kind: kind, title: title, scenarioId: null, limitSec: 0, review: null, analyzed: true }]));
+    return id;
+  }
+
+  /* ================= Session sheet ================= */
+  var pgSheet = { open:false, token:0, timers:[], rec:null, guard:null, abandon:null, urls:[], opener:null };
+  var sheetEl = $("pg-sheet");
+
+  function sheetOpen(kicker, title, steps){
+    if (guardBusy()) return false;
+    pgSheet.token++;
+    pgSheet.open = true;
+    pgSheet.opener = document.activeElement;
+    $("pg-sheet-kicker").textContent = kicker;
+    $("pg-sheet-title").textContent = title;
+    var ol = $("pg-steps");
+    ol.innerHTML = "";
+    steps.forEach(function(s){ add(ol, el("li", "", s)); });
+    sheetEl.hidden = false;
+    document.querySelector(".page").inert = true;
+    document.querySelector(".tabbar").inert = true;
+    document.body.style.overflow = "hidden";
+    return true;
+  }
+
+  function sheetClearTimers(){ pgSheet.timers.forEach(clearInterval); pgSheet.timers = []; }
+  function sheetEvery(ms, fn){ var t = setInterval(fn, ms); pgSheet.timers.push(t); return t; }
+
+  function sheetShow(step){
+    sheetClearTimers();
+    Array.prototype.forEach.call($("pg-steps").children, function(li, i){
+      li.className = i === step ? "on" : (i < step ? "past" : "");
+      if (i === step) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+    var body = $("pg-sheet-body");
+    body.innerHTML = "";
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) body.appendChild(arguments[i]);
+    sheetEl.scrollTop = 0;
+    $("pg-sheet-title").focus({ preventScroll: true });
+  }
+
+  function sheetClose(force){
+    if (!pgSheet.open) return;
+    if (!force && pgSheet.guard && !window.confirm(pgSheet.guard)) return;
+    if (!force && pgSheet.abandon) pgSheet.abandon();
+    pgSheet.token++;
+    pgSheet.open = false;
+    pgSheet.guard = pgSheet.abandon = null;
+    sheetClearTimers();
+    if (pgSheet.rec){ pgSheet.rec.cancel(); pgSheet.rec = null; }
+    pgSheet.urls.forEach(function(u){ URL.revokeObjectURL(u); });
+    pgSheet.urls = [];
+    sheetEl.hidden = true;
+    $("pg-sheet-body").innerHTML = "";
+    document.querySelector(".page").inert = false;
+    document.querySelector(".tabbar").inert = false;
+    document.body.style.overflow = "";
+    refreshAll();
+    renderProgram();
+    if (pgSheet.opener && pgSheet.opener.isConnected) pgSheet.opener.focus({ preventScroll: true });
+  }
+  $("pg-sheet-close").addEventListener("click", function(){ sheetClose(false); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && pgSheet.open) sheetClose(false); });
+
+  function card(){
+    var c = el("div", "pg-card");
+    for (var i = 0; i < arguments.length; i++){
+      var a = arguments[i];
+      if (a) c.appendChild(typeof a === "string" ? el("p", "", a) : a);
+    }
+    return c;
+  }
+  function actions(){
+    var a = el("div", "pg-actions");
+    for (var i = 0; i < arguments.length; i++) if (arguments[i]) a.appendChild(arguments[i]);
+    return a;
+  }
+  function caption(text){ return el("p", "pg-caption", text); }
+  function clockText(sec){ var s = Math.max(0, Math.ceil(sec)); return Math.floor(s / 60) + ":" + pad2(s % 60); }
+  function bar(){
+    var wrap = el("div", "pg-bar"), fill = el("span");
+    wrap.appendChild(fill);
+    return { node: wrap, set: function(f){ fill.style.transform = "scaleX(" + clamp(f, 0, 1) + ")"; } };
+  }
+  function audioFor(blob, label){
+    var url = URL.createObjectURL(blob);
+    pgSheet.urls.push(url);
+    var a = el("audio");
+    a.controls = true; a.src = url; a.setAttribute("aria-label", label);
+    return a;
+  }
+  function levelMeter(){
+    var b = bar(), wrap = el("div", "pg-level");
+    add(wrap, b.node, caption("Microphone level — it should move when you speak."));
+    return { node: wrap, set: b.set };
+  }
+
+  /* Ask for the mic, then hand the recorder to `then`. Safe if the sheet is closed meanwhile. */
+  function sheetRecord(startBtn, errNote, opts, then){
+    var token = pgSheet.token;
+    startBtn.disabled = true;
+    errNote.textContent = "Requesting microphone access…";
+    errNote.className = "note";
+    pgStartRecorder(opts).then(function(rec){
+      if (token !== pgSheet.token){ rec.cancel(); return; }
+      pgSheet.rec = rec;
+      then(rec);
+    }).catch(function(err){
+      if (token !== pgSheet.token) return;
+      startBtn.disabled = false;
+      errNote.className = "note warn";
+      errNote.textContent = "Couldn't start recording (" + (err && err.message ? err.message : "permission denied") + "). Allow microphone access and try again.";
+    });
+  }
+
+  /* Listen-back tally for when there is no transcript. */
+  function tallyWidget(){
+    var n = { filler: 0, hedge: 0 }, counted = false;
+    var status = el("p", "pg-caption", "Not counted yet. Play the recording and tap each time you hear one.");
+    function counter(key, label){
+      var big = el("strong", "", "0");
+      var b = button("", "", function(){ n[key]++; counted = true; draw(); });
+      add(b, big, el("span", "", label));
+      return { node: b, draw: function(){ big.textContent = String(n[key]); } };
+    }
+    var f = counter("filler", "+ filler (um, uh, like)"), h = counter("hedge", "+ hedge (sorry, I think)");
+    function draw(){
+      f.draw(); h.draw();
+      status.textContent = counted ? (n.filler + n.hedge) + " counted by you." : "Not counted yet. Play the recording and tap each time you hear one.";
+    }
+    var grid = add(el("div", "pg-tally"), f.node, h.node);
+    var row = actions(
+      button("I listened: there were none", "", function(){ n = { filler:0, hedge:0 }; counted = true; draw(); }),
+      button("Reset count", "btn-ghost", function(){ n = { filler:0, hedge:0 }; counted = false; draw(); }));
+    return { node: card(el("h3", "", "Your own tally"), "This browser gave no transcript, so fillers and hedges are counted by you.", grid, row, status),
+      get: function(){ return counted ? { fillers: n.filler, hedges: n.hedge } : null; } };
+  }
+
+  /* ---------------- Lesson: warm-up, drill, review ---------------- */
+  function openLesson(n){
+    var lesson = PG_LESSONS[n - 1];
+    if (!lesson || n > PG.unlocked(loadProgram().startDate, todayKey())) return;
+    if (!sheetOpen("Lesson " + n + " of 28 · " + PG_WEEKS[Math.floor((n - 1) / 7)].name, lesson.title, ["Warm-up 2:00", "Drill 5:00", "Review 2:00"])) return;
+    lessonWarmUp(n, lesson);
+  }
+
+  function lessonWarmUp(n, lesson){
+    var prior = loadProgram().lessons[n - 1];
+    var idx = 0, endAt = 0;
+    var name = el("h3", "", PG_MOVES[lesson.warm[0]][0]);
+    var text = el("p", "pg-prompt", PG_MOVES[lesson.warm[0]][1]);
+    var count = el("p", "pg-clock-sub", "Move 1 of 4");
+    var clock = el("div", "pg-clock", "0:30");
+    var b = bar();
+    var start = button("Start warm-up", "btn-primary pg-big", function(){ run(); });
+    var next = button("Next move", "", function(){ idx++; run(); });
+    var skip = button("Go to the drill", "btn-ghost", function(){ lessonDrillIntro(n, lesson); });
+    next.hidden = true;
+    function show(){
+      var m = PG_MOVES[lesson.warm[idx]];
+      name.textContent = m[0]; text.textContent = m[1]; count.textContent = "Move " + (idx + 1) + " of 4";
+    }
+    function run(){
+      if (idx >= lesson.warm.length){ lessonDrillIntro(n, lesson); return; }
+      sheetClearTimers();
+      start.hidden = true; next.hidden = false;
+      show();
+      endAt = Date.now() + 30000;
+      function tick(){
+        var left = (endAt - Date.now()) / 1000;
+        if (left <= 0){ idx++; run(); return; }
+        clock.textContent = clockText(left);
+        b.set(1 - left / 30);
+      }
+      sheetEvery(200, tick); tick();
+    }
+    sheetShow(0,
+      prior && prior.fix ? card(el("h3", "", "Carry this in"), "Last lesson you chose to fix: " + prior.fix) : null,
+      card(count, name, text, clock, b.node),
+      actions(start, next, skip),
+      caption("Four moves, 30 seconds each. Nothing is recorded yet."));
+  }
+
+  function lessonDrillIntro(n, lesson){
+    pgSheet.guard = pgSheet.abandon = null;
+    var list = el("ol", "fw-list");
+    lesson.rounds.forEach(function(r){ add(list, el("li", "", r)); });
+    var note = el("p", "note", "");
+    var start = button("● Start recording", "btn-primary pg-big", function(){
+      sheetRecord(start, note, { wantTranscript: pgCanScore(), onLevel: function(v){ level.set(v); } }, function(rec){ lessonDrillRun(n, lesson, rec, level); });
+    });
+    var level = levelMeter();
+    sheetShow(1,
+      card(el("h3", "", "Today's aim"), lesson.aim),
+      card(el("h3", "", "Five rounds, one minute each"), list),
+      actions(start),
+      caption("One recording, about five minutes. The lesson counts once you record at least 3 minutes. Keep this screen open."),
+      caption(pgCanScore() ? "Words will be transcribed by this browser." : "No transcript in this browser: you'll tally fillers yourself afterwards."),
+      note);
+  }
+
+  function lessonDrillRun(n, lesson, rec, level){
+    pgSheet.guard = "Stop and throw away this recording?";
+    var round = 0, roundStart = 0, done = false;
+    var label = el("p", "pg-clock-sub", "");
+    var prompt = el("p", "pg-prompt", "");
+    prompt.setAttribute("aria-live", "polite");
+    var clock = el("div", "pg-clock", "1:00");
+    var total = el("p", "pg-clock-sub", "");
+    var b = bar();
+    var next = button("Next round", "", function(){ advance(); });
+    var stop = button("Finish drill", "btn-primary", function(){
+      if (rec.elapsed() < PG.LESSON_MIN_SEC && !window.confirm("Less than 3 minutes recorded, so the lesson won't count yet. Stop anyway?")) return;
+      finish();
+    });
+    function show(){
+      label.textContent = "Round " + (round + 1) + " of " + lesson.rounds.length;
+      prompt.textContent = lesson.rounds[round];
+      next.hidden = round >= lesson.rounds.length - 1;
+    }
+    function advance(){
+      if (done) return;
+      round++;
+      if (round >= lesson.rounds.length){ finish(); return; }
+      roundStart = rec.elapsed();
+      show();
+    }
+    function finish(){
+      if (done) return;
+      done = true;
+      var token = pgSheet.token;
+      pgSheet.guard = "Leave without saving this lesson?";
+      sheetShow(2, card(el("h3", "", "Measuring your recording…"), "This takes a few seconds on this device."));
+      rec.stop().then(function(take){
+        if (pgSheet.rec === rec) pgSheet.rec = null;
+        return pgMeasure(take.blob, 3).then(function(m){ if (token === pgSheet.token) lessonReview(n, lesson, take, m); });
+      }).catch(function(err){
+        if (token !== pgSheet.token) return;
+        sheetShow(2, card(el("h3", "", "That recording couldn't be read"), (err && err.message) || "Decoding failed."),
+          actions(button("Record the drill again", "btn-primary", function(){ lessonDrillIntro(n, lesson); })));
+      });
+    }
+    show();
+    sheetShow(1,
+      card(el("p", "pg-live", "Recording"), label, prompt, clock, b.node, total, level.node),
+      actions(next, stop),
+      caption("The next prompt appears by itself after a minute. “Next round” moves on early."));
+    sheetEvery(200, function(){
+      var left = 60 - (rec.elapsed() - roundStart);
+      /* Rounds skipped early are made up on the last one, so the drill never ends too short to count. */
+      if (round === lesson.rounds.length - 1) left = Math.max(left, PG.LESSON_MIN_SEC - rec.elapsed());
+      clock.textContent = clockText(left);
+      b.set(1 - left / 60);
+      total.textContent = clockText(Math.floor(rec.elapsed())) + " recorded";
+      if (left <= 0) advance();
+    });
+  }
+
+  function pgSuggestFixes(counts, stats, wpm){
+    var out = [];
+    if (counts && counts.found.length && counts.found[0].n >= 2) out.push("Swap “" + counts.found[0].phrase + "” for a short silence.");
+    if (wpm > 170) out.push("Slow down: leave a full beat after each main point.");
+    else if (wpm && wpm < 110) out.push("Keep sentences moving: know your last word before you start.");
+    if (stats && stats.longPauses >= 3) out.push("Choose your next point before a gap passes two seconds.");
+    if (stats && stats.pitchSt !== null && stats.pitchSt < 1.5) out.push("Lean on one key word in every sentence.");
+    return out.slice(0, 2);
+  }
+
+  function tile(label, value){ return add(el("div", "pg-tile"), el("span", "", label), el("strong", "", value)); }
+
+  function lessonReview(n, lesson, take, m){
+    var enough = take.durSec >= PG.LESSON_MIN_SEC && !!m.stats;
+    var counts = take.transcript ? PG.countPhrases(take.transcript) : null;
+    var wpm = counts && m.stats && counts.words >= 15 ? counts.words / (m.stats.span / 60) : 0;
+    var tiles = el("div", "pg-tiles");
+    add(tiles, tile("Recorded", clockText(Math.round(take.durSec))));
+    if (m.stats){
+      add(tiles, tile("Pauses per minute", m.stats.ppm.toFixed(1)), tile("Long pauses (2 s+)", String(m.stats.longPauses)),
+        tile("Pitch variety", m.stats.pitchSt === null ? "–" : m.stats.pitchSt.toFixed(1) + " st"),
+        tile("Volume swing", m.stats.volVarDb.toFixed(1) + " dB"));
+    }
+    if (counts){
+      add(tiles, counts.rate === null ? tile("Fillers + hedges", String(counts.total)) : tile("Fillers + hedges per 100 words", counts.rate.toFixed(1)),
+        tile("Pace", wpm ? Math.round(wpm) + " wpm" : "–"));
+    }
+    var found = counts && counts.found.length
+      ? el("p", "note", "Most heard: " + counts.found.slice(0, 5).map(function(f){ return "“" + f.phrase + "” × " + f.n; }).join(", ") + ". Recognition often misses “um”.")
+      : null;
+    var tally = take.transcript ? null : tallyWidget();
+    var reviewClock = el("p", "pg-clock-sub", "Review time 2:00");
+    var endAt = Date.now() + 120000;
+
+    var options = pgSuggestFixes(counts, m.stats, wpm).concat(["Today's aim again: " + lesson.aim]);
+    var choices = el("div", "pg-choices");
+    var own = el("input", "pg-input");
+    own.type = "text"; own.maxLength = 160; own.placeholder = "In your own words"; own.setAttribute("aria-label", "My own thing to fix");
+    function choice(text, value){
+      var lab = el("label", "pg-choice"), r = el("input");
+      r.type = "radio"; r.name = "pg-fix"; r.value = value;
+      r.addEventListener("change", check);
+      return add(lab, r, el("span", "", text));
+    }
+    options.forEach(function(o){ add(choices, choice(o, o)); });
+    add(choices, choice("Something else:", "__own"), own);
+    own.addEventListener("input", function(){ choices.querySelector("input[value=__own]").checked = true; check(); });
+    function chosen(){
+      var r = choices.querySelector("input:checked");
+      if (!r) return "";
+      return r.value === "__own" ? own.value.trim() : r.value;
+    }
+    var save = button("Save lesson", "btn-primary pg-big", function(){
+      var fix = chosen();
+      if (!fix || !enough) return;
+      save.disabled = true;
+      var id = pgAddSession("program", "Lesson " + n + " · " + lesson.title, take.durSec);
+      saveHistoryRecord(pgTrendRecord(m, take.transcript, id));
+      saveProgram(PG.saveLesson(loadProgram(), n, { date: todayKey(), durSec: Math.round(take.durSec), fix: fix.slice(0, 160) }));
+      checkBadges();
+      lessonSaved(n, fix);
+    });
+    function check(){ save.disabled = !enough || !chosen(); }
+    check();
+
+    sheetShow(2,
+      card(el("h3", "", "Listen back"), audioFor(take.blob, "Your drill recording"), lesson.check, reviewClock),
+      card(el("h3", "", "What was measured"), tiles, found,
+        m.stats ? null : el("p", "note warn", "No clear speech was detected. Check the microphone and record again."),
+        take.transcript || !pgCanScore() ? null : el("p", "note warn", "Speech recognition returned no words" + (take.speechError ? " (" + take.speechError + ")" : "") + ".")),
+      tally ? tally.node : null,
+      card(el("h3", "", "One thing to fix next time"), choices),
+      enough ? null : el("p", "note warn", "This take is too short or too quiet to count. A lesson needs at least 3 minutes of recording."),
+      actions(save, button("Record the drill again", "", function(){
+        if (window.confirm("Throw away this recording and record again?")) lessonDrillIntro(n, lesson);
+      })),
+      caption("“Save lesson” unlocks once you pick one thing to fix. The recording itself is not kept."));
+    sheetEvery(500, function(){
+      var left = (endAt - Date.now()) / 1000;
+      reviewClock.textContent = left > 0 ? "Review time " + clockText(left) : "Two minutes are up. Pick your one thing and save.";
+    });
+  }
+
+  function lessonSaved(n, fix){
+    pgSheet.guard = pgSheet.abandon = null;
+    var state = loadProgram();
+    var due = dueCheckpoint(state);
+    sheetShow(3,
+      card(el("h3", "", "Lesson " + n + " saved ✓"), Object.keys(state.lessons).length + " of 28 lessons completed.", "Next time: " + fix),
+      actions(button("Done", "btn-primary pg-big", function(){ sheetClose(true); }),
+        due !== null ? button("Take the day " + due + " checkpoint", "", function(){ sheetClose(true); openCheckpoint(due); }) : null));
+  }
+
+  /* ---------------- Checkpoint: read, make one point, check ---------------- */
+  function dueCheckpoint(state){
+    var t = todayKey();
+    for (var i = 0; i < PG.CHECKPOINT_DAYS.length; i++){
+      var d = PG.CHECKPOINT_DAYS[i];
+      if (PG.checkpointStatus(state, d, t) === "due") return d;
+    }
+    return null;
+  }
+
+  function openCheckpoint(day){
+    var status = PG.checkpointStatus(loadProgram(), day, todayKey());
+    if (status !== "due") return;
+    if (!sheetOpen("Checkpoint", "Day " + day + (day === 0 ? " baseline" : " checkpoint"), ["Set up", "Read", "One point", "Check"])) return;
+    checkpointIntro(day);
+  }
+
+  function checkpointIntro(day){
+    pgSheet.guard = pgSheet.abandon = null;
+    var state = loadProgram();
+    var have = PG.takesOf(state, day).length, need = PG.takesNeeded(day);
+    var list = el("ul", "fw-list");
+    ["Use the same device, microphone, browser, room and distance at every checkpoint.",
+      "A quiet room. Don't practise the passage in advance.",
+      "Speak the way you normally would. This measures; it isn't a performance.",
+      "Take it before today's lesson, without a warm-up."].forEach(function(t){ add(list, el("li", "", t)); });
+    var can = pgCanScore();
+    sheetShow(0,
+      card(el("h3", "", "Take " + (have + 1) + " of " + need), day === 0 ? "Day 0 is three takes in a row. How much they differ from each other sets the bar for calling any later change real." : "One take, compared with your three from day 0.", list),
+      card(el("h3", "", "What this device can measure"),
+        can ? "Reading accuracy, fillers and hedges, pace, point timing, pauses, pitch and volume."
+          : "Point timing, pauses, pitch, volume and your own filler tally.",
+        can ? el("p", "note", "Speech recognition often drops “um”, and is affected by your accent and microphone. Treat word scores as estimates.")
+          : el("p", "note warn", "Not measured here: reading accuracy, fillers per 100 words and pace. Those need Chrome or Edge on a computer.")),
+      actions(button("Begin take " + (have + 1), "btn-primary pg-big", function(){ checkpointRead(day, {}); })),
+      caption("About 2 minutes per take."));
+  }
+
+  /* Closing after any recording counts as a discarded take, and the report says so. */
+  function armDiscard(day){
+    pgSheet.guard = "Leave and discard this take? It will be noted as discarded.";
+    pgSheet.abandon = function(){ saveProgram(PG.addDiscard(loadProgram(), day)); };
+  }
+
+  function checkpointRead(day, parts){
+    var note = el("p", "note", "");
+    var passage = el("p", "pg-passage", PG_PASSAGE);
+    var level = levelMeter();
+    var clock = el("p", "pg-clock-sub", "");
+    var start = button("● Start reading", "btn-primary pg-big", function(){
+      sheetRecord(start, note, { wantTranscript: pgCanScore(), onLevel: level.set }, function(rec){
+        armDiscard(day);
+        var done = false;
+        function finish(){
+          if (done) return;
+          done = true;
+          sheetClearTimers();
+          finishBtn.disabled = true;
+          note.textContent = "Saving the reading…";
+          var token = pgSheet.token;
+          rec.stop().then(function(take){
+            if (token !== pgSheet.token) return;
+            pgSheet.rec = null;
+            parts.read = take;
+            checkpointPoint(day, parts);
+          });
+        }
+        var finishBtn = button("I've finished reading", "btn-primary pg-big", finish);
+        note.textContent = "";
+        row.innerHTML = "";
+        add(row, finishBtn);
+        sheetEvery(250, function(){
+          clock.textContent = "Recording · " + clockText(Math.floor(rec.elapsed()));
+          if (rec.elapsed() >= 120) finish();
+        });
+      });
+    });
+    var row = actions(start);
+    row.className += " pg-sticky";
+    sheetShow(1, card(el("h3", "", "Read this aloud"), passage, level.node, clock), row,
+      caption("Tap start, read once at your normal pace, then tap finish. It stops by itself after 2 minutes."), note);
+  }
+
+  function checkpointPoint(day, parts){
+    var topic = PG_TOPICS[day === 0 ? PG.takesOf(loadProgram(), 0).length : 2 + day / 7];
+    var note = el("p", "note", "");
+    var prompt = el("p", "pg-prompt", "The topic appears when you are ready.");
+    var clock = el("div", "pg-clock", "0:45");
+    var sub = el("p", "pg-clock-sub", "10 seconds to think, then up to 45 seconds to speak.");
+    var level = levelMeter();
+    var show = button("Show topic", "btn-primary pg-big", function(){
+      show.hidden = true;
+      prompt.textContent = topic;
+      var endAt = Date.now() + 10000;
+      var started = false;
+      sheetEvery(200, function(){
+        var left = (endAt - Date.now()) / 1000;
+        if (left > 0){ clock.textContent = clockText(left); sub.textContent = "Think. Recording starts by itself."; return; }
+        if (!started){ started = true; sheetClearTimers(); go(); }
+      });
+      var now = button("Start now", "", function(){ if (!started){ started = true; sheetClearTimers(); now.disabled = true; go(); } });
+      add(row, now);
+    });
+    function go(){
+      /* The button only matters if the microphone request fails and has to be repeated. */
+      var retry = button("● Start speaking", "btn-primary pg-big", go);
+      row.innerHTML = "";
+      add(row, retry);
+      sheetRecord(retry, note, { wantTranscript: pgCanScore(), onLevel: level.set }, function(rec){
+        var mark = null, done = false;
+        note.textContent = "";
+        var markBtn = button("✓ That was my point", "btn-primary pg-big", function(){
+          if (mark !== null) return;
+          mark = rec.elapsed();
+          markBtn.disabled = true;
+          markBtn.textContent = "Point marked at " + Math.round(mark) + " s";
+        });
+        var stopBtn = button("Stop", "", function(){ finish(); });
+        function finish(){
+          if (done) return;
+          done = true;
+          sheetClearTimers();
+          markBtn.disabled = stopBtn.disabled = true;
+          sheetShow(3, card(el("h3", "", "Measuring your take…"), "This takes a few seconds."));
+          var token = pgSheet.token;
+          rec.stop().then(function(take){
+            if (token !== pgSheet.token) return;
+            pgSheet.rec = null;
+            parts.point = take;
+            parts.mark = mark;
+            return Promise.all([pgMeasure(parts.read.blob, 4), pgMeasure(take.blob, 1)]).then(function(m){
+              if (token === pgSheet.token) checkpointCheck(day, parts, m[0], m[1]);
+            });
+          }).catch(function(err){
+            if (token !== pgSheet.token) return;
+            pgSheet.guard = pgSheet.abandon = null;
+            sheetShow(3, card(el("h3", "", "That take couldn't be read"), (err && err.message) || "Decoding failed."),
+              actions(button("Record this take again", "btn-primary", function(){ checkpointIntro(day); })));
+          });
+        }
+        row.innerHTML = "";
+        add(row, markBtn, stopBtn);
+        sub.textContent = "Tap “That was my point” the moment you have said your main point, then carry on or stop.";
+        sheetEvery(200, function(){
+          var left = 45 - rec.elapsed();
+          clock.textContent = clockText(left);
+          if (left <= 0) finish();
+        });
+      });
+    }
+    var row = actions(show);
+    sheetShow(2, card(el("h3", "", "Make one point"), prompt, clock, sub, level.node), row, note);
+  }
+
+  function checkpointMetrics(parts, pm, point, tally){
+    var s = pm.stats;
+    var readText = parts.read.transcript, text = parts.point.transcript;
+    var counts = text ? PG.countPhrases(text) : null;
+    var mins = parts.point.durSec / 60;
+    return {
+      read: readText ? PG.readScore(PG_PASSAGE, readText).pct : null,
+      rate: counts ? counts.rate : null,
+      tally: !text && tally ? (tally.fillers + tally.hedges) / mins : null,
+      pointSec: point.reached ? Math.max(0, point.mark - s.speechStart) : s.span,
+      pointSent: point.sentences,
+      wpm: counts && counts.words >= 15 ? counts.words / (s.span / 60) : null,
+      ppm: s.ppm, longP: s.longPauses, pitch: s.pitchSt, vol: s.volDb, volVar: s.volVarDb
+    };
+  }
+
+  function deviceWarning(state, device){
+    var base = PG.takesOf(state, 0)[0];
+    if (!base || !device) return "";
+    if (base.device.browser === device.browser && base.device.mic === device.mic) return "";
+    return "Different setup from day 0 (then: " + base.device.browser + ", " + base.device.mic + "; now: " + device.browser + ", " + device.mic + "). Comparisons are weak.";
+  }
+
+  function checkpointCheck(day, parts, rm, pm){
+    armDiscard(day);
+    var problems = [];
+    if (parts.read.durSec < 15 || !rm.stats) problems.push("The reading was too short or too quiet.");
+    if (parts.point.durSec < 10 || !pm.stats) problems.push("The one-point take was too short or too quiet (it needs at least 10 seconds of speech).");
+    if (problems.length){
+      pgSheet.guard = pgSheet.abandon = null;
+      sheetShow(3, card.apply(null, [el("h3", "", "This take can't be scored")].concat(problems)),
+        actions(button("Record this take again", "btn-primary pg-big", function(){ checkpointIntro(day); })),
+        caption("Unusable takes are not counted as discarded."));
+      return;
+    }
+    var dur = parts.point.durSec;
+    var reached = parts.mark !== null;
+    var mark = reached ? parts.mark : dur;
+    var sentences = PG.phrasesBefore(pm.stats.phraseStarts, mark);
+
+    var slider = el("input");
+    slider.type = "range"; slider.min = "1"; slider.max = String(Math.ceil(dur)); slider.step = "1";
+    slider.value = String(Math.round(mark)); slider.style.width = "100%"; slider.setAttribute("aria-label", "Second at which you made your point");
+    var at = el("p", "pg-caption", "");
+    var never = el("input"); never.type = "checkbox"; never.checked = !reached;
+    var out = el("output", "", String(sentences));
+    function refresh(){
+      slider.disabled = never.checked;
+      at.textContent = never.checked ? "Counted as the whole take." : "Your point landed " + slider.value + " s into the recording. Drag to correct it.";
+      out.textContent = String(sentences);
+    }
+    slider.addEventListener("input", function(){ mark = +slider.value; sentences = PG.phrasesBefore(pm.stats.phraseStarts, mark); refresh(); });
+    never.addEventListener("change", function(){
+      mark = never.checked ? dur : +slider.value;
+      sentences = PG.phrasesBefore(pm.stats.phraseStarts, mark);
+      refresh();
+    });
+    var stepper = add(el("div", "pg-stepper"),
+      button("−", "", function(){ sentences = Math.max(1, sentences - 1); refresh(); }), out,
+      button("+", "", function(){ sentences = Math.min(60, sentences + 1); refresh(); }));
+    stepper.firstChild.setAttribute("aria-label", "One sentence fewer");
+    stepper.lastChild.setAttribute("aria-label", "One sentence more");
+
+    var tally = parts.point.transcript ? null : tallyWidget();
+    var device = { mic: parts.point.mic.slice(0, 80), browser: pgBrowserName() };
+    var warn = deviceWarning(loadProgram(), device);
+    var gotRead = !!parts.read.transcript, gotPoint = !!parts.point.transcript;
+    var transcriptNote;
+    if (gotRead && gotPoint) transcriptNote = el("p", "note", "Transcript captured for both parts.");
+    else if (!pgCanScore()) transcriptNote = el("p", "note", "No transcript in this browser: word-based scores are not measured.");
+    else {
+      var why = parts.point.speechError || parts.read.speechError;
+      transcriptNote = el("p", "note warn", "Speech recognition missed " + (gotRead ? "the one-point take" : gotPoint ? "the reading" : "both parts") + (why ? " (" + why + ")" : "") + ". Check your internet connection. You can redo the take, or keep it without those scores.");
+    }
+
+    var keep = button("Keep this take", "btn-primary pg-big", function(){
+      keep.disabled = true;
+      var point = { reached: !never.checked, mark: mark, sentences: sentences };
+      var index = PG.takesOf(loadProgram(), day).length;
+      var take = { date: todayKey(), ts: Date.now(), hasTranscript: gotRead || gotPoint, reached: point.reached, device: device,
+        m: checkpointMetrics(parts, pm, point, tally && tally.get()) };
+      saveProgram(PG.addTake(loadProgram(), day, take));
+      pgAddSession("checkpoint", "Day " + day + " checkpoint", parts.read.durSec + parts.point.durSec);
+      checkBadges();
+      pgSheet.guard = pgSheet.abandon = null;
+      /* Day 0 keeps its middle take for blind listening: past the first nerves, before tiredness. */
+      var keepClips = day === 28 || (day === 0 && index === 1);
+      var stored = keepClips
+        ? Promise.all([idbPut("pg:" + day + ":read", { blob: parts.read.blob, ts: take.ts }),
+            idbPut("pg:" + day + ":point", { blob: parts.point.blob, ts: take.ts })])
+          .catch(function(){ toast("This browser couldn't keep the audio for blind listening."); })
+        : Promise.resolve();
+      stored.then(function(){
+        if (PG.checkpointDone(loadProgram(), day)) checkpointSummary(day); else checkpointIntro(day);
+      });
+    });
+
+    sheetShow(3,
+      warn ? card(el("p", "note warn", warn)) : null,
+      card(el("h3", "", "Listen if you like"), el("p", "note", "Reading"), audioFor(parts.read.blob, "Reading recording"),
+        el("p", "note", "One point"), audioFor(parts.point.blob, "One-point recording"), transcriptNote),
+      card(el("h3", "", "When did your point land?"), slider, at,
+        add(el("label", "chk"), never, el("span", "", "I never got to a clear point"))),
+      card(el("h3", "", "Sentences up to and including your point"), stepper,
+        el("p", "pg-caption", "Estimated from your pauses. Correct it by ear.")),
+      tally ? tally.node : null,
+      actions(keep, button("Discard and redo", "", function(){
+        if (!window.confirm("Discard this take? The report will note that a take was discarded.")) return;
+        saveProgram(PG.addDiscard(loadProgram(), day));
+        checkpointIntro(day);
+      })),
+      caption("Scores stay hidden until the take is kept, so keep it unless something technical went wrong."));
+    refresh();
+  }
+
+  function checkpointSummary(day){
+    pgSheet.guard = pgSheet.abandon = null;
+    var state = loadProgram();
+    var table = el("table", "history-table");
+    var head = el("tr");
+    var cols = day === 0 ? ["Measure", "Take 1", "Take 2", "Take 3"] : ["Measure", "Day 0", "Day " + day, "Result"];
+    cols.forEach(function(c){ add(head, el("th", "", c)); });
+    add(table, head);
+    PG.METRICS.forEach(function(met){
+      var base = PG.metricValues(state, 0, met.id), now = PG.metricValues(state, day, met.id)[0];
+      if (base.every(function(v){ return v === null; }) && (day === 0 || now === null || now === undefined)) return;
+      var tr = el("tr");
+      add(tr, el("td", "", met.short));
+      if (day === 0) base.forEach(function(v){ add(tr, el("td", "", pgFmt(met, v))); });
+      else {
+        var v = PG.verdict(met, base, now);
+        add(tr, el("td", "", pgFmt(met, v.mean === undefined ? null : v.mean)), el("td", "", pgFmt(met, now)), el("td", "", pgVerdictText(met, v)));
+      }
+      add(table, tr);
+    });
+    var takes = PG.takesOf(state, day);
+    var missed = takes.some(function(t){ return !t.reached; });
+    var message = day === 0 ? "Baseline saved. Lesson 1 opens tomorrow."
+      : day === 28 ? "Final checkpoint saved. Your report, certificate status and blind-listening clips are ready." : "Checkpoint saved.";
+    sheetShow(4,
+      card(el("h3", "", "Day " + day + " complete ✓"), message),
+      card(add(el("div", "history-table-wrap"), table),
+        missed ? el("p", "note", "A take without a clear point is counted at its full length.") : null,
+        day === 0 ? el("p", "note", "A later result counts as a real change only if it differs from the average of these three by more than their spread.") : null),
+      actions(button("Done", "btn-primary pg-big", function(){ sheetClose(true); }),
+        day === 0 ? null : button("Open the full report", "", function(){ sheetClose(true); showReport(); })));
+  }
+
+  /* ================= Report ================= */
+  function pgFmt(met, v){
+    if (v === null || v === undefined) return "–";
+    var digits = met.digits;
+    return v.toFixed(digits) + (met.unit === "%" ? "%" : met.unit);
+  }
+  function pgVerdictText(met, v){
+    if (v.status === "nobase") return "No day 0 figure";
+    if (v.status === "nodata") return "Not measured";
+    if (v.status === "within") return "Within day 0 variation";
+    if (met.id === "pitch") return "Real change: " + (v.dir === "up" ? "more varied" : "less varied");
+    if (v.good === true) return "Real change: better";
+    if (v.good === false) return "Real change: worse";
+    return "Real change: " + (v.dir === "up" ? "higher" : "lower");
+  }
+  function pgChip(met, v){
+    var cls = v.status !== "beyond" ? "" : v.good === true ? " good" : v.good === false ? " bad" : " moved";
+    return el("span", "pg-chip" + cls, pgVerdictText(met, v));
+  }
+  function laterDays(state){
+    return [7, 14, 21, 28].filter(function(d){ return PG.takesOf(state, d).length; });
+  }
+
+  function showReport(){
+    showTab("progress");
+    $("module-pg-report").scrollIntoView({ block: "start" });
+  }
+
+  function renderPgReport(){
+    var box = $("pg-report");
+    var state = loadProgram();
+    box.innerHTML = "";
+    if (!PG.checkpointDone(state, 0)){
+      add(box, el("p", "analyze-empty", "Finish the three day 0 takes of the 28-day program to start a report."),
+        add(el("div", "btn-row"), button("Open the program", "", function(){ showTab("program"); })));
+      return;
+    }
+    var later = laterDays(state);
+    var latest = later.length ? later[later.length - 1] : null;
+    var base0 = PG.takesOf(state, 0)[0];
+    add(box, el("p", "week-line", latest === null
+      ? "Baseline saved. The first comparison appears after the day 7 checkpoint."
+      : "Latest: day " + latest + " compared with the average of your three day 0 takes."));
+    add(box, el("p", "note", "Day 0: " + PG.takesOf(state, 0)[2].date + " · " + base0.device.browser + " · " + base0.device.mic));
+    PG.CHECKPOINT_DAYS.forEach(function(d){
+      var takes = PG.takesOf(state, d);
+      var warn = takes.map(function(t){ return deviceWarning(state, t.device); }).filter(Boolean)[0];
+      if (warn) add(box, el("p", "note warn", "Day " + d + ": " + warn));
+      var dropped = state.checkpoints[d] && state.checkpoints[d].discarded;
+      if (dropped) add(box, el("p", "note", "Day " + d + ": " + dropped + (dropped === 1 ? " take was" : " takes were") + " discarded."));
+      if (d && takes.length){
+        var onDay = PG.programDay(state.startDate, takes[0].date);
+        if (onDay > d + 1) add(box, el("p", "note", "The day " + d + " checkpoint was taken on day " + onDay + "."));
+      }
+      if (d && takes.length && !takes[0].reached) add(box, el("p", "note", "Day " + d + ": no clear point was marked; it counts at full length."));
+    });
+
+    var measured = PG.METRICS.filter(function(met){
+      return PG.CHECKPOINT_DAYS.some(function(d){ return PG.metricValues(state, d, met.id).some(function(v){ return v !== null; }); });
+    });
+    if (!measured.some(function(m){ return m.id === pgReportMetric; })) pgReportMetric = measured.length ? measured[0].id : null;
+    var grid = el("div", "pg-metrics");
+    measured.forEach(function(met){
+      var base = PG.metricValues(state, 0, met.id);
+      var now = latest === null ? null : PG.metricValues(state, latest, met.id)[0];
+      var v = PG.verdict(met, base, now);
+      var b = el("button", "pg-metric");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(met.id === pgReportMetric));
+      add(b, el("span", "m-name", met.label),
+        el("span", "m-vals", v.mean === undefined ? "–" : pgFmt(met, v.mean) + (latest === null ? "" : "  →  " + pgFmt(met, now))),
+        el("span", "m-base", v.mean === undefined ? "Needs all three day 0 takes" : "day 0 range " + pgFmt(met, v.min) + " to " + pgFmt(met, v.max)),
+        latest === null ? null : pgChip(met, v));
+      b.addEventListener("click", function(){ pgReportMetric = met.id; renderPgReport(); });
+      add(grid, b);
+    });
+
+    var chartMet = measured.filter(function(m){ return m.id === pgReportMetric; })[0];
+    if (chartMet){
+      add(box, el("p", "fw-subhead", chartMet.label), pgChart(state, chartMet, box.clientWidth),
+        el("p", "note", "Dots at day 0 are the three takes. The shaded band is the day 0 average plus or minus what counts as normal variation. Tap a card to chart it."));
+    }
+    add(box, grid);
+
+    if (later.length){
+      var table = el("table", "history-table");
+      var head = el("tr");
+      ["Measure", "Day 0"].concat(later.map(function(d){ return "Day " + d; })).forEach(function(c){ add(head, el("th", "", c)); });
+      add(table, head);
+      measured.forEach(function(met){
+        var base = PG.metricValues(state, 0, met.id);
+        var tr = el("tr");
+        var first = PG.verdict(met, base, null);
+        add(tr, el("td", "", met.short), el("td", "", pgFmt(met, first.mean === undefined ? null : first.mean)));
+        later.forEach(function(d){
+          var value = PG.metricValues(state, d, met.id)[0], v = PG.verdict(met, base, value);
+          var star = v.status === "beyond" ? " *" : "";
+          var td = el("td", "", pgFmt(met, value) + star);
+          td.title = pgVerdictText(met, v);
+          add(tr, td);
+        });
+        add(table, tr);
+      });
+      add(box, el("p", "fw-subhead", "Every checkpoint"), add(el("div", "history-table-wrap"), table),
+        el("p", "note", "* differs from day 0 by more than normal variation."));
+    }
+    var missing = PG.METRICS.filter(function(m){ return measured.indexOf(m) < 0 && m.id !== "tally"; });
+    if (missing.length) add(box, el("p", "note warn", "Not measured: " + missing.map(function(m){ return m.label; }).join("; ") + ". Word-based scores need Chrome or Edge on a computer."));
+    add(box, el("p", "note trend-honest", "These are estimates from your own device. Recognition often drops “um” and is affected by accent and microphone, and the passage gets more familiar each time."));
+  }
+
+  function pgChart(state, met, width){
+    /* Drawn at roughly its on-screen width so labels stay readable on a phone. */
+    var W = clamp(width || 600, 280, 600), H = 220, padL = 46, padR = 22, padT = 16, padB = 28;
+    var base = PG.metricValues(state, 0, met.id);
+    var v0 = PG.verdict(met, base, null);
+    var points = [7, 14, 21, 28].map(function(d){ return { day: d, v: PG.metricValues(state, d, met.id)[0] }; })
+      .filter(function(p){ return typeof p.v === "number"; });
+    var all = base.filter(function(v){ return v !== null; }).concat(points.map(function(p){ return p.v; }));
+    if (v0.mean !== undefined) all.push(v0.mean - v0.threshold, v0.mean + v0.threshold);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    var room = (hi - lo) * 0.12 || 1;
+    lo -= room; hi += room;
+    var iw = W - padL - padR, ih = H - padT - padB;
+    var X = function(d){ return padL + 12 + d / 28 * (iw - 24); };
+    var Y = function(v){ return padT + (1 - (v - lo) / (hi - lo)) * ih; };
+    var f = function(n){ return n.toFixed(1); };
+    var s = "<svg viewBox=\"0 0 " + W + " " + H + "\" role=\"img\" aria-label=\"" + escapeHtml(met.label) + " at each checkpoint\">";
+    [0, 0.5, 1].forEach(function(k){
+      var val = lo + (hi - lo) * k, y = Y(val);
+      s += "<line class=\"tc-grid\" x1=\"" + padL + "\" x2=\"" + (W - padR) + "\" y1=\"" + f(y) + "\" y2=\"" + f(y) + "\"/>";
+      s += "<text class=\"tc-axis\" x=\"" + (padL - 6) + "\" y=\"" + f(y + 4) + "\" text-anchor=\"end\">" + val.toFixed(met.digits) + "</text>";
+    });
+    if (v0.mean !== undefined){
+      var top = Y(v0.mean + v0.threshold), bottom = Y(v0.mean - v0.threshold);
+      s += "<rect class=\"tc-spread\" x=\"" + padL + "\" width=\"" + iw + "\" y=\"" + f(top) + "\" height=\"" + f(bottom - top) + "\"/>";
+    }
+    var line = (v0.mean !== undefined ? [{ day: 0, v: v0.mean }] : []).concat(points);
+    if (line.length > 1) s += "<path class=\"tc-line\" d=\"" + line.map(function(p, i){ return (i ? "L" : "M") + f(X(p.day)) + " " + f(Y(p.v)); }).join(" ") + "\"/>";
+    base.forEach(function(v, i){
+      if (v !== null) s += "<circle class=\"tc-dot\" r=\"4\" cx=\"" + f(X(0) + (i - 1) * 7) + "\" cy=\"" + f(Y(v)) + "\"><title>Day 0 take " + (i + 1) + ": " + pgFmt(met, v) + "</title></circle>";
+    });
+    points.forEach(function(p){
+      s += "<circle class=\"tc-dot sel\" r=\"5\" cx=\"" + f(X(p.day)) + "\" cy=\"" + f(Y(p.v)) + "\"><title>Day " + p.day + ": " + pgFmt(met, p.v) + "</title></circle>";
+    });
+    PG.CHECKPOINT_DAYS.forEach(function(d){
+      s += "<text class=\"tc-axis\" x=\"" + f(X(d)) + "\" y=\"" + (H - 8) + "\" text-anchor=\"middle\">day " + d + "</text>";
+    });
+    var wrap = el("div", "trend-chart");
+    wrap.innerHTML = s + "</svg>";
+    return wrap;
+  }
+
+  /* ================= Program tab & Today card ================= */
+  function nextStep(state){
+    var today = todayKey(), open = PG.unlocked(state.startDate, today);
+    var due = dueCheckpoint(state);
+    var lesson = null;
+    for (var n = 1; n <= open; n++) if (!state.lessons[n]){ lesson = n; break; }
+    var waiting = 0;
+    for (var m = 1; m <= open; m++) if (!state.lessons[m]) waiting++;
+    return { day: PG.programDay(state.startDate, today), open: open, due: due, lesson: lesson, waiting: waiting,
+      done: Object.keys(state.lessons).length };
+  }
+
+  function nextCopy(state){
+    var s = nextStep(state), takes = PG.takesOf(state, 0).length;
+    if (!state.startDate){
+      return { kicker: "Day 0", headline: takes ? takes + " of 3 baseline takes saved" : "Start with your baseline",
+        lead: "28 short lessons of 9 minutes each, with five checkpoints that measure how you sound. It records what changes; it can't promise that anything will.",
+        button: takes ? "Continue day 0" : "Take the day 0 checkpoint", note: "Three takes, about 7 minutes in all. Lesson 1 opens the next day.",
+        run: function(){ openCheckpoint(0); } };
+    }
+    var kicker = s.day > 28 ? "After day 28" : "Day " + s.day + " of 28";
+    if (s.due !== null){
+      return { kicker: kicker, headline: "Day " + s.due + " checkpoint is ready", lead: "Measure first, before today's lesson, the same way as day 0.",
+        button: "Take the checkpoint", note: "About 2 minutes.", run: function(){ openCheckpoint(s.due); } };
+    }
+    if (s.lesson !== null){
+      var l = PG_LESSONS[s.lesson - 1];
+      return { kicker: kicker + " · lesson " + s.lesson, headline: l.title, lead: l.aim, button: "Start lesson " + s.lesson,
+        note: s.waiting > 1 ? s.waiting + " lessons are open. A missed day isn't lost." : "9 minutes: warm-up, recorded drill, review.",
+        run: function(){ openLesson(s.lesson); } };
+    }
+    if (s.open >= 28){
+      return { kicker: kicker, headline: "All 28 lessons done", lead: "See your report and the finish line below.", button: "Open the report", note: "", run: showReport };
+    }
+    return { kicker: kicker, headline: s.day === 0 ? "Baseline saved" : "Done for today",
+      lead: "Lesson " + (s.open + 1) + ", “" + PG_LESSONS[s.open].title + "”, opens tomorrow.", button: "Open the report", note: "", run: showReport };
+  }
+  var pgHeroRun = null;
+  $("pg-next-btn").addEventListener("click", function(){ if (pgHeroRun) pgHeroRun(); });
+  $("pg-report-btn").addEventListener("click", showReport);
+  $("pg-today-btn").addEventListener("click", function(){ showTab("program"); });
+
+  function renderPgToday(){
+    var state = loadProgram(), c = nextCopy(state);
+    $("pg-today-num").textContent = String(Object.keys(state.lessons).length);
+    $("pg-today-title").textContent = c.headline;
+    $("pg-today-sub").textContent = state.startDate ? c.kicker + ". The number is lessons completed." : "A measured speaking program. Start with a baseline.";
+    $("pg-today-btn").textContent = state.startDate || PG.takesOf(state, 0).length ? "Open program" : "See the program";
+  }
+
+  function renderProgram(){
+    var state = loadProgram(), c = nextCopy(state), s = nextStep(state);
+    $("pg-kicker").textContent = c.kicker;
+    $("pg-headline").textContent = c.headline;
+    $("pg-lead").textContent = c.lead;
+    $("pg-next-btn").textContent = c.button;
+    $("pg-next-note").textContent = c.note;
+    pgHeroRun = c.run;
+    $("pg-report-btn").hidden = !PG.checkpointDone(state, 0) || c.button === "Open the report";
+    var track = $("pg-track");
+    track.innerHTML = "";
+    for (var n = 1; n <= 28; n++) add(track, el("i", state.lessons[n] ? "done" : n <= s.open ? "open" : ""));
+    track.setAttribute("aria-label", s.done + " of 28 lessons completed");
+    $("pg-track-note").textContent = s.done + " of 28 lessons completed.";
+    renderPlan(state);
+    renderFinish(state);
+    $("pg-restart-btn").hidden = !Object.keys(state.checkpoints).length && !s.done;
+  }
+
+  function cpRow(state, day){
+    var status = PG.checkpointStatus(state, day, todayKey());
+    var text = { done: "done ✓", due: "ready now", missed: "window passed", locked: state.startDate ? "opens " + fmtDate(addDays(state.startDate, day)) : "after day 0" }[status];
+    if (status === "due" && day === 0 && PG.takesOf(state, 0).length) text = PG.takesOf(state, 0).length + " of 3 takes";
+    var b = el("button", "pg-cp " + status);
+    b.type = "button";
+    add(b, el("i"), el("strong", "", day === 0 ? "Day 0 baseline" : "Day " + day + " checkpoint"), el("span", "", text));
+    b.addEventListener("click", function(){
+      if (status === "due") openCheckpoint(day);
+      else if (status === "done") showReport();
+      else toast(status === "missed" ? "That checkpoint closed when the next one opened. Your lessons are unaffected." : "Not open yet.");
+    });
+    return b;
+  }
+
+  function renderPlan(state){
+    var box = $("pg-plan"), open = PG.unlocked(state.startDate, todayKey());
+    box.innerHTML = "";
+    add(box, add(el("div", "pg-week"), cpRow(state, 0)));
+    PG_WEEKS.forEach(function(week, w){
+      var head = add(el("div", "pg-week-head"), el("strong", "", "Week " + (w + 1) + " · " + week.name), el("span", "", week.blurb));
+      var days = el("div", "pg-days");
+      for (var i = 1; i <= 7; i++){
+        (function(n){
+          var done = !!state.lessons[n], status = done ? "done" : n <= open ? "open" : "locked";
+          var b = el("button", "pg-cell " + status);
+          b.type = "button";
+          b.setAttribute("aria-label", "Lesson " + n + ", " + PG_LESSONS[n - 1].title + ", " + (done ? "completed" : status === "open" ? "open" : "not yet open"));
+          b.setAttribute("aria-pressed", String(pgSelected === n));
+          add(b, el("span", "", String(n)), done ? el("small", "", "✓") : null);
+          b.addEventListener("click", function(){ pgSelected = pgSelected === n ? null : n; renderPlan(loadProgram()); if (pgSelected) $("pg-detail").scrollIntoView({ block: "nearest" }); });
+          add(days, b);
+        })(w * 7 + i);
+      }
+      add(box, add(el("div", "pg-week"), head, days, cpRow(state, (w + 1) * 7)));
+    });
+    renderDetail(state, open);
+  }
+
+  function renderDetail(state, open){
+    var d = $("pg-detail");
+    d.innerHTML = "";
+    d.hidden = !pgSelected;
+    if (!pgSelected) return;
+    var n = pgSelected, l = PG_LESSONS[n - 1], done = state.lessons[n];
+    var rounds = el("ol");
+    l.rounds.forEach(function(r){ add(rounds, el("li", "", r)); });
+    add(d, el("p", "pg-kicker", "Lesson " + n), el("h3", "", l.title), el("p", "", l.aim),
+      done ? el("p", "note", "Completed " + fmtDate(done.date) + ". You chose to fix: " + done.fix) : null);
+    if (n <= open){
+      add(d, rounds, add(el("div", "btn-row"), button(done ? "Do it again" : "Start lesson " + n, "btn-primary", function(){ openLesson(n); })));
+    } else {
+      add(d, el("p", "note", state.startDate ? "Opens " + fmtDate(addDays(state.startDate, n)) + "." : "Opens " + (n === 1 ? "the day after" : n + " days after") + " your day 0 baseline."));
+    }
+  }
+
+  /* ================= Certificate & blind listening ================= */
+  function renderFinish(state){
+    var c = PG.certificateStatus(state);
+    var needs = [];
+    if (!c.baseline) needs.push("the day 0 baseline");
+    if (c.lessons < c.needed) needs.push((c.needed - c.lessons) + " more completed lessons (" + c.lessons + " of " + c.needed + ")");
+    if (!c.after) needs.push("the day 28 checkpoint");
+    $("pg-cert-status").textContent = c.eligible ? "Your certificate is ready." : "Needs " + needs.join(", ") + ".";
+    $("pg-cert-box").hidden = !c.eligible;
+    if (c.eligible){
+      if (document.activeElement !== $("pg-cert-name")) $("pg-cert-name").value = state.name;
+      fontsReady.then(function(){ drawCertificate(loadProgram()); });
+    }
+    renderBlind();
+  }
+
+  function drawCertificate(state){
+    var cv = $("pg-cert-canvas"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
+    var INK = "#2a2418", DIM = "#6a604d", BRASS = "#a8701a", PAPER = "#f7f1e0";
+    var DISPLAY = "Fraunces, Georgia, serif", BODY = "'Work Sans', sans-serif", MONO = "'IBM Plex Mono', monospace";
+    var dates = Object.keys(state.lessons).map(function(k){ return state.lessons[k].date; }).sort();
+    var distinct = dates.filter(function(d, i){ return dates.indexOf(d) === i; }).length;
+    var start = PG.takesOf(state, 0)[0], end = PG.takesOf(state, 28)[0];
+    if (!start || !end) return;
+    g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+    g.strokeStyle = BRASS; g.lineWidth = 10; g.strokeRect(34, 34, W - 68, H - 68);
+    g.lineWidth = 2; g.strokeRect(56, 56, W - 112, H - 112);
+    /* a row of 28 marks, one per lesson */
+    for (var i = 0; i < 28; i++){
+      g.fillStyle = state.lessons[i + 1] ? BRASS : "rgba(42,36,24,.14)";
+      g.fillRect(W / 2 - 28 * 11 + i * 22, 100, 14, 26);
+    }
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.fillStyle = DIM; g.font = "500 26px " + MONO; g.fillText("SPEECH BOOTH · 28-DAY ARTICULATION PROGRAM", W / 2, 180);
+    g.fillStyle = INK; g.font = "italic 700 84px " + DISPLAY; g.fillText("Completion certificate", W / 2, 278);
+    var y = 335;
+    if (state.name){ g.fillStyle = BRASS; g.font = "700 52px " + DISPLAY; g.fillText(state.name, W / 2, y + 20, W - 260); y += 70; }
+    g.fillStyle = INK; g.font = "500 30px " + BODY;
+    g.fillText("Completed " + Object.keys(state.lessons).length + " of 28 lessons on " + distinct + " separate days", W / 2, y + 20);
+    g.fillStyle = DIM; g.font = "400 26px " + BODY;
+    g.fillText("Day 0: " + PG.takesOf(state, 0)[2].date + "     Day 28 checkpoint: " + end.date, W / 2, y + 62);
+
+    var cols = [150, 800, 990, 1150];
+    var top = y + 125;
+    g.textAlign = "left"; g.fillStyle = DIM; g.font = "500 22px " + MONO;
+    ["MEASURE", "DAY 0 (AVG)", "DAY 28", "AGAINST DAY 0 SPREAD"].forEach(function(t, k){ g.fillText(t, cols[k], top); });
+    g.fillStyle = BRASS; g.fillRect(150, top + 14, W - 300, 2);
+    var row = top + 50;
+    PG.METRICS.forEach(function(met){
+      if (met.id === "vol") return;
+      var v = PG.verdict(met, PG.metricValues(state, 0, met.id), PG.metricValues(state, 28, met.id)[0]);
+      if (v.status === "nobase" || v.status === "nodata") return;
+      g.fillStyle = INK; g.font = "500 24px " + BODY; g.fillText(met.label, cols[0], row, 620);
+      g.font = "500 24px " + MONO;
+      g.fillText(pgFmt(met, v.mean), cols[1], row, 180);
+      g.fillText(pgFmt(met, PG.metricValues(state, 28, met.id)[0]), cols[2], row, 150);
+      g.font = "500 23px " + BODY; g.fillText(pgVerdictText(met, v), cols[3], row, 310);
+      row += 37;
+    });
+    g.textAlign = "center"; g.fillStyle = DIM; g.font = "400 22px " + BODY;
+    var foot = H - 150;
+    var unmeasured = !start.hasTranscript || !end.hasTranscript;
+    if (deviceWarning(state, end.device)) g.fillText("Day 28 used a different device, browser or microphone from day 0, so the comparison is weak.", W / 2, foot - 32);
+    else if (unmeasured) g.fillText("Word-based scores were not measured at both checkpoints.", W / 2, foot - 32);
+    g.fillStyle = INK; g.font = "600 25px " + BODY;
+    g.fillText("Not accredited. Not a professional, language or clinical qualification.", W / 2, foot + 6);
+    g.fillStyle = DIM; g.font = "400 22px " + BODY;
+    g.fillText("Automated estimates from the holder's own device; point timing and tallies are self-reported. No result is promised or implied.", W / 2, foot + 42);
+  }
+
+  $("pg-cert-name").addEventListener("input", function(){
+    var state = Object.assign({}, loadProgram(), { name: this.value.slice(0, 60) });
+    saveProgram(state);
+    drawCertificate(state);
+  });
+  $("pg-cert-save").addEventListener("click", function(){
+    var state = loadProgram();
+    if (!PG.certificateStatus(state).eligible) return;
+    fontsReady.then(function(){
+      drawCertificate(state);
+      $("pg-cert-canvas").toBlob(function(blob){ if (blob) saveBlob(blob, "speech-booth-completion-certificate.png", $("pg-cert-note")); }, "image/png");
+    });
+  });
+
+  function randomCode(taken){
+    var letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "";
+    do {
+      code = "";
+      var r = new Uint32Array(4);
+      window.crypto.getRandomValues(r);
+      for (var i = 0; i < 4; i++) code += letters.charAt(r[i] % letters.length);
+    } while (taken.indexOf(code) >= 0);
+    return code;
+  }
+
+  var blindRun = 0;
+  function renderBlind(){
+    var run = ++blindRun;
+    var keys = ["0:read", "0:point", "28:read", "28:point"];
+    Promise.all(keys.map(function(k){ return idbGet("pg:" + k).catch(function(){ return undefined; }); })).then(function(recs){
+      if (run !== blindRun) return;
+      var state = loadProgram(), box = $("pg-blind");
+      box.innerHTML = "";
+      /* Only offer clips that belong to the takes in the current program. */
+      var found = keys.map(function(k, i){
+        var day = +k.split(":")[0];
+        var ok = recs[i] && PG.takesOf(state, day).some(function(t){ return t.ts === recs[i].ts; });
+        return ok ? { key: k, day: day, part: k.split(":")[1], blob: recs[i].blob } : null;
+      }).filter(Boolean);
+      if (!found.length){
+        add(box, el("p", "analyze-empty", "Clips appear here after the day 0 and day 28 checkpoints. They are stored only in this browser."));
+        return;
+      }
+      var codes = Object.assign({}, state.codes);
+      found.forEach(function(c){
+        if (!codes[c.key]) codes[c.key] = randomCode(Object.keys(codes).map(function(k){ return codes[k]; }));
+      });
+      saveProgram(Object.assign({}, state, { codes: codes }));
+      [["read", "Reading"], ["point", "One point"]].forEach(function(p){
+        var pair = found.filter(function(c){ return c.part === p[0]; })
+          .sort(function(a, b){ return codes[a.key] < codes[b.key] ? -1 : 1; });
+        if (!pair.length) return;
+        var row = el("div", "btn-row");
+        add(row, el("span", "opt", p[1] + ":"));
+        pair.forEach(function(c){ add(row, button("Save sample " + codes[c.key], "", function(){ saveSample(c.blob, codes[c.key], this); })); });
+        add(box, row);
+      });
+      var hasBoth = found.some(function(c){ return c.day === 0; }) && found.some(function(c){ return c.day === 28; });
+      if (!hasBoth) add(box, el("p", "note", "Only one day's clips are here so far. Saving them now also protects them if the browser clears stored audio."));
+      var key = el("ul", "fw-list");
+      key.hidden = true;
+      found.forEach(function(c){ add(key, el("li", "", "Sample " + codes[c.key] + " = day " + c.day + ", " + (c.part === "read" ? "reading" : "one point"))); });
+      var toggle = button("Show answer key", "btn-ghost", function(){
+        key.hidden = !key.hidden;
+        toggle.textContent = key.hidden ? "Show answer key" : "Hide answer key";
+      });
+      add(box, toggle, key);
+    });
+  }
+
+  function saveSample(blob, code, btn){
+    var note = $("pg-blind-note");
+    note.textContent = "Preparing sample " + code + "…";
+    decodeRecording(blob).then(function(audio){
+      var mono = new Float32Array(audio.length);
+      for (var ch = 0; ch < audio.numberOfChannels; ch++){
+        var data = audio.getChannelData(ch);
+        for (var i = 0; i < mono.length; i++) mono[i] += data[i] / audio.numberOfChannels;
+      }
+      saveBlob(new Blob([PG.encodeWav(mono, audio.sampleRate)], { type: "audio/wav" }), "voice-sample-" + code + ".wav", note, btn);
+    }).catch(function(){ note.textContent = "Couldn't prepare that clip."; });
+  }
+
+  $("pg-restart-btn").addEventListener("click", function(){
+    if (!window.confirm("Restart the 28-day program? Checkpoints, completed lessons and blind-listening clips are deleted. Your other takes and history stay. Export a backup first if unsure.")) return;
+    try { localStorage.removeItem(PROGRAM_KEY); } catch (e){}
+    pgSelected = null;
+    Promise.all(["0:read", "0:point", "28:read", "28:point"].map(function(k){
+      return idbOp("readwrite", function(s){ return s.delete("pg:" + k); }).catch(function(){});
+    })).then(function(){ refreshAll(); renderProgram(); });
+  });
+  $("pg-word-list").textContent = "Fillers: " + PG.FILLERS.join(", ") + ". Hedges: " + PG.HEDGES.join(", ") + ". “Like”, “kind of” and “sort of” are skipped in common ordinary uses.";
+
   /* ================= Tabs & theme ================= */
-  var TABS = ["today", "practice", "scenarios", "progress", "learn"];
+  var TABS = ["today", "program", "practice", "scenarios", "progress", "learn"];
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
   practiceTabBtn = document.querySelector(".tab-btn[data-tab=\"practice\"]");
 
@@ -4289,7 +6295,8 @@
     settings.tab = name;
     saveSettings();
     window.scrollTo(0, 0);
-    if (name === "today") renderToday();
+    if (name === "today"){ renderToday(); renderPgToday(); }
+    if (name === "program") renderProgram();
     if (name === "progress"){ renderProgressTab(); fontsReady.then(drawShareCard); }
     if (name === "practice"){
       if (state !== "recording") drawIdleWave();
