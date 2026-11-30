@@ -1,7 +1,7 @@
 {
   "name": "Speech Booth",
   "short_name": "Speech Booth",
-  "description": "Practice public speaking: prompts, recording, local pace/filler/grammar analysis, and progress tracking.",
+  "description": "Practice public speaking: prompts, recording, pace, filler and grammar feedback, and progress tracking.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

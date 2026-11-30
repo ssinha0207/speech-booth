@@ -231,3 +231,48 @@ test("the program has 28 distinct lessons of five one-minute rounds", () => {
     assert.ok(!everythingElse.includes(sentence.toLowerCase()), "passage sentence reused: " + sentence);
   }
 });
+
+/* ---- Practice tab filler count (shares the phrase matcher with the program) ---- */
+const practiceList = JSON.parse(html.match(/var FILLERS = (\[[^\]]*\]);\n\n  \/\* =+ Grammar/)[1]);
+const marked = (text) => P.markFillers(text, practiceList);
+const hits = (r) => r.segments.filter((s) => s.kind === "filler").map((s) => s.text);
+
+test("two-word fillers are counted and highlighted as one each", () => {
+  const r = marked("Um, you know, I mean it was kind of long, sort of.");
+  assert.equal(r.count, 5);
+  assert.deepEqual(hits(r), ["Um", "you know", "I mean", "kind of", "sort of"]);
+});
+
+test("every counted filler has exactly one highlight and the text is left intact", () => {
+  const text = "so, like, you  know... uh <b> & \"quotes\" er you know";
+  const r = marked(text);
+  assert.equal(r.count, hits(r).length);
+  assert.equal(r.count, 5);
+  assert.equal(r.segments.map((s) => s.text).join(""), text);
+});
+
+test("Practice count follows the same ordinary-use exceptions as the program", () => {
+  assert.equal(marked("I like what kind of person you are").count, 0);
+  assert.equal(marked("you knowledge likely umbrella").count, 0);
+  assert.equal(marked("").count, 0);
+});
+
+test("Practice keeps its own filler list and does not count hedges it never counted", () => {
+  assert.equal(marked("maybe sorry I think basically").count, 0);
+});
+
+test("repeated words are underlined unless they are already marked as fillers", () => {
+  const r = marked("the the plan um um");
+  assert.deepEqual(r.segments.filter((s) => s.kind === "repeat").map((s) => s.text), ["the"]);
+  assert.equal(r.count, 2);
+});
+
+test("no screen claims that nothing is uploaded", () => {
+  const manifest = readFileSync(new URL("../manifest.json", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /nothing is uploaded|happen locally/i);
+  assert.doesNotMatch(manifest, /\blocal/i);
+  const footer = html.split('<footer class="foot-note">')[1].split("</footer>")[0];
+  assert.match(footer, /speech recognition/i);
+  assert.match(footer, /Google/);
+  assert.match(footer, /Microsoft/);
+});

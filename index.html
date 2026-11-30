@@ -1630,7 +1630,7 @@
   </main>
 
   <footer class="foot-note">
-    All recording, transcription and analysis happen locally in your browser &mdash; nothing is uploaded. Streaks, badges and history are stored on this device only. Metrics are heuristic estimates, not a clinical or certified assessment.
+    Speech Booth does not upload your recordings: saved recordings, streaks, badges and history stay on this device. Where your browser offers speech recognition (such as Chrome and Edge), it may send audio to the browser maker&rsquo;s servers (for example Google or Microsoft) to produce the transcript. Fonts are loaded from Google Fonts. Metrics are heuristic estimates, not a clinical or certified assessment.
   </footer>
 </div>
 
@@ -3035,21 +3035,12 @@
     grammarTip.style.display = "block";
     currentTranscriptText = fullText;
     copyNote.textContent = "";
-    var words = fullText.split(/\s+/);
-    var html = [];
-    var prevLower = "";
-    for (var i = 0; i < words.length; i++){
-      var raw = words[i];
-      var stripped = raw.toLowerCase().replace(/[^a-z']/g, "");
-      var isFiller = FILLERS.indexOf(stripped) !== -1;
-      var isRepeat = stripped.length > 0 && stripped === prevLower;
-      var safe = escapeHtml(raw);
-      if (isFiller) safe = "<mark>" + safe + "</mark>";
-      else if (isRepeat) safe = "<span class=\"repeat\">" + safe + "</span>";
-      html.push(safe);
-      prevLower = stripped;
-    }
-    transcriptBox.innerHTML = html.join(" ");
+    transcriptBox.innerHTML = PG.markFillers(fullText, FILLERS).segments.map(function(seg){
+      var safe = escapeHtml(seg.text);
+      if (seg.kind === "filler") return "<mark>" + safe + "</mark>";
+      if (seg.kind === "repeat") return "<span class=\"repeat\">" + safe + "</span>";
+      return safe;
+    }).join("");
   }
 
   function voiceScores(voicedRms, voicedHf, pitchEstimates){
@@ -3131,11 +3122,7 @@
       var wordCount = hasTranscript ? fullTranscript.trim().split(/\s+/).length : 0;
       var wpm = hasTranscript && durationSec > 0 ? (wordCount / (durationSec / 60)) : 0;
 
-      var fillerCount = 0;
-      if (hasTranscript){
-        var wordsLower = fullTranscript.toLowerCase().split(/\s+/).map(function(w){ return w.replace(/[^a-z']/g,""); });
-        wordsLower.forEach(function(w){ if (FILLERS.indexOf(w) !== -1) fillerCount++; });
-      }
+      var fillerCount = hasTranscript ? PG.markFillers(fullTranscript, FILLERS).count : 0;
       var fillerRate = wordCount > 0 ? (fillerCount / wordCount) * 100 : 0;
 
       var avgPhraseLen = finalChunks.length ? wordCount / finalChunks.length : 0;
@@ -3155,7 +3142,7 @@
         var fillerPct = clamp((fillerRate / 12) * 100, 0, 100);
         metersEl.appendChild(buildMeter(
           "Filler words", fillerCount + " (" + fillerRate.toFixed(1) + "/100 words)", fillerPct,
-          { danger: fillerRate > 6, caption: "Counts of um, uh, like, you know, etc. Lower is generally tighter delivery." }
+          { danger: fillerRate > 6, caption: "Counts um, uh, er, hmm, like, you know, I mean, kind of and sort of (two-word fillers count once; common ordinary uses of like, kind of and sort of are skipped). Lower is generally tighter delivery." }
         ));
         metersEl.appendChild(buildMeter(
           "Avg. phrase length", avgPhraseLen.toFixed(1) + " words", clamp((avgPhraseLen/25)*100,0,100),
@@ -4808,10 +4795,12 @@
       return { matched: matched, total: a.length, pct: a.length ? matched / a.length * 100 : 0 };
     }
 
-    var PHRASES = FILLERS.map(function(p){ return { p:p, type:"filler" }; })
-      .concat(HEDGES.map(function(p){ return { p:p, type:"hedge" }; }))
-      .map(function(x){ return { phrase:x.p, type:x.type, parts:x.p.split(" ") }; })
-      .sort(function(x, y){ return y.parts.length - x.parts.length; });
+    /* Longest phrases first, so "i feel like" wins over "like". */
+    function compilePhrases(list, type){
+      return list.map(function(p){ return { phrase:p, type:type, parts:p.split(" ") }; });
+    }
+    function longestFirst(x, y){ return y.parts.length - x.parts.length; }
+    var PHRASES = compilePhrases(FILLERS, "filler").concat(compilePhrases(HEDGES, "hedge")).sort(longestFirst);
 
     function skipped(phrase, prevWord){
       if (phrase === "like") return LIKE_OK_AFTER.indexOf(prevWord) >= 0;
@@ -4819,21 +4808,60 @@
       return false;
     }
 
-    function countPhrases(text){
-      var w = tokens(text), found = {}, fillers = 0, hedges = 0, i = 0;
+    /* Non-overlapping phrase hits in a list of words, shared by the program and the Practice tab. */
+    function matchPhrases(w, phrases){
+      var hits = [], i = 0;
       while (i < w.length){
         var hit = null;
-        for (var k = 0; k < PHRASES.length && !hit; k++){
-          var ph = PHRASES[k];
+        for (var k = 0; k < phrases.length && !hit; k++){
+          var ph = phrases[k];
           var ok = ph.parts.every(function(part, n){ return w[i + n] === part; });
           if (ok && !skipped(ph.phrase, w[i-1])) hit = ph;
         }
         if (!hit){ i++; continue; }
+        hits.push({ at: i, len: hit.parts.length, phrase: hit.phrase, type: hit.type });
+        i += hit.parts.length;
+      }
+      return hits;
+    }
+
+    /* Splits the original text into pieces to highlight. Each counted filler is exactly one
+       "filler" piece, and the pieces joined together give the text back unchanged. */
+    function markFillers(text, list){
+      var source = String(text || ""), words = [], re = /[a-z0-9’']+/gi, m;
+      while ((m = re.exec(source))){
+        var word = tokens(m[0])[0];
+        if (word) words.push({ word: word, start: m.index, end: re.lastIndex });
+      }
+      var hits = matchPhrases(words.map(function(x){ return x.word; }), compilePhrases(list, "filler").sort(longestFirst));
+      var spans = [], covered = {};
+      hits.forEach(function(h){
+        for (var n = 0; n < h.len; n++) covered[h.at + n] = true;
+        spans.push({ start: words[h.at].start, end: words[h.at + h.len - 1].end, kind: "filler" });
+      });
+      words.forEach(function(x, i){
+        var prev = words[i - 1];
+        if (!covered[i] && prev && prev.word === x.word && /\s/.test(source.slice(prev.end, x.start))){
+          spans.push({ start: x.start, end: x.end, kind: "repeat" });
+        }
+      });
+      var segments = [], pos = 0;
+      spans.sort(function(x, y){ return x.start - y.start; }).forEach(function(s){
+        if (s.start > pos) segments.push({ text: source.slice(pos, s.start), kind: null });
+        segments.push({ text: source.slice(s.start, s.end), kind: s.kind });
+        pos = s.end;
+      });
+      if (pos < source.length) segments.push({ text: source.slice(pos), kind: null });
+      return { count: hits.length, segments: segments };
+    }
+
+    function countPhrases(text){
+      var w = tokens(text), found = {}, fillers = 0, hedges = 0;
+      matchPhrases(w, PHRASES).forEach(function(hit){
         if (!found[hit.phrase]) found[hit.phrase] = { phrase: hit.phrase, type: hit.type, n: 0 };
         found[hit.phrase].n++;
         if (hit.type === "filler") fillers++; else hedges++;
-        i += hit.parts.length;
-      }
+      });
       var list = Object.keys(found).map(function(k){ return found[k]; }).sort(function(x, y){ return y.n - x.n; });
       return { words: w.length, fillers: fillers, hedges: hedges, total: fillers + hedges,
         rate: w.length >= 15 ? (fillers + hedges) / w.length * 100 : null, found: list };
@@ -4999,7 +5027,7 @@
 
     return { CHECKPOINT_DAYS: CHECKPOINT_DAYS, BASELINE_TAKES: BASELINE_TAKES, LESSON_MIN_SEC: LESSON_MIN_SEC,
       CERT_MIN_LESSONS: CERT_MIN_LESSONS, METRICS: METRICS, FILLERS: FILLERS, HEDGES: HEDGES,
-      tokens: tokens, readScore: readScore, countPhrases: countPhrases, verdict: verdict,
+      tokens: tokens, readScore: readScore, countPhrases: countPhrases, markFillers: markFillers, verdict: verdict,
       programDay: programDay, unlocked: unlocked, emptyState: emptyState, takesNeeded: takesNeeded, takesOf: takesOf,
       checkpointDone: checkpointDone, checkpointStatus: checkpointStatus, addTake: addTake, addDiscard: addDiscard,
       saveLesson: saveLesson, certificateStatus: certificateStatus, metricValues: metricValues,
@@ -5177,7 +5205,7 @@
     var voiced = m.windows.filter(function(w){ return w.rms > thr; });
     var scores = voiceScores(voiced.map(function(w){ return w.rms; }), voiced.map(function(w){ return w.hfRatio; }), m.pitches || []);
     var words = transcript ? transcript.split(/\s+/).length : 0;
-    var fillers = transcript ? transcript.toLowerCase().split(/\s+/).filter(function(w){ return FILLERS.indexOf(w.replace(/[^a-z']/g, "")) !== -1; }).length : 0;
+    var fillers = transcript ? PG.markFillers(transcript, FILLERS).count : 0;
     return { sessionId: sessionId, ts: Date.now(), date: todayKey(), durationSec: m.duration,
       wpm: words ? words / (m.duration / 60) : null, fillerRate: words ? fillers / words * 100 : null,
       pauseCount: m.stats ? m.stats.pauseCount : 0, volScore: scores.vol, pitchScore: scores.pitch, artScore: scores.art };
