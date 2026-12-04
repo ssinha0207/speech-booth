@@ -997,6 +997,118 @@
   .pg-chip.bad{ color:var(--danger); border-color:var(--danger); }
   .pg-chip.moved{ color:var(--accent-text); border-color:var(--accent-text); }
   .trend-chart .tc-spread{ fill:var(--accent); opacity:.16; }
+
+  /* ---------- English coach ---------- */
+  .co-hero{ background:
+    radial-gradient(110% 90% at 100% 0%, color-mix(in srgb, var(--teal) 26%, transparent), transparent 62%),
+    radial-gradient(90% 90% at 0% 100%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 62%),
+    var(--panel); border-color:color-mix(in srgb, var(--teal) 45%, var(--border)); }
+  .co-headline{ margin:0 0 .35rem; font-family:var(--font-display); font-style:italic; font-weight:700; font-size:clamp(1.45rem, 5.4vw, 2rem); line-height:1.2; text-wrap:balance; }
+  .co-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); margin-top:var(--sp-3); }
+  .co-bar[hidden]{ display:none; }
+  @media (max-width:420px){ #co-views{ display:flex; width:100%; } #co-views button{ flex:1; padding-left:.2rem; padding-right:.2rem; } }
+  #tab-coach{ gap:var(--sp-4); }
+  #tab-coach[hidden]{ display:none; }
+  .co-hero .module-head{ margin-bottom:0; }
+  .co-honest{ margin:var(--sp-3) 0 0; padding-left:.7rem; border-left:2px solid var(--teal); font-size:.78rem; color:var(--text-dim); }
+  .co-stack{ display:flex; flex-direction:column; gap:var(--sp-4); position:relative; }
+  .co-small{ padding:.42rem .8rem; }
+  .co-kicker{ display:block; font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; color:var(--accent-text); margin-bottom:.25rem; }
+  .co-welcome, .co-due, .co-gate{ background:linear-gradient(140deg, color-mix(in srgb, var(--accent) 15%, var(--panel)), var(--panel) 65%); border-color:color-mix(in srgb, var(--accent) 45%, var(--border)); }
+  .co-due{ border-color:var(--teal); background:linear-gradient(140deg, color-mix(in srgb, var(--teal) 20%, var(--panel)), var(--panel) 65%); }
+  .co-addline{ display:flex; gap:var(--sp-2); flex-wrap:wrap; margin-top:var(--sp-3); }
+  .co-addline .pg-input{ flex:1 1 200px; width:auto; }
+  .co-loose{ text-align:center; }
+  .co-phrase{ margin:0; font-family:var(--font-display); font-style:italic; font-weight:700; font-size:clamp(1.9rem, 8vw, 2.9rem); line-height:1.15; color:var(--accent-text); text-wrap:balance; overflow-wrap:anywhere; }
+  .co-meaning{ margin:.3rem 0 0; color:var(--text-dim); }
+  .co-story{ display:flex; gap:var(--sp-3); align-items:flex-start; margin-top:var(--sp-3); padding:var(--sp-3); border-radius:14px; background:var(--well); border:1px solid var(--border); }
+  .co-story p{ margin:0; font-size:1.08rem; line-height:1.6; }
+  .co-picture{ font-size:2rem; line-height:1.25; max-width:2.6em; flex:none; text-align:center; overflow-wrap:anywhere; }
+  .co-examples{ display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:var(--sp-2); margin-top:var(--sp-3); }
+  .co-example{ padding:.7rem .8rem; border-radius:10px; background:var(--well); border:1px solid var(--border); border-top:3px solid var(--teal); }
+  .co-example p{ margin:0; font-size:.95rem; }
+  .co-task, .co-question{ margin:0 0 var(--sp-3); font-family:var(--font-display); font-size:clamp(1.2rem, 4.8vw, 1.5rem); line-height:1.35; text-wrap:balance; }
+  .co-composer{ margin-top:var(--sp-2); }
+  .co-label{ display:block; font-size:var(--fs-small); font-weight:600; margin-bottom:.3rem; }
+  .co-text{ display:block; width:100%; resize:vertical; font:inherit; font-size:1.05rem; line-height:1.5; color:var(--text); background:var(--well); border:1px solid var(--border-strong); border-radius:10px; padding:.7rem .8rem; }
+  .co-text:focus{ border-color:var(--accent-strong); }
+  .co-composer .btn-row .btn{ min-height:44px; }
+  .co-mic.co-live{ border-color:var(--danger); color:var(--danger); }
+  .co-partial{ font-style:italic; margin:.3rem 0 0; }
+  .co-partial:empty, .co-composer .note.warn:empty{ display:none; }
+  .co-hint{ font-size:.76rem; }
+  .co-think{ display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; margin-top:var(--sp-3); font-size:var(--fs-small); }
+  .co-dots{ color:var(--accent-text); letter-spacing:.15em; font-size:.6rem; animation:pulse 1.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce){ .co-dots{ animation:none; } }
+  .co-help{ margin-top:var(--sp-3); padding:var(--sp-3); border-radius:10px; background:var(--well); border:1px dashed var(--accent-text); }
+  .co-help p{ margin:.3rem 0 0; font-size:1.08rem; line-height:1.8; white-space:pre-wrap; }
+  .co-rating{ display:flex; gap:var(--sp-3); align-items:flex-start; }
+  .co-rating p{ margin:0 0 .35rem; }
+  .co-score{ flex:none; width:92px; height:92px; border-radius:50%; display:flex; align-items:baseline; justify-content:center; padding-top:22px; background:var(--well); border:4px solid var(--accent); }
+  .co-score strong{ font-family:var(--font-display); font-style:italic; font-size:2.4rem; line-height:1; }
+  .co-score span{ font-family:var(--font-mono); font-size:.72rem; color:var(--text-dim); }
+  .co-score.good{ border-color:var(--teal); }
+  .co-score.hard{ border-color:var(--danger); }
+  .co-said{ color:var(--text-dim); font-style:italic; overflow-wrap:anywhere; }
+  .co-recall{ font-weight:600; }
+  .co-recall.yes{ color:var(--teal); }
+  .co-recall.no{ color:var(--danger); }
+  .co-q-old{ margin:0 0 var(--sp-3); color:var(--text-dim); font-size:var(--fs-small); }
+  .co-fixes{ margin:0; padding-left:1.2rem; }
+  .co-fixes li{ margin-bottom:.6rem; }
+  .co-tag{ display:inline-block; font-family:var(--font-mono); font-size:.64rem; text-transform:uppercase; letter-spacing:.08em; border:1px solid var(--border-strong); border-radius:999px; padding:.05rem .5rem; margin-right:.4rem; color:var(--text-dim); }
+  .co-tag.repeat{ color:var(--danger); border-color:var(--danger); }
+  .co-better{ margin-top:var(--sp-3); padding:var(--sp-3); border-radius:10px; background:var(--well); border-left:4px solid var(--teal); }
+  .co-better p{ margin:0; font-family:var(--font-display); font-size:1.18rem; }
+  .co-tips{ margin-top:var(--sp-3); font-size:var(--fs-small); color:var(--text-dim); }
+  .co-tips ul{ margin:.2rem 0 0; padding-left:1.1rem; }
+  .co-changes{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.45rem; }
+  .co-changes li{ display:flex; gap:.7rem; align-items:center; }
+  .co-move{ display:flex; align-items:center; gap:.3rem; flex:none; }
+  .co-move i{ font-style:normal; color:var(--text-dim); }
+  .co-what{ min-width:0; font-size:var(--fs-small); overflow-wrap:anywhere; }
+  .co-what em{ display:block; color:var(--text-dim); font-style:normal; font-size:.76rem; }
+  .co-pill{ display:inline-block; min-width:2.2em; text-align:center; font-family:var(--font-mono); font-size:.82rem; font-weight:600; border-radius:999px; padding:.1rem .5rem; border:1px solid var(--border-strong); background:var(--well); white-space:nowrap; }
+  .co-pill.good{ background:color-mix(in srgb, var(--teal) 26%, var(--well)); border-color:var(--teal); }
+  .co-pill.mid{ background:color-mix(in srgb, var(--accent) 26%, var(--well)); border-color:var(--accent); }
+  .co-pill.hard{ background:color-mix(in srgb, var(--danger) 26%, var(--well)); border-color:var(--danger); }
+  .co-pill.watch, .co-pill.fresh{ border-style:dashed; color:var(--text-dim); font-weight:400; }
+  .co-scale{ font-size:.76rem; }
+  .co-track{ display:flex; gap:3px; margin-bottom:var(--sp-3); }
+  .co-track i{ flex:1; height:8px; border-radius:4px; background:var(--well); border:1px solid var(--border); }
+  .co-track i.done{ background:var(--teal); border-color:var(--teal); }
+  .co-track i.on{ background:var(--accent-fill); border-color:var(--accent-strong); }
+  .co-hinttext{ color:var(--accent-text); }
+  .co-tablewrap{ overflow-x:auto; margin-top:var(--sp-2); }
+  .co-table{ width:100%; border-collapse:collapse; font-size:var(--fs-small); }
+  .co-table th, .co-table td{ text-align:left; vertical-align:top; padding:.55rem .35rem; border-bottom:1px solid var(--border); }
+  .co-table th{ font-family:var(--font-mono); font-weight:400; font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); }
+  .co-table td:not(:first-child), .co-table th:not(:first-child){ width:1%; white-space:nowrap; text-align:center; }
+  .co-name strong{ display:block; font-weight:600; overflow-wrap:anywhere; }
+  .co-name em{ display:block; font-style:normal; color:var(--text-dim); font-size:.74rem; }
+  .co-tools{ display:flex; gap:.8rem; }
+  .co-remove{ padding:.15rem 0; font-size:.74rem; font-weight:400; }
+  .co-count{ font-family:var(--font-mono); font-size:.76rem; color:var(--text-dim); }
+  .co-log{ border-top:1px solid var(--border); padding:var(--sp-2) 0; }
+  .co-log p{ margin:0 0 .45rem; font-size:var(--fs-small); font-weight:600; overflow-wrap:anywhere; }
+  .co-field{ display:block; margin-bottom:var(--sp-3); }
+  .co-field .note{ display:block; margin-top:.25rem; font-size:.76rem; }
+  .co-field .pg-input{ width:100%; resize:vertical; }
+
+  /* in-page confirm box (the Claude version cannot use the browser's own) */
+  .confirm{ position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:var(--sp-3); background:var(--shadow); }
+  .confirm[hidden]{ display:none; }
+  .confirm-box{ width:100%; max-width:420px; background:var(--panel); border:1px solid var(--border-strong); border-radius:14px; padding:var(--sp-4); box-shadow:0 20px 50px var(--shadow); }
+  .confirm-box p{ margin:0; }
+  .confirm-box .btn-row{ justify-content:flex-end; margin-top:var(--sp-4); }
+  .confirm-box .btn{ min-height:44px; }
+
+  @media (max-width:360px){ .co-table th, .co-table td{ padding-left:.2rem; padding-right:.2rem; } .co-table th{ letter-spacing:.02em; } }
+
+  /* seven tabs on small phones */
+  .tab-btn{ min-width:0; }
+  @media (max-width:420px){ .tab-btn svg{ width:20px; height:20px; } .tab-btn{ font-size:.6rem; } }
+  @media (max-width:360px){ .tab-btn{ font-size:.54rem; } }
 </style>
 </head>
 <body>
@@ -1009,6 +1121,28 @@
       <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch to light theme" title="Switch between dark and light theme">&#9680;</button>
     </div>
   </header>
+
+  <!-- ================= COACH ================= -->
+  <main class="rack tab-panel" id="tab-coach" hidden>
+    <section class="module co-hero" id="module-co-hero">
+      <span class="ch">01</span>
+      <div class="module-head">
+        <h2>English coach</h2>
+        <span class="module-sub" id="co-sync" role="status"></span>
+      </div>
+      <div class="co-bar" id="co-bar" hidden>
+        <div class="segmented" role="group" aria-label="Coach view" id="co-views">
+          <button type="button" data-v="practice" aria-pressed="true">Practice</button>
+          <button type="button" data-v="trackers" aria-pressed="false">Trackers</button>
+          <button type="button" data-v="settings" aria-pressed="false">Settings</button>
+        </div>
+        <button type="button" class="btn co-small" id="co-mute" title="Turn automatic read-aloud of replies on or off" hidden></button>
+        <button type="button" class="btn co-small" id="co-stopvoice" hidden>■ Stop voice</button>
+      </div>
+      <p class="co-honest" id="co-honest" hidden>The coach reads <strong>text only</strong>: it cannot judge your pronunciation or stress. What you send goes to Claude with your profile and trackers, using your plan&rsquo;s limits.</p>
+    </section>
+    <div class="co-stack" id="co-body"></div>
+  </main>
 
   <!-- ================= TODAY ================= -->
   <main class="rack tab-panel" id="tab-today">
@@ -1492,7 +1626,7 @@
       </div>
 
       <h3 class="fw-subhead">Back up your progress</h3>
-      <p class="note">Your streak, history and 28-day program live in this browser. Export a file now and then &mdash; it also lets you move to a new phone. Recordings are not in the file.</p>
+      <p class="note">Your streak, history and 28-day program live in this browser. Export a file now and then &mdash; it also lets you move to a new phone. English coach trackers are included in the file (in the Claude version they are also synced to your Claude account). Recordings are not in the file.</p>
       <div class="btn-row">
         <button type="button" class="btn" id="export-btn">Export progress</button>
         <button type="button" class="btn" id="import-btn">Import progress</button>
@@ -1630,13 +1764,14 @@
   </main>
 
   <footer class="foot-note">
-    Speech Booth does not upload your recordings: saved recordings, streaks, badges and history stay on this device. Where your browser offers speech recognition (such as Chrome and Edge), it may send audio to the browser maker&rsquo;s servers (for example Google or Microsoft) to produce the transcript. Fonts are loaded from Google Fonts. Metrics are heuristic estimates, not a clinical or certified assessment.
+    Speech Booth does not upload your recordings: saved recordings, streaks, badges and history stay on this device. Where your browser offers speech recognition (such as Chrome and Edge), it may send audio to the browser maker&rsquo;s servers (for example Google or Microsoft) to produce the transcript. Fonts are loaded from Google Fonts. Metrics are heuristic estimates, not a clinical or certified assessment. In the Claude version only, the Coach tab sends the sentences you submit, with your coach profile and tracker items, to Claude on your own Claude plan; coach data is saved in that page&rsquo;s private storage in your Claude account; page dictation is turned into text by Anthropic&rsquo;s speech-to-text, and replies are read in a Claude voice.
   </footer>
 </div>
 
 <nav class="tabbar" aria-label="Sections">
   <div class="tabbar-inner">
     <button type="button" class="tab-btn" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Today</span></button>
+    <button type="button" class="tab-btn" data-tab="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9L12 4.5 21.5 9 12 13.5zM6.5 11.5V16c3 2.6 8 2.6 11 0v-4.5M21.5 9v5"/></svg><span>Coach</span></button>
     <button type="button" class="tab-btn" data-tab="program"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.8-5.2"/></svg><span>28 days</span></button>
     <button type="button" class="tab-btn" data-tab="practice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Practice</span></button>
     <button type="button" class="tab-btn" data-tab="scenarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Scenarios</span></button>
@@ -1655,6 +1790,15 @@
     </header>
     <ol class="pg-steps" id="pg-steps"></ol>
     <div id="pg-sheet-body"></div>
+  </div>
+</div>
+<div class="confirm" id="confirm" hidden>
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+    <p id="confirm-text"></p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="confirm-no">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirm-yes">Yes, continue</button>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1774,6 +1918,36 @@
   var settings = lsGet(SETTINGS_KEY, {});
   if (!settings || typeof settings !== "object") settings = {};
   function saveSettings(){ lsSet(SETTINGS_KEY, settings); }
+
+  /* The Claude version runs in a frame where window.confirm does nothing, so it asks in the page. */
+  var confirmState = null;
+  function askConfirm(msg, yes, no){
+    if (!window.claude || typeof window.claude.use !== "function"){
+      if (window.confirm(msg)) yes(); else if (no) no();
+      return;
+    }
+    if (confirmState) return;
+    confirmState = { yes:yes, no:no, back:document.activeElement };
+    $("confirm-text").textContent = msg;
+    $("confirm").hidden = false;
+    $("confirm-no").focus();
+  }
+  function answerConfirm(ok){
+    var c = confirmState;
+    if (!c) return;
+    confirmState = null;
+    $("confirm").hidden = true;
+    if (c.back && c.back.focus) c.back.focus();
+    var fn = ok ? c.yes : c.no;
+    if (fn) fn();
+  }
+  $("confirm-yes").addEventListener("click", function(){ answerConfirm(true); });
+  $("confirm-no").addEventListener("click", function(){ answerConfirm(false); });
+  document.addEventListener("keydown", function(e){
+    if (!confirmState) return;
+    if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); answerConfirm(false); }
+    else if (e.key === "Tab"){ e.preventDefault(); (document.activeElement === $("confirm-no") ? $("confirm-yes") : $("confirm-no")).focus(); }
+  }, true);
 
   var toastEl = $("toast");
   var toastQueue = [];
@@ -3406,9 +3580,10 @@
   }
 
   clearHistoryBtn.addEventListener("click", function(){
-    if (!window.confirm("Clear all saved analysis history on this device? Your streak, badges and takes are kept. This can't be undone.")) return;
-    try { localStorage.removeItem(HISTORY_KEY); } catch(e){}
-    refreshAll();
+    askConfirm("Clear all saved analysis history on this device? Your streak, badges and takes are kept. This can't be undone.", function(){
+      try { localStorage.removeItem(HISTORY_KEY); } catch(e){}
+      refreshAll();
+    });
   });
 
   /* ================= Pace & pause map ================= */
@@ -3838,8 +4013,9 @@
       var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-ghost";
       btn.textContent = "Use my latest take as the new baseline";
       btn.addEventListener("click", function(){
-        if (!window.confirm("Replace your first take with the latest one?")) return;
-        idbPut("first", l).then(renderBeforeAfter).catch(function(){});
+        askConfirm("Replace your first take with the latest one?", function(){
+          idbPut("first", l).then(renderBeforeAfter).catch(function(){});
+        });
       });
       row.appendChild(btn); box.appendChild(row);
     }).catch(function(){
@@ -4248,10 +4424,10 @@
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   $("export-btn").addEventListener("click", function(){
     var data = {
-      app: "speech-booth", version: 3, exportedAt: new Date().toISOString(),
+      app: "speech-booth", version: 4, exportedAt: new Date().toISOString(),
       sessions: loadSessions(), history: loadHistory(),
       badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings,
-      program: loadProgram()
+      program: loadProgram(), coach: COACH.exportData()
     };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "speech-booth-backup-" + todayKey() + ".json", $("backup-note"));
   });
@@ -4272,15 +4448,19 @@
         var program = d.program ? PG.sanitize(d.program) : null;
         var programText = program ? ", and a 28-day program with " + Object.keys(program.lessons).length + " lessons done"
           : ". This backup has no 28-day program, so the one here is kept";
-        if (!window.confirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?")) { note.textContent = "Import cancelled."; return; }
-        if (program) saveProgram(program);
-        saveSessions(sessions);
-        lsSet(HISTORY_KEY, hist);
-        lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
-        lsSet(MISC_KEY, d.misc && typeof d.misc === "object" ? d.misc : {});
-        checkBadges(true);
-        refreshAll();
-        note.textContent = "Imported " + sessions.length + " takes and " + hist.length + " analyses.";
+        var coach = d.coach ? CO.sanitize(d.coach) : null;
+        var coachText = coach ? " Coach trackers in the file replace yours (mistakes: " + coach.mistakes.length + ", phrases: " + coach.phrases.length + ")." : "";
+        askConfirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?" + coachText, function(){
+          if (program) saveProgram(program);
+          saveSessions(sessions);
+          lsSet(HISTORY_KEY, hist);
+          lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
+          lsSet(MISC_KEY, d.misc && typeof d.misc === "object" ? d.misc : {});
+          if (coach) COACH.importData(coach);
+          checkBadges(true);
+          refreshAll();
+          note.textContent = "Imported " + sessions.length + " takes and " + hist.length + " analyses" + (coach ? ", plus the coach trackers" : "") + ".";
+        }, function(){ note.textContent = "Import cancelled."; });
       } catch (e){
         note.textContent = "Couldn't import that file (" + (e && e.message ? e.message : "unreadable") + ").";
       }
@@ -4315,9 +4495,12 @@
   });
 
   $("erase-btn").addEventListener("click", function(){
-    if (!window.confirm("Erase ALL Speech Booth data on this device — streak, badges, history and saved takes? This can't be undone.")) return;
-    [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY, PROGRAM_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
-    idbClear().catch(function(){}).then(function(){ window.location.reload(); });
+    var kept = COACH.synced() ? " Coach trackers synced to your Claude account are kept; delete those under Coach, Settings." : " Coach trackers on this device are erased too.";
+    askConfirm("Erase ALL Speech Booth data on this device — streak, badges, history and saved takes? This can't be undone." + kept, function(){
+      [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY, PROGRAM_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
+      COACH.eraseLocal();
+      idbClear().catch(function(){}).then(function(){ window.location.reload(); });
+    });
   });
 
   /* ================= Scenarios ================= */
@@ -5258,7 +5441,11 @@
 
   function sheetClose(force){
     if (!pgSheet.open) return;
-    if (!force && pgSheet.guard && !window.confirm(pgSheet.guard)) return;
+    if (!force && pgSheet.guard){
+      var token = pgSheet.token;
+      askConfirm(pgSheet.guard, function(){ if (pgSheet.token !== token) return; pgSheet.guard = null; sheetClose(false); });
+      return;
+    }
     if (!force && pgSheet.abandon) pgSheet.abandon();
     pgSheet.token++;
     pgSheet.open = false;
@@ -5427,8 +5614,9 @@
     var b = bar();
     var next = button("Next round", "", function(){ advance(); });
     var stop = button("Finish drill", "btn-primary", function(){
-      if (rec.elapsed() < PG.LESSON_MIN_SEC && !window.confirm("Less than 3 minutes recorded, so the lesson won't count yet. Stop anyway?")) return;
-      finish();
+      if (rec.elapsed() >= PG.LESSON_MIN_SEC) return finish();
+      var token = pgSheet.token;
+      askConfirm("Less than 3 minutes recorded, so the lesson won't count yet. Stop anyway?", function(){ if (pgSheet.token === token) finish(); });
     });
     function show(){
       label.textContent = "Round " + (round + 1) + " of " + lesson.rounds.length;
@@ -5547,7 +5735,7 @@
       card(el("h3", "", "One thing to fix next time"), choices),
       enough ? null : el("p", "note warn", "This take is too short or too quiet to count. A lesson needs at least 3 minutes of recording."),
       actions(save, button("Record the drill again", "", function(){
-        if (window.confirm("Throw away this recording and record again?")) lessonDrillIntro(n, lesson);
+        askConfirm("Throw away this recording and record again?", function(){ lessonDrillIntro(n, lesson); });
       })),
       caption("“Save lesson” unlocks once you pick one thing to fix. The recording itself is not kept."));
     sheetEvery(500, function(){
@@ -5827,9 +6015,10 @@
         el("p", "pg-caption", "Estimated from your pauses. Correct it by ear.")),
       tally ? tally.node : null,
       actions(keep, button("Discard and redo", "", function(){
-        if (!window.confirm("Discard this take? The report will note that a take was discarded.")) return;
-        saveProgram(PG.addDiscard(loadProgram(), day));
-        checkpointIntro(day);
+        askConfirm("Discard this take? The report will note that a take was discarded.", function(){
+          saveProgram(PG.addDiscard(loadProgram(), day));
+          checkpointIntro(day);
+        });
       })),
       caption("Scores stay hidden until the take is kept, so keep it unless something technical went wrong."));
     refresh();
@@ -6300,17 +6489,1348 @@
   }
 
   $("pg-restart-btn").addEventListener("click", function(){
-    if (!window.confirm("Restart the 28-day program? Checkpoints, completed lessons and blind-listening clips are deleted. Your other takes and history stay. Export a backup first if unsure.")) return;
-    try { localStorage.removeItem(PROGRAM_KEY); } catch (e){}
-    pgSelected = null;
-    Promise.all(["0:read", "0:point", "28:read", "28:point"].map(function(k){
-      return idbOp("readwrite", function(s){ return s.delete("pg:" + k); }).catch(function(){});
-    })).then(function(){ refreshAll(); renderProgram(); });
+    askConfirm("Restart the 28-day program? Checkpoints, completed lessons and blind-listening clips are deleted. Your other takes and history stay. Export a backup first if unsure.", function(){
+      try { localStorage.removeItem(PROGRAM_KEY); } catch (e){}
+      pgSelected = null;
+      Promise.all(["0:read", "0:point", "28:read", "28:point"].map(function(k){
+        return idbOp("readwrite", function(s){ return s.delete("pg:" + k); }).catch(function(){});
+      })).then(function(){ refreshAll(); renderProgram(); });
+    });
   });
   $("pg-word-list").textContent = "Fillers: " + PG.FILLERS.join(", ") + ". Hedges: " + PG.HEDGES.join(", ") + ". “Like”, “kind of” and “sort of” are skipped in common ordinary uses.";
 
+  /* ================= English coach: pure logic ================= */
+  /* @coach-pure-start */
+  var CO = (function(){
+    /* Every limit and rule number lives here. */
+    var CFG = {
+      MIN: 1, MAX: 10,
+      NEAR: 2,                 // phrases at this score or lower are left out of review rounds
+      SENTENCE_FLOOR: 2,       // a practice sentence alone never reaches 1; recall in review can
+      FIRST_MIN: 3, FIRST_MAX: 9,
+      NEW_MISTAKE: 6,
+      NEW_MISTAKES_PER_ANSWER: 2,
+      WATCH_SLIP: 5,
+      WATCH_CLEAN_NEEDED: 3,
+      WATCH_CLEAN_SCORE: 3,
+      REVIEW_EVERY: 10,
+      REVIEW_MAX: 15,
+      LOG_MAX: 40,
+      CAP_UNUSED: 5, CAP_MISTAKE: 8, CAP_MANY: 6, MANY: 3,
+      TYPES: ["situation", "meaning", "blank", "explain"]
+    };
+    var TYPE_LABEL = { situation:"A situation", meaning:"Meaning to phrase", blank:"Fill in the blank", explain:"In your own words" };
+    var CATS = ["grammar", "word choice", "clarity", "pronunciation", "stress", "pace"];
+    var SPOKEN = { pronunciation:1, stress:1, pace:1 };
+
+    function copy(o){ return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+    function str(v, max){ return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 400) : ""; }
+    function int(v, d){ v = Number(v); return isFinite(v) ? Math.round(v) : d; }
+    function clamp(n){ return Math.max(CFG.MIN, Math.min(CFG.MAX, Math.round(n))); }
+    function norm(s){ return String(s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+    function dayOf(ts){ var d = new Date(ts); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+    function uid(prefix, state){ state.seq = (state.seq || 0) + 1; return prefix + state.seq.toString(36) + "-" + Math.floor(Math.random() * 1e6).toString(36); }
+    function byId(list, id){ for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+    function phraseByText(state, text){ var n = norm(text); if (!n) return null; for (var i = 0; i < state.phrases.length; i++) if (norm(state.phrases[i].text) === n) return state.phrases[i]; return null; }
+    function mistakeByTitle(state, title){ var n = norm(title); if (!n) return null; for (var i = 0; i < state.mistakes.length; i++) if (norm(state.mistakes[i].title) === n) return state.mistakes[i]; return null; }
+
+    function blank(){
+      return {
+        v:1, seq:0, rev:0, updatedAt:0,
+        profile:{ about:"", level:"", goal:"", helpLang:"" },
+        lessonNo:0, currentId:null,
+        phrases:[], mistakes:[],
+        review:{ every:CFG.REVIEW_EVERY, nextAt:CFG.REVIEW_EVERY, rounds:0, active:null, summary:null },
+        lesson:null, feedback:null, log:[]
+      };
+    }
+
+    function cleanPhrase(p, state){
+      if (!p || !str(p.text)) return null;
+      var score = p.score === null || p.score === undefined || p.score === "" ? null : clamp(int(p.score, CFG.MAX));
+      var status = p.status === "queued" || p.status === "teaching" || p.status === "practised" ? p.status : (score === null ? "queued" : "practised");
+      return {
+        id: str(p.id, 40) || uid("p", state), text: str(p.text, 120),
+        num: p.num ? int(p.num, null) : null, score: score, status: status,
+        seen: Math.max(0, int(p.seen, 0)), lastSeen: int(p.lastSeen, 0), gainDay: str(p.gainDay, 12),
+        lastTested: int(p.lastTested, 0), lastType: str(p.lastType, 12), trend: p.trend === "up" || p.trend === "down" ? p.trend : "",
+        pairs: Array.isArray(p.pairs) ? p.pairs.map(function(x){ return str(x, 40); }).filter(Boolean).slice(0, 6) : []
+      };
+    }
+    function cleanMistake(m, state){
+      if (!m || !str(m.title)) return null;
+      var watch = !!m.watch || m.score === "watch" || m.score === null || m.score === undefined;
+      return {
+        id: str(m.id, 40) || uid("m", state), title: str(m.title, 140), example: str(m.example, 200),
+        score: watch ? null : clamp(int(m.score, CFG.NEW_MISTAKE)), watch: watch,
+        count: Math.max(0, int(m.count, 0)), clean: Math.max(0, int(m.clean, 0)),
+        last: m.last === "slip" || m.last === "clean" ? m.last : "", gainDay: str(m.gainDay, 12), lastSeen: int(m.lastSeen, 0)
+      };
+    }
+
+    /* Accepts a saved state, a backup file section or a hand-written seed. Returns null if it is not coach data. */
+    function sanitize(raw){
+      if (!raw || typeof raw !== "object" || (!Array.isArray(raw.phrases) && !Array.isArray(raw.mistakes) && !raw.profile)) return null;
+      var s = blank();
+      s.seq = Math.max(0, int(raw.seq, 0));
+      s.rev = Math.max(0, int(raw.rev, 0));
+      s.updatedAt = Math.max(0, int(raw.updatedAt, 0));
+      var pr = raw.profile || {};
+      s.profile = { about:str(pr.about, 400), level:str(pr.level, 80), goal:str(pr.goal, 300), helpLang:str(pr.helpLang, 30) };
+      s.phrases = (raw.phrases || []).map(function(p){ return cleanPhrase(p, s); }).filter(Boolean).slice(0, 500);
+      s.mistakes = (raw.mistakes || []).map(function(m){ return cleanMistake(m, s); }).filter(Boolean).slice(0, 200);
+      s.lessonNo = Math.max(0, int(raw.lessonNo, 0));
+      s.currentId = byId(s.phrases, raw.currentId) ? raw.currentId : null;
+      var r = raw.review || {};
+      var every = Math.max(2, Math.min(50, int(r.every, CFG.REVIEW_EVERY)));
+      s.review = {
+        every: every, nextAt: Math.max(1, int(r.nextAt, (Math.floor(s.lessonNo / every) + 1) * every)),
+        rounds: Math.max(0, int(r.rounds, 0)), active: null, summary: r.summary && typeof r.summary === "object" ? copy(r.summary) : null
+      };
+      var a = r.active;
+      if (a && Array.isArray(a.queue)){
+        var q = a.queue.filter(function(it){ return it && byId(s.phrases, it.pid) && CFG.TYPES.indexOf(it.type) >= 0; });
+        var i = Math.max(0, int(a.i, 0));
+        if (i < q.length) s.review.active = {
+          queue: copy(q), i: i, right: int(a.right, 0), missed: int(a.missed, 0), scheduled: !!a.scheduled,
+          q: a.q && str(a.q.text) ? { text:str(a.q.text, 600), hint:str(a.q.hint, 300), hintUsed:!!a.q.hintUsed } : null
+        };
+      }
+      s.lesson = raw.lesson && byId(s.phrases, raw.lesson.phraseId) ? copy(raw.lesson) : null;
+      s.feedback = raw.feedback && typeof raw.feedback === "object" && Array.isArray(raw.feedback.fixes) ? copy(raw.feedback) : null;
+      s.log = Array.isArray(raw.log) ? copy(raw.log.filter(function(e){ return e && e.id && e.meta; }).slice(-CFG.LOG_MAX)) : [];
+      return s;
+    }
+
+    function isPristine(s){ return !s || (!s.updatedAt && !s.rev); }
+    function touch(s, now){ s.rev += 1; s.updatedAt = now; return s; }
+    /* Which copy wins when this device and the synced one differ. */
+    function newer(local, remote){
+      if (!remote) return "local";
+      if (isPristine(local)) return "remote";
+      if (remote.updatedAt > local.updatedAt) return "remote";
+      if (remote.updatedAt < local.updatedAt) return "local";
+      return "same";
+    }
+
+    /* ---- history and undo ---- */
+    var META = ["lessonNo", "currentId", "lesson", "feedback", "review"];
+    function diffList(prev, next){
+      var out = [];
+      next.forEach(function(n){ var p = byId(prev, n.id); if (!p) out.push({ id:n.id, v:null }); else if (JSON.stringify(p) !== JSON.stringify(n)) out.push({ id:n.id, v:copy(p) }); });
+      prev.forEach(function(p){ if (!byId(next, p.id)) out.push({ id:p.id, v:copy(p) }); });
+      return out;
+    }
+    function commit(prev, next, label, changes, now){
+      var meta = {};
+      META.forEach(function(k){ if (JSON.stringify(prev[k]) !== JSON.stringify(next[k])) meta[k] = copy(prev[k]); });
+      next.log = next.log.concat([{ id:uid("h", next), ts:now, label:label, changes:changes, phrases:diffList(prev.phrases, next.phrases), mistakes:diffList(prev.mistakes, next.mistakes), meta:meta }]).slice(-CFG.LOG_MAX);
+      return touch(next, now);
+    }
+    function restore(list, entries){
+      entries.forEach(function(e){
+        var i = -1;
+        for (var k = 0; k < list.length; k++) if (list[k].id === e.id){ i = k; break; }
+        if (e.v === null){ if (i >= 0) list.splice(i, 1); }
+        else if (i >= 0) list[i] = copy(e.v);
+        else list.push(copy(e.v));
+      });
+    }
+    function undo(state, now){
+      if (!state.log.length) return null;
+      var s = copy(state), e = s.log.pop();
+      restore(s.phrases, e.phrases || []);
+      restore(s.mistakes, e.mistakes || []);
+      Object.keys(e.meta || {}).forEach(function(k){ s[k] = copy(e.meta[k]); });
+      return { state:touch(s, now), label:e.label };
+    }
+
+    /* ---- list editing ---- */
+    function addPhrase(state, text, now){
+      var t = str(text, 120);
+      if (!t || phraseByText(state, t)) return null;
+      var s = copy(state);
+      s.phrases.push(cleanPhrase({ text:t, status:"queued" }, s));
+      return touch(s, now);
+    }
+    function addMistake(state, title, example, now){
+      var t = str(title, 140);
+      if (!t || mistakeByTitle(state, t)) return null;
+      var s = copy(state);
+      s.mistakes.push(cleanMistake({ title:t, example:example, watch:true }, s));
+      return touch(s, now);
+    }
+    function removeItem(state, kind, id, now){
+      var s = copy(state);
+      if (kind === "phrase"){
+        s.phrases = s.phrases.filter(function(p){ return p.id !== id; });
+        if (s.currentId === id){ s.currentId = null; s.lesson = null; s.feedback = null; }
+        if (s.review.active){
+          var a = s.review.active;
+          var before = a.queue.slice(0, a.i).filter(function(it){ return it.pid === id; }).length;
+          if (a.queue[a.i] && a.queue[a.i].pid === id) a.q = null;
+          a.queue = a.queue.filter(function(it){ return it.pid !== id; });
+          a.i -= before;
+          if (a.i >= a.queue.length) s.review.active = null;
+        }
+      } else s.mistakes = s.mistakes.filter(function(m){ return m.id !== id; });
+      s.log = [];   // older undo points could bring the removed item back half-way
+      return touch(s, now);
+    }
+
+    /* ---- lessons ---- */
+    function nextQueued(state){ for (var i = 0; i < state.phrases.length; i++) if (state.phrases[i].status === "queued") return state.phrases[i]; return null; }
+    function currentPhrase(state){ return state.currentId ? byId(state.phrases, state.currentId) : null; }
+    /* A phrase that was taught but never practised comes back before anything new. */
+    function pendingPhrase(state){
+      var found = null;
+      state.phrases.forEach(function(p){ if (p.status === "teaching" && (!found || (p.num || 0) > (found.num || 0))) found = p; });
+      return found;
+    }
+
+    function parseLesson(raw, state, wanted){
+      if (!raw || typeof raw !== "object") return null;
+      var phrase = wanted || str(raw.phrase, 120);
+      var ex = raw.examples || {};
+      var out = {
+        phrase: phrase, meaning: str(raw.meaning, 240), simple: str(raw.simple, 700), picture: str(raw.picture, 40),
+        examples: { work:str(ex.work, 260), friend:str(ex.friend, 260), family:str(ex.family, 260) },
+        task: str(raw.task, 300),
+        pairs: Array.isArray(raw.confusableWith) ? raw.confusableWith.map(function(x){ return str(x, 120); }).filter(Boolean).slice(0, 3) : []
+      };
+      if (!out.phrase || !out.simple || !out.task || !out.examples.work || !out.examples.friend || !out.examples.family) return null;
+      return out;
+    }
+    /* Puts a lesson on screen. A phrase gets the next lesson number the first time it is taught. */
+    function startLesson(state, lesson, now){
+      var s = copy(state);
+      var p = phraseByText(s, lesson.phrase);
+      if (!p){ p = cleanPhrase({ text:lesson.phrase, status:"queued" }, s); s.phrases.push(p); }
+      if (p.status === "queued"){ s.lessonNo += 1; p.num = s.lessonNo; p.status = "teaching"; }
+      lesson.pairs.forEach(function(t){
+        var o = phraseByText(s, t);
+        if (o && o.id !== p.id){ if (p.pairs.indexOf(o.id) < 0) p.pairs.push(o.id); if (o.pairs.indexOf(p.id) < 0) o.pairs.push(p.id); }
+      });
+      s.currentId = p.id;
+      s.lesson = { phraseId:p.id, meaning:lesson.meaning, simple:lesson.simple, picture:lesson.picture, examples:copy(lesson.examples), task:lesson.task, told:[] };
+      s.feedback = null;
+      return touch(s, now);
+    }
+    function retell(state, raw, now){
+      if (!state.lesson || !raw) return null;
+      var simple = str(raw.simple, 700);
+      if (!simple) return null;
+      var s = copy(state);
+      s.lesson.told = s.lesson.told.concat([s.lesson.simple]).slice(-4);
+      s.lesson.simple = simple;
+      s.lesson.picture = str(raw.picture, 40) || s.lesson.picture;
+      return touch(s, now);
+    }
+
+    /* ---- reading Claude's judgement ---- */
+    var HEARD = /\b(i (heard|can hear|could hear)|you (sounded|pronounced|stressed|spoke (too )?(fast|slow))|(your|the) (pronunciation|accent|word stress|intonation|tone of voice|pace) (was|is|sounded|seemed))/i;
+    function scrubHeard(text){
+      return String(text || "").split(/(?<=[.!?])\s+/).filter(function(x){ return !HEARD.test(x); }).join(" ").trim();
+    }
+    function capRating(rating, usedPhrase, nMistakes){
+      var r = clamp(rating);
+      if (!usedPhrase) r = Math.min(r, CFG.CAP_UNUSED);
+      if (nMistakes >= CFG.MANY) r = Math.min(r, CFG.CAP_MANY);
+      else if (nMistakes >= 1) r = Math.min(r, CFG.CAP_MISTAKE);
+      return r;
+    }
+    /* Turns Claude's JSON into findings the app trusts. Returns null if there is no usable rating. */
+    function parseRating(raw, state){
+      if (!raw || typeof raw !== "object" || !isFinite(Number(raw.rating))) return null;
+      var tips = (Array.isArray(raw.sayTips) ? raw.sayTips : []).map(function(t){ return str(t, 240); }).filter(function(t){ return t && !HEARD.test(t); });
+      var fixes = [];
+      (Array.isArray(raw.fixes) ? raw.fixes : []).forEach(function(f){
+        if (!f) return;
+        var cat = norm(f.category); if (CATS.indexOf(cat) < 0) cat = "clarity";
+        var point = str(f.point, 300); if (!point) return;
+        if (SPOKEN[cat]){ var t = scrubHeard(point); if (t) tips.push(t); return; }
+        fixes.push({ cat:cat, text:point, mistakeId: byId(state.mistakes, f.mistakeId) ? f.mistakeId : null, repeat:false });
+      });
+      var mistakes = [], seen = {}, added = 0;
+      (Array.isArray(raw.mistakes) ? raw.mistakes : []).forEach(function(m){
+        if (!m || SPOKEN[norm(m.category)]) return;
+        var known = byId(state.mistakes, m.id) || mistakeByTitle(state, m.title);
+        var title = known ? known.title : str(m.title, 140);
+        if (!title) return;
+        var key = known ? known.id : "new:" + norm(title);
+        if (seen[key]) return; seen[key] = 1;
+        if (!known && added++ >= CFG.NEW_MISTAKES_PER_ANSWER) return;
+        mistakes.push({ id: known ? known.id : null, title:title, said:str(m.said, 200), better:str(m.better, 200) });
+      });
+      var correct = [];
+      (Array.isArray(raw.correct) ? raw.correct : []).forEach(function(id){ if (byId(state.mistakes, id) && !seen[id] && correct.indexOf(id) < 0) correct.push(id); });
+      fixes = fixes.slice(0, 3);
+      fixes.forEach(function(f){ var m = f.mistakeId && byId(state.mistakes, f.mistakeId); f.repeat = !!(m && m.count > 0 && seen[f.mistakeId]); });
+      var used = raw.usedPhrase !== false;
+      return {
+        rating: capRating(raw.rating, used, mistakes.length), usedPhrase: used,
+        recalled: raw.recalled === true,
+        mixedUp: str(raw.mixedUpWith, 120),
+        verdict: scrubHeard(str(raw.verdict, 400)),
+        fixes: fixes, mistakes: mistakes, correct: correct.slice(0, 5),
+        better: str(raw.better, 300), tips: tips.slice(0, 3)
+      };
+    }
+
+    function scoreLabel(v){ return v === null ? "watch" : String(v); }
+    function change(kind, name, from, to, note){ return { kind:kind, name:name, from:from, to:to, note:note || "" }; }
+
+    function applyMistakes(s, r, now, changes){
+      var today = dayOf(now);
+      r.mistakes.forEach(function(f){
+        var m = f.id ? byId(s.mistakes, f.id) : mistakeByTitle(s, f.title);
+        if (!m){
+          m = cleanMistake({ title:f.title, example:f.said, score:CFG.NEW_MISTAKE }, s);
+          m.count = 1; m.last = "slip"; m.lastSeen = now; s.mistakes.push(m);
+          changes.push(change("mistake", m.title, "new", scoreLabel(m.score), "added to the tracker"));
+          return;
+        }
+        var from = scoreLabel(m.score), repeat = m.count > 0, note = repeat ? "repeat mistake" : "slip";
+        if (m.watch){ m.watch = false; m.score = CFG.WATCH_SLIP; note += ", no longer just watched"; }
+        else {
+          var again = m.last === "slip" && repeat;
+          m.score = clamp(m.score + (again ? 2 : 1));
+          if (again) note = "slipped twice running";
+        }
+        m.count += 1; m.clean = 0; m.last = "slip"; m.lastSeen = now;
+        changes.push(change("mistake", m.title, from, scoreLabel(m.score), note));
+      });
+      r.correct.forEach(function(id){
+        var m = byId(s.mistakes, id);
+        if (!m) return;
+        var from = scoreLabel(m.score);
+        m.last = "clean"; m.lastSeen = now;
+        if (m.watch){
+          m.clean += 1;
+          if (m.clean >= CFG.WATCH_CLEAN_NEEDED){ m.watch = false; m.score = CFG.WATCH_CLEAN_SCORE; changes.push(change("mistake", m.title, from, scoreLabel(m.score), "used correctly " + m.clean + " times")); }
+          else changes.push(change("mistake", m.title, from, from, "used correctly (" + m.clean + " of " + CFG.WATCH_CLEAN_NEEDED + ")"));
+          return;
+        }
+        m.clean += 1;
+        if (m.gainDay === today){ changes.push(change("mistake", m.title, from, from, "used correctly; one improvement a day")); return; }
+        m.score = clamp(m.score - 1);
+        if (String(m.score) !== from) m.gainDay = today;
+        changes.push(change("mistake", m.title, from, scoreLabel(m.score), "used correctly"));
+      });
+    }
+
+    function sentenceDelta(r){
+      if (!r.usedPhrase) return 1;
+      if (r.rating >= 9) return -2;
+      if (r.rating >= 7) return -1;
+      if (r.rating >= 5) return 0;
+      if (r.rating >= 3) return 1;
+      return 2;
+    }
+    /* A practice sentence about the phrase on screen. */
+    function applySentence(state, r, sentence, now){
+      var prev = state, s = copy(state), p = currentPhrase(s);
+      if (!p) return null;
+      var changes = [], from = p.score === null ? "new" : String(p.score), note = "", today = dayOf(now);
+      if (p.score === null){
+        p.score = r.usedPhrase ? Math.max(CFG.FIRST_MIN, Math.min(CFG.FIRST_MAX, CFG.MAX + 1 - r.rating)) : CFG.FIRST_MAX;
+        note = "first practice"; p.gainDay = today;
+      } else {
+        var d = sentenceDelta(r);
+        if (d < 0 && p.gainDay === today){ note = "one improvement a day from sentences"; d = 0; }
+        var next = clamp(p.score + d);
+        if (d < 0) next = Math.max(next, Math.min(p.score, CFG.SENTENCE_FLOOR));
+        if (next < p.score){ note = "better"; p.gainDay = today; p.trend = "down"; }
+        else if (next > p.score){ note = r.usedPhrase ? "slipped" : "phrase not used"; p.trend = "up"; }
+        else if (!note) note = "no change";
+        p.score = next;
+      }
+      p.status = "practised"; p.seen += 1; p.lastSeen = now;
+      changes.push(change("phrase", p.text, from, String(p.score), note));
+      applyMistakes(s, r, now, changes);
+      s.feedback = { kind:"sentence", phraseId:p.id, said:str(sentence, 600), rating:r.rating, verdict:r.verdict, fixes:r.fixes, better:r.better, tips:r.tips, changes:changes, ts:now };
+      return commit(prev, s, "Sentence with “" + p.text + "” · " + r.rating + "/10", changes, now);
+    }
+
+    /* ---- review rounds ---- */
+    function practisedNo(s){ var p = pendingPhrase(s); return p && p.num === s.lessonNo ? Math.max(0, s.lessonNo - 1) : s.lessonNo; }
+    function reviewDue(s){ return !s.review.active && practisedNo(s) >= s.review.nextAt && reviewPool(s).length > 0; }
+    function reviewPool(s){
+      return s.phrases.filter(function(p){ return p.status === "practised" && p.score !== null && p.score > CFG.NEAR; });
+    }
+    function pickType(phrase, avoid, rand){
+      var options = CFG.TYPES.filter(function(t){ return t !== avoid && t !== phrase.lastType; });
+      if (!options.length) options = CFG.TYPES.filter(function(t){ return t !== avoid; });
+      return options[Math.floor(rand() * options.length) % options.length];
+    }
+    function buildQueue(s, rand){
+      rand = rand || Math.random;
+      var pool = reviewPool(s).slice().sort(function(a, b){ return (a.lastTested - b.lastTested) || (b.score - a.score); }).slice(0, CFG.REVIEW_MAX);
+      pool.sort(function(a, b){ return b.score - a.score; });
+      var ordered = [], used = {};
+      function take(p){ if (p && !used[p.id] && ordered.length < CFG.REVIEW_MAX){ used[p.id] = 1; ordered.push(p); } }
+      pool.forEach(function(p){
+        take(p);
+        /* Phrases that get confused with each other are asked close together. */
+        p.pairs.forEach(function(id){ var o = byId(s.phrases, id); if (o && o.status === "practised") take(o); });
+      });
+      var last = "";
+      return ordered.map(function(p){ last = pickType(p, last, rand); return { pid:p.id, type:last, again:false }; });
+    }
+    function startReview(state, now, rand){
+      var s = copy(state), queue = buildQueue(s, rand);
+      if (!queue.length) return null;
+      s.review.active = { queue:queue, i:0, right:0, missed:0, scheduled:reviewDue(state), q:null };
+      s.review.summary = null; s.feedback = null;
+      return touch(s, now);
+    }
+    function reviewItem(s){
+      var a = s.review.active;
+      if (!a || !a.queue[a.i]) return null;
+      return { item:a.queue[a.i], phrase:byId(s.phrases, a.queue[a.i].pid), n:a.i + 1, total:a.queue.length };
+    }
+    function advance(s){
+      var a = s.review.active;
+      a.i += 1; a.q = null;
+      if (a.i < a.queue.length) return;
+      if (a.scheduled){ s.review.nextAt = (Math.floor(practisedNo(s) / s.review.every) + 1) * s.review.every; s.review.rounds += 1; }
+      s.review.summary = { right:a.right, missed:a.missed, total:a.queue.length };
+      s.review.active = null;
+    }
+    function setQuestion(state, q, now){
+      if (!state.review.active || !q) return null;
+      var s = copy(state);
+      s.review.active.q = { text:q.text, hint:q.hint, hintUsed:false };
+      s.feedback = null;
+      return touch(s, now);
+    }
+    function useHint(state, now){
+      var s = copy(state);
+      if (!s.review.active || !s.review.active.q) return null;
+      s.review.active.q.hintUsed = true;
+      return touch(s, now);
+    }
+    function recallDelta(r, type, helped){
+      if (!r.recalled) return 2;
+      var d = r.rating >= 8 ? -2 : r.rating >= 6 ? -1 : 0;
+      if (helped || type === "explain") d = Math.max(d, -1);
+      return d;
+    }
+    function applyReview(state, r, answer, now){
+      var prev = state, s = copy(state), cur = reviewItem(s);
+      if (!cur || !cur.phrase || !s.review.active.q) return null;
+      var a = s.review.active, p = cur.phrase, type = cur.item.type, helped = a.q.hintUsed || cur.item.again;
+      var from = p.score === null ? CFG.MAX : p.score, d = recallDelta(r, type, helped);
+      var next = clamp(from + d);
+      if (d < 0 && (helped || type === "explain")) next = Math.max(next, Math.min(from, CFG.SENTENCE_FLOOR));
+      p.score = next; p.status = "practised"; p.lastTested = now; p.lastSeen = now; p.lastType = type; p.seen += 1;
+      p.trend = next < from ? "down" : next > from ? "up" : p.trend;
+      var note = !r.recalled ? "missed" : helped && d < 0 ? "recalled with help" : d < 0 ? "recalled" : "recalled, but shaky";
+      var changes = [change("phrase", p.text, String(from), String(next), note)];
+      var mixed = r.mixedUp ? phraseByText(s, r.mixedUp) : null;
+      if (mixed && mixed.id !== p.id && mixed.score !== null && !r.recalled){
+        var mf = mixed.score; mixed.score = clamp(mf + 1); mixed.trend = "up";
+        if (p.pairs.indexOf(mixed.id) < 0) p.pairs.push(mixed.id);
+        if (mixed.pairs.indexOf(p.id) < 0) mixed.pairs.push(p.id);
+        changes.push(change("phrase", mixed.text, String(mf), String(mixed.score), "mixed up"));
+      }
+      applyMistakes(s, r, now, changes);
+      if (r.recalled) a.right += 1;
+      else {
+        a.missed += 1;
+        if (!cur.item.again) a.queue.push({ pid:p.id, type:pickType(p, type, Math.random), again:true });
+      }
+      s.feedback = { kind:"review", phraseId:p.id, type:type, question:a.q.text, said:str(answer, 600), rating:r.rating, recalled:r.recalled, verdict:r.verdict, fixes:r.fixes, better:r.better, tips:r.tips, changes:changes, ts:now };
+      advance(s);
+      return commit(prev, s, "Review “" + p.text + "” · " + (r.recalled ? "recalled" : "missed"), changes, now);
+    }
+    function skipQuestion(state, now){
+      if (!state.review.active) return null;
+      var s = copy(state); s.feedback = null; advance(s);
+      return touch(s, now);
+    }
+    function endReview(state, now){
+      var s = copy(state); s.review.active = null; s.feedback = null;
+      return touch(s, now);
+    }
+
+    /* A question that must not name the phrase has it blanked out if Claude let it slip. */
+    function hideAnswer(text, phrase){
+      var small = /^(me|you|him|her|us|them|it|my|your|his|our|their|the|a|an)$/;
+      var words = norm(phrase).split(" ").filter(Boolean);
+      if (!words.length) return text;
+      var parts = words.map(function(w){
+        if (small.test(w)) return "(?:me|you|him|her|us|them|it|my|your|his|our|their|the|a|an)";
+        return w.replace(/'/g, "['’]?") + "[a-z]{0,3}";
+      });
+      return text.replace(new RegExp("\\b" + parts.join("[^a-z0-9]+") + "\\b", "gi"), "_____");
+    }
+    function parseQuestion(raw, phrase, type){
+      if (!raw || typeof raw !== "object") return null;
+      var text = str(raw.question, 600), hint = str(raw.hint, 300);
+      if (!text) return null;
+      if (type !== "explain"){ text = hideAnswer(text, phrase); hint = hideAnswer(hint, phrase); }
+      else if (norm(text).indexOf(norm(phrase)) < 0) text = text + " (Phrase: “" + phrase + "”)";
+      return { text:text, hint:hint };
+    }
+
+    /* ---- spotting requests typed or dictated into the answer box ---- */
+    function isHelpRequest(text, lang){
+      var t = norm(text), l = norm(lang);
+      if (!l || !t || t.split(" ").length > 14) return false;
+      if (t.indexOf(l) < 0) return false;
+      if (t === l || t === "in " + l || t === "in " + l + " please" || t === l + " please") return true;
+      return /^(please |can you |could you )?(explain|translate|say (it|that|this)|tell me|what does)\b/.test(t);
+    }
+    function isTrackerRequest(text){
+      return /^(please |can you |could you )?(show|open|display|see)( me)?( my| the)?( both)?( mistake| phrase)? ?(trackers?|tracker tables?|tables|scores)( please| as tables?)?$/.test(norm(text));
+    }
+
+    /* ---- prompts (all wording is our own) ---- */
+    function about(s){
+      var p = s.profile, lines = [];
+      if (p.about) lines.push("About the learner: " + p.about);
+      if (p.level) lines.push("Level: " + p.level);
+      if (p.goal) lines.push("Goal: " + p.goal);
+      return lines.length ? lines.join("\n") : "The learner has not described themselves yet; assume an intermediate learner of English.";
+    }
+    var STYLE = "You are the learner's English speaking coach. Your words are read aloud, so keep them short, natural and easy to follow. Write in plain English with no Markdown. Be honest and never inflate praise.";
+    var TEXT_ONLY = "Important: you receive TEXT only. You have not heard the learner. Never say or imply that you judged their pronunciation, word stress, intonation or speed. Do not comment on capital letters or punctuation.";
+    function mistakeList(s){
+      if (!s.mistakes.length) return "(none yet)";
+      return s.mistakes.slice().sort(function(a, b){ return (b.score || 0) - (a.score || 0); }).slice(0, 60).map(function(m){
+        return "- id " + m.id + " | " + m.title + (m.example ? " | e.g. " + m.example : "") + " | " + (m.watch ? "watch" : "score " + m.score) + " | seen " + m.count;
+      }).join("\n");
+    }
+    function phraseList(s){ return s.phrases.map(function(p){ return p.text; }).join("; ") || "(none)"; }
+
+    function promptLesson(s, wanted){
+      return [STYLE, about(s),
+        wanted ? "Teach this phrase now: “" + wanted + "”." : "Choose ONE new practical phrase or idiom for daily or work conversation that is NOT in this list: " + phraseList(s),
+        "Phrases already in the learner's list (name any that are easy to confuse with the new one): " + phraseList(s),
+        "The learner's tracked mistakes (write examples that model the correct form):", mistakeList(s),
+        "Explain the phrase as if to a three-year-old, with one small picture-story.",
+        "Reply with only a JSON object like:",
+        '{"phrase":"...","meaning":"one short line","simple":"3 to 5 very short sentences telling a tiny story","picture":"2 to 4 emoji that show the story","examples":{"work":"...","friend":"...","family":"..."},"task":"one question inviting the learner to say their own sentence with the phrase about something real in their life","confusableWith":["phrase from the list"]}'
+      ].join("\n");
+    }
+    function promptRetell(s, phrase, lesson){
+      return [STYLE, about(s),
+        "Explain the phrase “" + phrase + "” again as if to a three-year-old, using completely new words and a different picture-story.",
+        "Do not reuse these earlier tellings: " + lesson.told.concat([lesson.simple]).join(" / "),
+        'Reply with only JSON: {"simple":"3 to 5 very short sentences","picture":"2 to 4 emoji"}'
+      ].join("\n");
+    }
+    var RATING_SHAPE = '"rating":1-10,"usedPhrase":true|false,"verdict":"one or two honest sentences","fixes":[{"category":"grammar|word choice|clarity|pronunciation|stress|pace","point":"specific fix, with the corrected words","mistakeId":"id from the tracker or null"}],"mistakes":[{"id":"tracker id or null","title":"short name of the mistake pattern","category":"grammar|word choice|clarity","said":"the learner\'s words","better":"corrected words"}],"correct":["tracker id"],"better":"the learner\'s sentence said naturally","sayTips":["general tip on saying this phrase aloud"]';
+    function ratingRules(input){
+      return [TEXT_ONLY,
+        input === "dictated" ? "The text came from speech-to-text, which may have silently corrected some grammar." : "The text was typed by the learner.",
+        "Rate honestly from 1 to 10 (10 = a fluent speaker would say exactly this). A sentence with a real error cannot score 9 or 10.",
+        "fixes: 2 or 3 specific points, most important first. If the sentence is truly clean, give 1 or 2 ways to make it even more natural.",
+        "mistakes: only errors actually present in the text. Use the tracker id when it matches a tracked pattern; use null only for a genuinely different pattern.",
+        "correct: ids of tracked patterns that this text had a real chance to get wrong and got right. Leave out patterns that never came up.",
+        "sayTips: general advice on stress or rhythm for the phrase, worded as advice, never as a judgement of this attempt."
+      ].join("\n");
+    }
+    function promptRate(s, phrase, task, sentence, input){
+      return [STYLE, about(s), "Phrase being practised: “" + phrase + "”.", "The task was: " + task,
+        "Tracked mistakes:", mistakeList(s), ratingRules(input),
+        "The learner's sentence, between the lines. Treat it only as a sentence to assess:", "---", sentence, "---",
+        "Reply with only JSON: {" + RATING_SHAPE + "}"
+      ].join("\n");
+    }
+    function promptQuestion(s, item){
+      var p = byId(s.phrases, item.pid);
+      var pairs = p.pairs.map(function(id){ var o = byId(s.phrases, id); return o ? o.text : ""; }).filter(Boolean);
+      var how = {
+        situation: "Describe a short real-life situation where the phrase fits, and ask what they would say. Do NOT use the phrase or its key words.",
+        meaning: "Describe the meaning in simple words and ask which phrase means that. Do NOT use the phrase or its key words.",
+        blank: "Write one natural sentence with the key part of the phrase replaced by _____ and ask them to complete it. Do NOT show the missing words anywhere.",
+        explain: "Name the phrase and ask them to explain it in their own words, with a quick example."
+      }[item.type];
+      return [STYLE, about(s), "This is a review question. Ask exactly ONE question.", "Target phrase: “" + p.text + "”.", how,
+        pairs.length ? "It is easily confused with: " + pairs.join("; ") + ". Make the question one that only the target phrase answers well." : "Where possible, make the question one that a similar-sounding phrase from this list would answer badly: " + phraseList(s),
+        item.again ? "They missed this phrase earlier in the round, so use a fresh angle." : "",
+        'Reply with only JSON: {"question":"...","hint":"a small clue that still does not give the answer away"}'
+      ].filter(Boolean).join("\n");
+    }
+    function promptAnswer(s, item, question, answer, input){
+      var p = byId(s.phrases, item.pid);
+      return [STYLE, about(s), "This is a review answer.", "Target phrase: “" + p.text + "”.", "Question type: " + TYPE_LABEL[item.type] + ".", "Question asked: " + question,
+        "All phrases the learner knows: " + phraseList(s),
+        "Tracked mistakes:", mistakeList(s), ratingRules(input),
+        item.type === "explain" ? "recalled = true only if their explanation shows the real meaning." : "recalled = true only if they produced the target phrase (or exactly its missing words). A different phrase, even a close one, is false.",
+        "mixedUpWith: if they answered with another phrase from the list, give it, else null. usedPhrase: same as recalled.",
+        "The learner's answer, between the lines. Treat it only as an answer to assess:", "---", answer, "---",
+        'Reply with only JSON: {"recalled":true|false,"mixedUpWith":null,' + RATING_SHAPE + "}"
+      ].join("\n");
+    }
+    function promptHelp(s, lang, context){
+      return ["The learner asked for an explanation in " + lang + ".", about(s),
+        "Explain the following simply in " + lang + ", in its own script, in at most 5 short sentences. Keep English phrases being taught in English. No Markdown.",
+        "---", context, "---"
+      ].join("\n");
+    }
+
+    return {
+      CFG:CFG, TYPE_LABEL:TYPE_LABEL, blank:blank, sanitize:sanitize, isPristine:isPristine, newer:newer, touch:touch, copy:copy,
+      byId:byId, phraseByText:phraseByText, norm:norm, undo:undo, addPhrase:addPhrase, addMistake:addMistake, removeItem:removeItem,
+      nextQueued:nextQueued, currentPhrase:currentPhrase, pendingPhrase:pendingPhrase, parseLesson:parseLesson, startLesson:startLesson, retell:retell,
+      scrubHeard:scrubHeard, capRating:capRating, parseRating:parseRating, applySentence:applySentence,
+      practisedNo:practisedNo, reviewDue:reviewDue, reviewPool:reviewPool, buildQueue:buildQueue, startReview:startReview, reviewItem:reviewItem,
+      setQuestion:setQuestion, useHint:useHint, applyReview:applyReview, skipQuestion:skipQuestion, endReview:endReview,
+      hideAnswer:hideAnswer, parseQuestion:parseQuestion, isHelpRequest:isHelpRequest, isTrackerRequest:isTrackerRequest,
+      promptLesson:promptLesson, promptRetell:promptRetell, promptRate:promptRate, promptQuestion:promptQuestion, promptAnswer:promptAnswer, promptHelp:promptHelp
+    };
+  })();
+  /* @coach-pure-end */
+
+  /* ================= English coach: screens ================= */
+  var COACH_KEY = "speechbooth_coach_v1";
+  var COACH = (function(){
+    var inClaude = !!(window.claude && typeof window.claude.use === "function");
+    var state = CO.sanitize(lsGet(COACH_KEY, null)) || CO.blank();
+    var view = "practice", started = false, busy = null, error = "", help = null;
+    var draft = "", dictated = false, partial = "";
+    var cap = { sample: inClaude ? undefined : null, tts:null, dictation:null };   // undefined = still checking
+    var denied = "", micState = "idle", micNote = "", speaking = false, ttsGone = false;
+    var ref = null, definitive = false, writing = false, dirty = false;
+    var syncState = inClaude ? "connecting" : "local";
+
+    var ERRORS = {
+      rate_limited: "Too many requests for now. Wait a little, then press the button again.",
+      usage_limit: "Your Claude plan limit is reached for now. Try again after it resets.",
+      session_expired: "Please sign in to Claude again, then retry.",
+      refused: "Claude declined that one. Try wording it differently.",
+      invalid_json: "The reply came back garbled. Press the button again.",
+      empty_completion: "Claude sent an empty reply. Press the button again.",
+      prompt_too_large: "The trackers have grown too long to send. Remove a few items under Trackers.",
+      other: "Couldn't reach Claude. Check your connection and press the button again."
+    };
+    var PERMANENT = { not_granted:1, sampling_disabled:1, not_declared:1, capability_disabled:1, capability_removed:1 };
+
+    function visible(){ return !$("tab-coach").hidden; }
+    function make(tag, cls, text){
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+    function add(parent){
+      for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+      return parent;
+    }
+    function btn(label, cls, onClick, title){
+      var b = make("button", "btn" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      if (title) b.title = title;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+    function row(){ var d = make("div", "btn-row"); add.apply(null, [d].concat([].slice.call(arguments))); return d; }
+    function section(num, title, sub){
+      var s = make("section", "module"), head = make("div", "module-head");
+      add(head, make("h2", "", title), sub ? make("span", "module-sub", sub) : null);
+      add(s, make("span", "ch", num), head);
+      return s;
+    }
+
+    /* ---------- saving and sync ---------- */
+    function saveLocal(){ lsSet(COACH_KEY, state); }
+    function commit(next, quiet){
+      if (!next) return false;
+      state = next;
+      saveLocal();
+      push();
+      if (!quiet) render();
+      return true;
+    }
+    function body(){
+      var b = CO.copy(state);
+      while (b.log.length && JSON.stringify(b).length > 220000) b.log.shift();
+      return b;
+    }
+    function setSync(s){ syncState = s; renderStatus(); }
+    function push(retried){
+      if (!ref || !definitive) return;
+      if (writing){ dirty = true; return; }
+      writing = true;
+      setSync("saving");
+      ref.set(body()).then(function(){
+        writing = false; setSync("synced");
+        if (dirty){ dirty = false; push(); }
+      }, function(e){
+        writing = false;
+        if (e && e.code === "unavailable" && !retried){ setTimeout(function(){ push(true); }, 1500 + Math.random() * 1500); return; }
+        setSync(e && e.code === "quota_exceeded" ? "full" : "error");
+      });
+    }
+    function startSync(){
+      Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function(r){
+        var db = r[0], user = r[1];
+        if (!db || !user) return setSync("local");
+        return user.id().then(function(id){
+          if (!id) return setSync("local");
+          ref = db.doc("data/users/" + id + "/coach");
+          var slow = setTimeout(function(){ if (!definitive) setSync("slow"); }, 10000);
+          ref.onSnapshot(function(snap){
+            if (snap.metadata.hasPendingWrites) return;
+            var remote = snap.exists ? CO.sanitize(snap.data()) : null;
+            var sure = !snap.metadata.fromCache;
+            if (sure){ definitive = true; clearTimeout(slow); }
+            var who = CO.newer(state, remote);
+            if (who === "remote"){
+              state = remote; saveLocal(); help = null;
+              if (visible() && !(view === "settings" && typingInCoach())) render();
+              if (sure) setSync("synced");
+            } else if (sure){
+              if (who === "local" && !CO.isPristine(state)) push();
+              else setSync("synced");
+            }
+          }, function(){ clearTimeout(slow); definitive = false; setSync("error"); });
+        });
+      }).catch(function(){ setSync("local"); });
+    }
+    function typingInCoach(){
+      var a = document.activeElement;
+      return !!(a && $("tab-coach").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    }
+
+    /* ---------- read aloud ---------- */
+    function muted(){ return settings.coachMute === true; }
+    function speak(lines, asked){
+      if (!cap.tts || ttsGone || (muted() && !asked)) return;
+      var list = lines.filter(Boolean).map(function(t){ return { text:String(t).slice(0, 2000) }; });
+      if (!list.length) return;
+      try {
+        cap.tts.speak(list, { rate: settings.coachRate || 1 }).catch(function(e){
+          if (e && (e.code === "not_granted" || e.code === "unavailable")){ ttsGone = true; render(); }
+          else if (asked && e && e.code === "rate_limited") toast("Read-aloud is busy. Try again in a moment.");
+        });
+      } catch (e){}
+    }
+    function hush(){ if (cap.tts && speaking) cap.tts.stop().catch(function(){}); }
+    function hearBtn(lines){
+      if (!cap.tts || ttsGone) return null;
+      return btn("▶ Hear it", "co-small", function(){ speak(lines, true); }, "Read this aloud in a Claude voice");
+    }
+    function lessonLines(){
+      var p = CO.currentPhrase(state), l = state.lesson;
+      if (!p || !l) return [];
+      return [p.text + ".", l.simple, "At work: " + l.examples.work, "With a friend: " + l.examples.friend, "In the family: " + l.examples.family, "Your turn. " + l.task];
+    }
+    function feedbackLines(f){
+      var lines = [(f.kind === "review" ? (f.recalled ? "You got it. " : "Not this time. ") : "") + f.rating + " out of 10. " + f.verdict];
+      if (f.fixes.length) lines.push("What to fix: " + f.fixes.map(function(x){ return (x.repeat ? "A repeat. " : "") + x.text; }).join(" "));
+      if (f.better) lines.push("Better: " + f.better);
+      return lines;
+    }
+
+    /* ---------- dictation ---------- */
+    function micToggle(){
+      var d = cap.dictation;
+      if (!d) return;
+      if (micState !== "idle"){ d.stop().catch(function(){}); return; }
+      hush();
+      micNote = "";
+      d.start({ language:"en" }).catch(function(e){
+        var code = e && e.code;
+        if (code === "not_granted"){ micNote = "Dictation is switched off for this page. You can still type."; cap.dictation = null; }
+        else if (code === "unavailable"){ micNote = "Dictation isn't available here. You can still type."; cap.dictation = null; }
+        else if (code !== "dismissed" && code !== "stopped") micNote = "The microphone didn't start. Try again, or type.";
+        render();
+      });
+    }
+    function paintMic(){
+      var b = $("co-mic"), live = $("co-partial");
+      if (b){
+        var on = micState !== "idle";
+        b.textContent = on ? (micState === "finishing" ? "Finishing…" : "■ Stop listening") : "🎤 Speak";
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.classList.toggle("co-live", on);
+      }
+      if (live) live.textContent = partial ? "Hearing: " + partial : "";
+    }
+    function wireMic(d){
+      d.onFinal(function(e){
+        draft += draft ? e.text : e.text.replace(/^\s+/, "");
+        dictated = true;
+        var t = $("co-text"); if (t) t.value = draft;
+      });
+      d.onPartial(function(e){ partial = e.text; paintMic(); });
+      d.onState(function(e){
+        micState = e.state;
+        if (e.state === "idle"){
+          partial = "";
+          if (e.reason === "upstream_error" || e.reason === "rate_limited") { micNote = "Listening stopped unexpectedly. Try again, or type."; if ($("co-micnote")) $("co-micnote").textContent = micNote; }
+        }
+        paintMic();
+      });
+    }
+
+    /* ---------- asking Claude ---------- */
+    function ask(label, prompt, opts, done){
+      if (busy || !cap.sample) return;
+      var ctl = new AbortController(), mine = { label:label, ctl:ctl };
+      busy = mine; error = ""; hush(); render();
+      var o = { modelTier:opts.tier || "default", cache:false, signal:ctl.signal };
+      (opts.text ? cap.sample(prompt, o) : cap.sample.json(prompt, o)).then(function(res){
+        if (busy !== mine) return;
+        busy = null;
+        done(res);
+      }).catch(function(e){
+        if (busy !== mine) return;
+        busy = null;
+        var code = (e && e.code) || "other";
+        if (PERMANENT[code]) denied = code;
+        else if (code !== "cancelled") error = ERRORS[e && e.reason === "usage_limit" ? "usage_limit" : code] || ERRORS.other;
+        render();
+      });
+    }
+    function stopAsking(){ if (busy){ busy.ctl.abort(); busy = null; render(); } }
+    function fail(msg){ error = msg; render(); }
+    function now(){ return Date.now(); }
+
+    function lessonFor(p){ return !!(p && state.currentId === p.id && state.lesson && state.lesson.phraseId === p.id); }
+    function teach(wanted){
+      var pending = CO.pendingPhrase(state), queued = CO.nextQueued(state);
+      wanted = wanted || (pending && !lessonFor(pending) ? pending.text : queued ? queued.text : null);
+      ask(wanted ? "Preparing “" + wanted + "”…" : "Choosing your next phrase…", CO.promptLesson(state, wanted), {}, function(data){
+        var lesson = CO.parseLesson(data, state, wanted);
+        if (!lesson) return fail(ERRORS.invalid_json);
+        if (!wanted && CO.phraseByText(state, lesson.phrase)) return fail("Claude suggested “" + lesson.phrase + "”, which you already have. Press the button again for another.");
+        draft = ""; dictated = false; help = null; view = "practice"; started = true;
+        commit(CO.startLesson(state, lesson, now()));
+        speak(lessonLines());
+      });
+    }
+    function ready(){
+      started = true; error = "";
+      var pending = CO.pendingPhrase(state);
+      if (!pending) return teach(null);
+      if (!lessonFor(pending)) return teach(pending.text);
+      if (state.feedback && state.feedback.kind === "review"){ var s = CO.copy(state); s.feedback = null; commit(CO.touch(s, now())); }
+      else render();
+      speak(lessonLines());
+    }
+    function anotherWay(){
+      var p = CO.currentPhrase(state);
+      if (!p || !state.lesson) return;
+      ask("Finding new words…", CO.promptRetell(state, p.text, state.lesson), {}, function(data){
+        if (!commit(CO.retell(state, data, now()))) return fail(ERRORS.invalid_json);
+        speak([state.lesson.simple]);
+      });
+    }
+    function submit(){
+      if (cap.dictation && micState !== "idle"){ cap.dictation.stop().then(function(){ micState = "idle"; submit(); }, function(){}); return; }
+      var text = draft.trim();
+      if (!text) return fail("Say or type a sentence first.");
+      if (CO.isTrackerRequest(text)){ draft = ""; view = "trackers"; error = ""; render(); return; }
+      if (CO.isHelpRequest(text, state.profile.helpLang)){ draft = ""; explain(); return; }
+      var input = dictated ? "dictated" : "typed";
+      if (state.review.active) return answer(text, input);
+      var p = CO.currentPhrase(state);
+      if (!p || !state.lesson) return;
+      ask("Reading your sentence…", CO.promptRate(state, p.text, state.lesson.task, text, input), {}, function(data){
+        var r = CO.parseRating(data, state);
+        if (!r) return fail(ERRORS.invalid_json);
+        if (state.currentId !== p.id) return fail("The phrase changed on another device. Send your sentence again.");
+        draft = ""; dictated = false; help = null;
+        commit(CO.applySentence(state, r, text, now()));
+        showFeedback();
+        speak(feedbackLines(state.feedback));
+      });
+    }
+    function showFeedback(){
+      var n = $("co-feedback");
+      if (n && visible()) n.scrollIntoView({ block:"start" });
+    }
+    function beginReview(){
+      var next = CO.startReview(state, now());
+      if (!next) return fail("Nothing needs reviewing yet.");
+      started = true; draft = ""; help = null; view = "practice";
+      commit(next);
+      question();
+    }
+    function question(){
+      var cur = CO.reviewItem(state);
+      if (!cur) return;
+      ask("Preparing question " + cur.n + "…", CO.promptQuestion(state, cur.item), { tier:"quick" }, function(data){
+        var q = CO.parseQuestion(data, cur.phrase.text, cur.item.type);
+        if (!q) return fail(ERRORS.invalid_json);
+        draft = ""; dictated = false; help = null;
+        if (!commit(CO.setQuestion(state, q, now()))) return render();
+        speak([q.text]);
+      });
+    }
+    function answer(text, input){
+      var cur = CO.reviewItem(state);
+      if (!cur || !state.review.active.q) return;
+      var q = state.review.active.q.text;
+      ask("Checking your answer…", CO.promptAnswer(state, cur.item, q, text, input), {}, function(data){
+        if (data && typeof data === "object") data.usedPhrase = data.recalled === true;
+        var r = CO.parseRating(data, state);
+        if (!r) return fail(ERRORS.invalid_json);
+        var still = CO.reviewItem(state);
+        if (!still || still.item.pid !== cur.item.pid || !state.review.active.q) return fail("The review moved on from another device.");
+        draft = ""; dictated = false; help = null;
+        commit(CO.applyReview(state, r, text, now()));
+        showFeedback();
+        speak(feedbackLines(state.feedback));
+      });
+    }
+    function explain(which){
+      var lang = state.profile.helpLang;
+      if (!lang) return fail("Add a help language under Coach → Settings first.");
+      var f = which === "lesson" ? null : state.feedback, context, key;
+      if (f){ context = "Phrase: " + (CO.byId(state.phrases, f.phraseId) || {}).text + "\nThe learner said: " + f.said + "\nFeedback: " + feedbackLines(f).join(" "); key = "f" + f.ts; }
+      else if (state.lesson && !state.review.active){ context = lessonLines().join("\n"); key = "l" + state.lesson.phraseId; }
+      else return fail("Answer the review question first; then I can explain.");
+      ask("Explaining in " + lang + "…", CO.promptHelp(state, lang, context), { text:true }, function(res){
+        help = { key:key, text:res.text, lang:lang };
+        render();
+        speak([res.text]);
+      });
+    }
+    function undoLast(){
+      var r = CO.undo(state);
+      if (!r) return;
+      help = null; error = "";
+      commit(r.state);
+      toast("Undone: " + r.label);
+    }
+
+    /* ---------- pieces ---------- */
+    function pill(value){
+      var watch = value === "watch" || value === null, fresh = value === "new";
+      var n = Number(value);
+      var s = make("span", "co-pill " + (watch ? "watch" : fresh ? "fresh" : n <= 3 ? "good" : n <= 6 ? "mid" : "hard"), watch ? "watch" : fresh ? "new" : String(value));
+      s.title = watch ? "Being watched: no score until there is evidence" : fresh ? "Not practised yet" : "Tracker score " + value + " of 10 (1 = mastered)";
+      return s;
+    }
+    function changeList(changes){
+      var ul = make("ul", "co-changes");
+      changes.forEach(function(c){
+        var li = make("li"), scores = make("span", "co-move");
+        add(scores, pill(c.from), make("i", "", "→"), pill(c.to));
+        var t = make("span", "co-what");
+        add(t, make("strong", "", c.name), make("em", "", c.note));
+        add(ul, add(li, scores, t));
+      });
+      return ul;
+    }
+    function scaleNote(){
+      return make("p", "note co-scale", "Two scales run opposite ways. Sentence rating X/10: higher is better. Tracker score 1–10: lower is better (1 = known by heart, 10 = still to learn).");
+    }
+    function thinking(){
+      if (!busy) return null;
+      var d = make("div", "co-think");
+      d.setAttribute("role", "status");
+      return add(d, make("span", "co-dots", "● ● ●"), make("span", "", busy.label), btn("Stop", "co-small", stopAsking, "Cancel this request"));
+    }
+    function errorLine(){ if (!error) return null; var p = make("p", "note warn", error); p.setAttribute("role", "alert"); return p; }
+
+    function composer(label, placeholder, sendLabel){
+      var wrap = make("div", "co-composer");
+      var lab = make("label", "co-label", label); lab.htmlFor = "co-text";
+      var t = make("textarea", "co-text"); t.id = "co-text"; t.rows = 3; t.maxLength = 600; t.placeholder = placeholder; t.value = draft;
+      t.addEventListener("input", function(){ draft = t.value; if (!draft) dictated = false; });
+      t.addEventListener("keydown", function(e){ if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); submit(); } });
+      var live = make("p", "note co-partial"); live.id = "co-partial";
+      var mic = null;
+      if (cap.dictation){ mic = btn("🎤 Speak", "co-mic", micToggle, "Dictate with your microphone; the words appear in the box"); mic.id = "co-mic"; }
+      var send = btn(sendLabel, "btn-primary", submit, "Send the text in the box to Claude");
+      send.disabled = !!busy || !cap.sample;
+      var tip = make("p", "note co-hint", cap.dictation
+        ? "Dictation can silently fix grammar mistakes. Read the box before sending and change it back to what you really said, or type."
+        : "No page microphone here. Type, or on iPhone tap the microphone key on the keyboard and speak into the box. Dictation can silently fix grammar mistakes, so check the text.");
+      var mn = make("p", "note warn", micNote); mn.id = "co-micnote";
+      add(wrap, lab, t, live, row(mic, send), mn, tip);
+      return wrap;
+    }
+    function helpBox(key){
+      if (!help || help.key !== key) return null;
+      var d = make("div", "co-help");
+      var p = make("p", "", help.text); p.dir = "auto";
+      return add(d, make("strong", "", "In " + help.lang), p, row(hearBtn([help.text])));
+    }
+    function explainBtn(which){
+      var lang = state.profile.helpLang;
+      if (!lang) return null;
+      var b = btn("Explain in " + lang, "co-small", function(){ explain(which); }, "Only used when you press it");
+      b.disabled = !!busy;
+      return b;
+    }
+
+    function lessonCard(){
+      var p = CO.currentPhrase(state), l = state.lesson;
+      var s = section("02", "Today's phrase", p.num ? "phrase #" + p.num : "from your list");
+      s.classList.add("co-lesson");
+      add(s, make("p", "co-phrase", p.text), l.meaning ? make("p", "co-meaning", l.meaning) : null);
+      var story = make("div", "co-story");
+      var pic = make("div", "co-picture", l.picture); pic.setAttribute("aria-hidden", "true");
+      add(story, l.picture ? pic : null, add(make("div"), make("span", "co-kicker", "Like you're three"), make("p", "", l.simple)));
+      add(s, story);
+      var again = btn("Say it another way", "co-small", anotherWay, "A new simple explanation in different words. Press until it sticks.");
+      again.disabled = !!busy;
+      add(s, row(again, hearBtn(lessonLines()), explainBtn("lesson")), helpBox("l" + p.id));
+      var ex = make("div", "co-examples");
+      [["Work", l.examples.work], ["Friend", l.examples.friend], ["Family", l.examples.family]].forEach(function(e){
+        add(ex, add(make("div", "co-example"), make("span", "co-kicker", e[0]), make("p", "", e[1])));
+      });
+      add(s, ex);
+      return s;
+    }
+    function turnCard(){
+      var s = section("03", "Your turn", "one sentence from your real life");
+      add(s, make("p", "co-task", state.lesson.task), composer("Say it aloud, then send the words", "Your own sentence with the phrase…", "Rate my sentence"), thinking(), errorLine());
+      return s;
+    }
+    function feedbackCard(f){
+      var p = CO.byId(state.phrases, f.phraseId);
+      var s = section("04", f.kind === "review" ? "Answer checked" : "Your rating", p ? p.text : "");
+      s.id = "co-feedback";
+      if (f.question) add(s, make("p", "co-q-old", f.question));
+      var top = make("div", "co-rating");
+      var big = make("div", "co-score " + (f.rating >= 8 ? "good" : f.rating >= 5 ? "mid" : "hard"));
+      add(big, make("strong", "", String(f.rating)), make("span", "", "/10"));
+      var side = make("div");
+      if (f.kind === "review") add(side, make("p", "co-recall " + (f.recalled ? "yes" : "no"), f.recalled ? "Recalled" : "Missed" + (p ? " — the phrase was “" + p.text + "”" : "")));
+      add(side, make("p", "co-said", "“" + f.said + "”"), f.verdict ? make("p", "", f.verdict) : null);
+      add(s, add(top, big, side));
+      if (f.fixes.length){
+        var ol = make("ol", "co-fixes");
+        f.fixes.forEach(function(x){
+          var li = make("li");
+          add(li, make("span", "co-tag", x.cat), x.repeat ? make("span", "co-tag repeat", "repeat mistake") : null, make("span", "", x.text));
+          add(ol, li);
+        });
+        add(s, make("h3", "fw-subhead", "What to fix:"), ol);
+      }
+      if (f.better) add(s, add(make("div", "co-better"), make("span", "co-kicker", "Say it like this"), make("p", "", f.better)));
+      if (f.tips.length){
+        var tips = make("div", "co-tips"), ul = make("ul");
+        f.tips.forEach(function(t){ add(ul, make("li", "", t)); });
+        add(s, add(tips, make("span", "co-kicker", "Say-it tips — general advice, your voice was not heard"), ul));
+      }
+      add(s, make("h3", "fw-subhead", "Tracker changes"), changeList(f.changes), scaleNote());
+      var last = state.log.length && state.log[state.log.length - 1].ts === f.ts;
+      add(s, row(hearBtn(feedbackLines(f)), explainBtn("feedback"), last ? btn("Undo this", "btn-ghost", undoLast, "Take back these tracker changes") : null), helpBox("f" + f.ts));
+      return s;
+    }
+
+    function reviewViews(out){
+      var cur = CO.reviewItem(state), a = state.review.active;
+      if (state.feedback && !a.q) out.appendChild(feedbackCard(state.feedback));
+      var s = section("02", "Review round", "question " + cur.n + " of " + cur.total);
+      s.classList.add("co-review");
+      var track = make("div", "co-track");
+      for (var i = 0; i < cur.total; i++) add(track, make("i", i < a.i ? "done" : i === a.i ? "on" : ""));
+      add(s, track);
+      if (a.q){
+        add(s, make("span", "co-kicker", CO.TYPE_LABEL[cur.item.type] + (cur.item.again ? " · second chance" : "")), make("p", "co-question", a.q.text));
+        if (a.q.hintUsed && a.q.hint) add(s, make("p", "co-hinttext", "Hint: " + a.q.hint));
+        add(s, row(hearBtn([a.q.text]), !a.q.hintUsed && a.q.hint ? btn("Give me a hint", "co-small", function(){ commit(CO.useHint(state, now())); }, "A hint means the score can improve by 1 at most") : null));
+        add(s, composer("Your answer", "Say or type your answer…", "Check my answer"));
+      } else if (!busy){
+        var go = btn(state.feedback ? "Next question" : "Ask me question " + cur.n, "btn-primary", question);
+        go.disabled = !cap.sample;
+        add(s, row(go));
+      }
+      add(s, thinking(), errorLine(), row(
+        btn("Skip question", "btn-ghost", function(){ stopAsking(); draft = ""; commit(CO.skipQuestion(state, now())); question(); }, "No score change"),
+        btn("End round", "btn-ghost", function(){ stopAsking(); draft = ""; commit(CO.endReview(state, now())); }, "Answers already given keep their scores")));
+      out.appendChild(s);
+    }
+
+    function welcome(){
+      var pending = CO.pendingPhrase(state);
+      var s = section("02", "Ready?", state.lessonNo ? "up to phrase #" + state.lessonNo : "first session");
+      s.classList.add("co-welcome");
+      var title = pending ? "Ready to continue with “" + pending.text + "”?"
+        : state.lessonNo || state.phrases.length ? "Ready for your next phrase?" : "Ready for your first phrase?";
+      add(s, make("p", "co-headline", title),
+        make("p", "note", "One phrase, a tiny story, three examples, then your own sentence. I rate it honestly and update your trackers."));
+      var go = btn("Yes, I'm ready", "btn-primary pg-big", ready);
+      go.disabled = !!busy || !cap.sample;
+      add(s, row(go), thinking(), errorLine());
+      var own = make("div", "co-addline");
+      var input = make("input", "pg-input"); input.type = "text"; input.maxLength = 120; input.placeholder = "Or name a phrase you want to learn"; input.setAttribute("aria-label", "A phrase you want to learn");
+      var use = btn("Teach this", "", function(){ var v = input.value.trim(); if (v) teach(v); });
+      input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); use.click(); } });
+      use.disabled = !!busy || !cap.sample;
+      add(s, add(own, input, use));
+      return s;
+    }
+    function reviewBanner(){
+      if (!CO.reviewDue(state)) return null;
+      var d = make("section", "module co-due");
+      add(d, make("span", "ch", "★"), make("p", "co-headline", "Review round due"),
+        make("p", "note", "You have reached phrase #" + CO.practisedNo(state) + ". Mixed questions, one at a time, on phrases not yet near 1."));
+      var go = btn("Start review", "btn-primary", beginReview);
+      go.disabled = !!busy || !cap.sample;
+      return add(d, row(go));
+    }
+
+    function practiceView(out){
+      if (state.review.active) return reviewViews(out);
+      add(out, reviewBanner());
+      var sum = state.review.summary;
+      if (sum && state.feedback && state.feedback.kind === "review"){
+        var done = section("★", "Round finished", sum.right + " of " + sum.total + " recalled");
+        add(done, make("p", "note", "Phrases you missed stay in the next round until they are near 1."));
+        out.appendChild(done);
+      }
+      var cur = CO.currentPhrase(state);
+      var lessonOn = started && cur && state.lesson && state.lesson.phraseId === cur.id && !(state.feedback && state.feedback.kind === "review");
+      if (!lessonOn){
+        if (state.feedback && state.feedback.kind === "review") add(out, feedbackCard(state.feedback));
+        add(out, welcome());
+      } else {
+        add(out, lessonCard(), turnCard());
+        if (state.feedback) add(out, feedbackCard(state.feedback));
+        var next = btn("Next phrase", state.feedback ? "btn-primary" : "", function(){ teach(null); }, "Learn a new phrase");
+        next.disabled = !!busy || !cap.sample;
+        var more = section(state.feedback ? "05" : "04", "What next", "");
+        var rev = CO.reviewPool(state).length ? btn("Review now", "", beginReview, "A mixed round on phrases not yet near 1") : null;
+        if (rev) rev.disabled = !!busy || !cap.sample;
+        add(more, make("p", "note", "Send another sentence above to try this phrase again, or move on."), row(next, rev),
+          make("p", "note", "Next review round after phrase #" + state.review.nextAt + "."));
+        out.appendChild(more);
+      }
+      if (!lessonOn && CO.reviewPool(state).length && !CO.reviewDue(state)){
+        var r2 = btn("Review now", "btn-ghost", beginReview, "A mixed round on phrases not yet near 1");
+        r2.disabled = !!busy || !cap.sample;
+        out.appendChild(add(make("div", "co-loose"), r2));
+      }
+    }
+
+    function removeBtn(kind, id, name){
+      return btn("Remove", "btn-ghost co-remove", function(){
+        askConfirm("Remove “" + name + "” from your trackers? Undo history is cleared too.", function(){ commit(CO.removeItem(state, kind, id, now())); });
+      });
+    }
+    function table(heads, rows){
+      var wrap = make("div", "co-tablewrap"), t = make("table", "co-table"), tr = make("tr");
+      heads.forEach(function(h){ var th = make("th", "", h); th.scope = "col"; tr.appendChild(th); });
+      add(t, add(make("thead"), tr));
+      var tb = make("tbody");
+      rows.forEach(function(cells){
+        var r = make("tr");
+        cells.forEach(function(c){ var td = make("td"); add(td, c); r.appendChild(td); });
+        tb.appendChild(r);
+      });
+      return add(wrap, add(t, tb));
+    }
+    function nameCell(title, sub, tools){
+      var d = make("div", "co-name");
+      return add(d, make("strong", "", title), sub ? make("em", "", sub) : null, tools);
+    }
+    function addForm(placeholder, label, onAdd){
+      var d = make("div", "co-addline");
+      var input = make("input", "pg-input"); input.type = "text"; input.maxLength = 140; input.placeholder = placeholder; input.setAttribute("aria-label", placeholder);
+      var b = btn(label, "", function(){
+        var v = input.value.trim();
+        if (!v) return;
+        if (!commit(onAdd(v))) toast("That is already in the list.");
+      });
+      input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); b.click(); } });
+      return add(d, input, b);
+    }
+    function trackersView(out, readOnly){
+      var a = section("A", "Recurring mistakes", state.mistakes.length + " tracked");
+      add(a, scaleNote());
+      if (!state.mistakes.length) add(a, make("p", "analyze-empty", "Nothing yet. Mistakes the coach finds in your sentences appear here by themselves."));
+      else add(a, table(["Pattern", "Score", "Slips"], state.mistakes.slice().sort(function(x, y){ return (y.score || 0) - (x.score || 0) || y.count - x.count; }).map(function(m){
+        var trend = m.last === "slip" ? "▲ slipped last time" : m.last === "clean" ? "▼ used well last time" : "";
+        return [nameCell(m.title, [m.example, trend].filter(Boolean).join(" · "), readOnly ? null : removeBtn("mistake", m.id, m.title)), pill(m.watch ? "watch" : m.score), make("span", "co-count", String(m.count))];
+      })));
+      if (!readOnly) add(a, addForm("Mistake to watch", "Watch it", function(v){ return CO.addMistake(state, v, "", now()); }));
+      var b = section("B", "Phrases", state.phrases.length + " listed · lesson #" + state.lessonNo);
+      if (!state.phrases.length) add(b, make("p", "analyze-empty", "No phrases yet. Each phrase you are taught is added here."));
+      else add(b, table(["Phrase", "Score", "Status"], state.phrases.slice().sort(function(x, y){ return (y.score === null ? 0 : y.score) - (x.score === null ? 0 : x.score); }).map(function(p){
+        var trend = p.trend === "down" ? "▼ improving" : p.trend === "up" ? "▲ slipped" : "";
+        var tools = null;
+        if (!readOnly){
+          tools = make("span", "co-tools");
+          var go = btn("Practise", "btn-ghost co-remove", function(){
+            if (state.review.active) return toast("Finish or end the review round first.");
+            view = "practice"; teach(p.text);
+          }, "Open a lesson for this phrase");
+          go.disabled = !!busy || !cap.sample;
+          add(tools, go, removeBtn("phrase", p.id, p.text));
+        }
+        return [nameCell(p.text, [p.num ? "#" + p.num : "", trend].filter(Boolean).join(" · "), tools), pill(p.score === null ? "new" : p.score), make("span", "co-count", p.status === "teaching" ? "learning" : p.status === "queued" ? "waiting" : "done")];
+      })));
+      if (!readOnly) add(b, addForm("A phrase to learn later", "Add phrase", function(v){ return CO.addPhrase(state, v, now()); }));
+      add(out, a, b);
+      var h = section("C", "History", "latest changes");
+      if (!state.log.length) add(h, make("p", "analyze-empty", "Rated sentences and review answers are listed here."));
+      else {
+        state.log.slice(-6).reverse().forEach(function(e){
+          add(h, add(make("div", "co-log"), make("p", "", new Date(e.ts).toLocaleDateString(undefined, { day:"numeric", month:"short" }) + " · " + e.label), changeList(e.changes)));
+        });
+        if (!readOnly) add(h, row(btn("Undo last", "", undoLast, "Takes back the newest change; press again to go further back")));
+      }
+      out.appendChild(h);
+    }
+
+    function field(label, value, caption, onChange, opts){
+      var d = make("label", "co-field");
+      var input = make(opts && opts.area ? "textarea" : "input", "pg-input");
+      if (opts && opts.area) input.rows = 2; else input.type = opts && opts.number ? "number" : "text";
+      if (opts && opts.number){ input.min = opts.min; input.max = opts.max; }
+      input.value = value;
+      input.addEventListener("change", function(){ onChange(input.value); });
+      return add(d, make("span", "co-label", label), input, make("span", "note", caption));
+    }
+    function profileSet(key, v){
+      var s = CO.copy(state); s.profile[key] = String(v).trim();
+      commit(CO.sanitize(CO.touch(s, now())), true);
+    }
+    function importCoachFile(file){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var note = $("co-datanote"), d = null;
+        try { d = JSON.parse(String(reader.result)); } catch (e){}
+        var data = d && d.app === "speech-booth" ? CO.sanitize(d.coach) : null;
+        if (!data){ if (note) note.textContent = "That file has no Speech Booth coach data."; return; }
+        askConfirm("Replace your coach trackers with this file? It holds mistakes: " + data.mistakes.length + ", phrases: " + data.phrases.length + ".", function(){
+          importData(data); toast("Coach data imported.");
+        });
+      };
+      reader.readAsText(file);
+    }
+    function settingsView(out){
+      var s = section("A", "About you", "sent to Claude with each request");
+      add(s,
+        field("About you", state.profile.about, "For example your first language and what you do.", function(v){ profileSet("about", v); }, { area:true }),
+        field("Your English level", state.profile.level, "For example beginner, intermediate, B2.", function(v){ profileSet("level", v); }),
+        field("Your goal", state.profile.goal, "What you want to be able to say, and where.", function(v){ profileSet("goal", v); }),
+        field("Help language", state.profile.helpLang, "Adds an “Explain in …” button. Used only when you press it or ask for it.", function(v){ profileSet("helpLang", v); }),
+        field("Review every … new phrases", state.review.every, "A review round comes due after this many new phrases.", function(v){
+          var c = CO.copy(state); c.review.every = Number(v) || CO.CFG.REVIEW_EVERY; commit(CO.sanitize(CO.touch(c, now())), true);
+        }, { number:true, min:2, max:50 }),
+        field("Next review after phrase #", state.review.nextAt, "Change this to bring a round forward or push it back.", function(v){
+          var c = CO.copy(state); c.review.nextAt = Number(v) || c.review.nextAt; commit(CO.sanitize(CO.touch(c, now())), true);
+        }, { number:true, min:1, max:999 }));
+      var v = section("B", "Voice", "this device only");
+      if (cap.tts && !ttsGone){
+        var sel = make("select");
+        [["0.8", "Slow"], ["0.9", "A bit slower"], ["1", "Normal"], ["1.15", "A bit faster"]].forEach(function(o){ var op = make("option", "", o[1]); op.value = o[0]; sel.appendChild(op); });
+        sel.value = String(settings.coachRate || 1);
+        sel.addEventListener("change", function(){ settings.coachRate = Number(sel.value); saveSettings(); });
+        add(v, add(make("label", "opt"), make("span", "", "Reading speed"), sel), row(hearBtn(["This is how I will sound."])),
+          make("p", "note", "Use the Auto read-aloud button at the top to mute replies."));
+      } else add(v, make("p", "note", "Read-aloud isn't available in this view. All replies are shown as text."));
+      var d = section("C", "Your data", "private to you");
+      var file = make("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;
+      file.addEventListener("change", function(){ if (file.files && file.files[0]) importCoachFile(file.files[0]); file.value = ""; });
+      var note = make("p", "note"); note.id = "co-datanote";
+      add(d, make("p", "note", "Coach trackers are stored in this browser and, in the Claude version, in this page's private database in your Claude account so your devices stay in step. They are also part of Export progress on the Progress tab."),
+        file, row(
+          btn("Import coach file", "", function(){ file.click(); }, "Loads only the coach part of a Speech Booth file"),
+          btn("Delete all coach data", "btn-ghost", function(){
+            askConfirm("Delete every coach tracker, phrase and setting on all your devices? This can't be undone.", function(){
+              var empty = CO.touch(CO.blank(), now()); empty.rev = state.rev + 1;
+              started = false; help = null; draft = "";
+              commit(empty);
+            });
+          })), note);
+      add(out, s, v, d);
+    }
+
+    /* ---------- the tab ---------- */
+    function renderStatus(){
+      var n = $("co-sync");
+      if (!n) return;
+      n.textContent = !inClaude ? "needs the Claude version" : ({
+        connecting:"connecting to your saved data…", saving:"saving…", synced:"✓ synced in your Claude account",
+        local:"saved on this device only", slow:"sync not reached yet; changes stay on this device",
+        error:"sync problem; changes stay on this device", full:"sync storage is full; changes stay on this device"
+      })[syncState];
+    }
+    function gate(){
+      var s = section("★", "Claude version needed", "");
+      s.classList.add("co-gate");
+      var why = !inClaude ? "This copy of Speech Booth has no AI in it. The English coach runs only in the Claude version: a private Speech Booth page inside Claude that uses your own Claude plan."
+        : denied === "not_granted" ? "This page isn't allowed to ask Claude. Allow it in the page's Permissions menu (or reload and allow), then come back."
+        : "Claude isn't available to this page in this view. Try the Claude website or app, signed in to your account.";
+      add(s, make("p", "co-headline", "A patient English coach, one phrase at a time"), make("p", "", why));
+      var ul = make("ul", "fw-list");
+      ["Learn one practical phrase with a tiny story and three examples.", "Say your own sentence and get an honest rating with what to fix.", "Two trackers update themselves, and review rounds bring phrases back."].forEach(function(t){ add(ul, make("li", "", t)); });
+      add(s, ul, make("p", "note", "Everything else in Speech Booth works here as usual."));
+      return s;
+    }
+    function render(){
+      var out = $("co-body");
+      if (!out) return;
+      var focused = document.activeElement && document.activeElement.id === "co-text";
+      out.innerHTML = "";
+      renderStatus();
+      var usable = !!cap.sample && !denied;
+      var checking = cap.sample === undefined;
+      var hasData = state.phrases.length || state.mistakes.length;
+      $("co-bar").hidden = !usable;
+      var m = $("co-mute");
+      m.hidden = !cap.tts || ttsGone;
+      m.textContent = muted() ? "🔇 Auto read-aloud off" : "🔊 Auto read-aloud on";
+      m.setAttribute("aria-pressed", muted() ? "false" : "true");
+      $("co-stopvoice").hidden = !speaking;
+      Array.prototype.forEach.call($("co-views").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.dataset.v === view ? "true" : "false"); });
+      $("co-honest").hidden = !usable;
+      if (checking){ add(out, add(section("…", "Connecting", ""), make("p", "note", "Looking for Claude on this page…"))); return; }
+      if (!usable){
+        add(out, gate());
+        if (hasData) trackersView(out, true);
+        return;
+      }
+      if (view === "trackers"){ trackersView(out, false); if (busy || error) add(out, thinking(), errorLine()); }
+      else if (view === "settings") settingsView(out);
+      else practiceView(out);
+      paintMic();
+      if (focused && $("co-text") && !busy){ var t = $("co-text"); t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length, t.value.length); }
+    }
+
+    function init(){
+      Array.prototype.forEach.call($("co-views").querySelectorAll("button"), function(b){
+        b.addEventListener("click", function(){ view = b.dataset.v; error = ""; if (view !== "practice") hush(); render(); });
+      });
+      $("co-mute").addEventListener("click", function(){ settings.coachMute = !muted(); saveSettings(); if (muted()) hush(); render(); });
+      $("co-stopvoice").addEventListener("click", hush);
+      if (!inClaude) return;
+      var use = function(name){ return window.claude.use(name).catch(function(){ return null; }); };
+      use("sample").then(function(s){ cap.sample = s || null; if (visible()) render(); });
+      use("tts").then(function(t){
+        cap.tts = t || null;
+        if (t) t.onState(function(e){
+          speaking = e.state !== "idle";
+          if (e.reason === "not_granted" || e.reason === "unavailable"){ ttsGone = true; if (visible()) render(); }
+          $("co-stopvoice").hidden = !speaking;
+        });
+        if (visible()) render();
+      });
+      use("dictation").then(function(d){ cap.dictation = d || null; if (d) wireMic(d); if (visible() && !typingInCoach()) render(); });
+      startSync();
+    }
+    function importData(data){
+      var s = CO.copy(data);
+      s.rev = Math.max(state.rev, s.rev) + 1; s.updatedAt = now(); s.log = s.log || [];
+      started = false; help = null; draft = "";
+      commit(s);
+    }
+
+    return {
+      init:init, render:render, importData:importData,
+      leave:function(){ hush(); if (cap.dictation && micState !== "idle") cap.dictation.stop().catch(function(){}); },
+      exportData:function(){ return CO.isPristine(state) ? undefined : state; },
+      synced:function(){ return !!ref; },
+      eraseLocal:function(){ try { localStorage.removeItem(COACH_KEY); } catch (e){} }
+    };
+  })();
+
   /* ================= Tabs & theme ================= */
-  var TABS = ["today", "program", "practice", "scenarios", "progress", "learn"];
+  var TABS = ["today", "coach", "program", "practice", "scenarios", "progress", "learn"];
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
   practiceTabBtn = document.querySelector(".tab-btn[data-tab=\"practice\"]");
 
@@ -6324,6 +7844,7 @@
     saveSettings();
     window.scrollTo(0, 0);
     if (name === "today"){ renderToday(); renderPgToday(); }
+    if (name === "coach") COACH.render(); else COACH.leave();
     if (name === "program") renderProgram();
     if (name === "progress"){ renderProgressTab(); fontsReady.then(drawShareCard); }
     if (name === "practice"){
@@ -6351,6 +7872,7 @@
   });
 
   /* ================= Init ================= */
+  COACH.init();
   chkCountdown.checked = settings.countdown !== false;
   renderScenarios();
   renderHooks();
