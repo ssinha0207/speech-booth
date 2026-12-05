@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8" />
 <title>Speech Booth</title>
-<script>try{var __s=JSON.parse(localStorage.getItem("speechbooth_settings_v1")||"{}");if(__s&&__s.theme==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#15130d" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,22 +13,205 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" href="icon-192.png" type="image/png" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<script>
+/* ============================================================================
+   LOOK AND LAYOUT CONFIG: the one place to rename, recolour or add a theme,
+   and to rename, reorder or regroup tabs and their sub-sections.
+   ========================================================================== */
+/* @ui-pure-start */
+var SB_UI = (function(){
+  "use strict";
+  var CFG = {
+    name: "Speech Booth",
+    defaultTheme: "walnut",
+    autoChoice: "auto",
+    autoThemes: { dark: "walnut", light: "ivory" },   /* used by "Match device" */
+    wideQuery: "(min-width: 1000px)",                  /* tabs marked wide:"all" show every section from here */
+    text: {
+      themeButton: "Theme",
+      themeTitle: "Choose a theme",
+      themeHelp: "Applies straight away, is remembered on this device and travels with your backup file.",
+      auto: "Match device",
+      autoHelp: "Follows light or dark on your device",
+      autoNow: "now: ",
+      dark: "dark",
+      light: "light",
+      done: "Done"
+    },
+    /* line = r,g,b of the hairline borders. wheel = impromptu topic wheel segments. */
+    themes: [
+      { id:"walnut", name:"Walnut & brass", kind:"dark",
+        bg:"#15130d", panel:"#1c1811", well:"#0f0d08", text:"#efe9db", dim:"#a89f8c", line:"239,233,219",
+        accent:"#e2a33b", fill:"#e2a33b", strong:"#f0b65a", accentText:"#f0b65a", onAccent:"#1a1206",
+        good:"#4fa491", danger:"#e2685c", shadow:"rgba(0,0,0,.55)",
+        wheel:["#e2a33b","#4fa491","#ea8076","#c9a96a","#6fb7a6","#d08a6c"], wheelInk:"#1a1206" },
+      { id:"ivory", name:"Ivory paper", kind:"light",
+        bg:"#f3eee1", panel:"#fbf8ef", well:"#ebe4d2", text:"#2a2418", dim:"#635946", line:"42,36,24",
+        accent:"#b9741a", fill:"#e2a33b", strong:"#d4932a", accentText:"#7f4f0a", onAccent:"#1a1206",
+        good:"#1d6554", danger:"#a63223", shadow:"rgba(60,45,20,.18)",
+        wheel:["#e2a33b","#6fb7a6","#ea8076","#d7bd85","#93ccbe","#dda084"], wheelInk:"#1a1206" },
+      { id:"midnight", name:"Midnight stage", kind:"dark",
+        bg:"#0d1220", panel:"#151c2f", well:"#090d18", text:"#e8ecf7", dim:"#9da9c6", line:"190,205,245",
+        accent:"#6fa8ff", fill:"#7db2ff", strong:"#a3c8ff", accentText:"#93c0ff", onAccent:"#08111f",
+        good:"#4ec9b0", danger:"#ff8585", shadow:"rgba(0,0,0,.55)",
+        wheel:["#7db2ff","#4ec9b0","#ff9a9a","#c3a6ff","#8fd8ef","#f2c46d"], wheelInk:"#08111f" },
+      { id:"velvet", name:"Velvet curtain", kind:"dark",
+        bg:"#190f17", panel:"#251722", well:"#11090f", text:"#f6eaf1", dim:"#c0a4b5", line:"246,215,232",
+        accent:"#ee7fa8", fill:"#f08fb3", strong:"#f8abc7", accentText:"#f7a5c3", onAccent:"#240a15",
+        good:"#6cc7ac", danger:"#ff8f74", shadow:"rgba(0,0,0,.55)",
+        wheel:["#f08fb3","#6cc7ac","#ffa28a","#c9a7e8","#f0c479","#98c3e8"], wheelInk:"#240a15" },
+      { id:"seaglass", name:"Sea glass", kind:"light",
+        bg:"#e7f1f0", panel:"#f8fcfb", well:"#dcebe9", text:"#10302e", dim:"#45605d", line:"16,48,46",
+        accent:"#0f766e", fill:"#0d6a63", strong:"#0a544e", accentText:"#0a5d56", onAccent:"#ffffff",
+        good:"#3550a6", danger:"#a52f2a", shadow:"rgba(12,60,56,.16)",
+        wheel:["#7fd0c4","#a9bdf2","#f3a79d","#f1d08a","#b5e0b0","#d9b6e6"], wheelInk:"#10302e" },
+      { id:"apricot", name:"Apricot morning", kind:"light",
+        bg:"#fcefe4", panel:"#fff9f4", well:"#f6e4d6", text:"#37211a", dim:"#6e5348", line:"55,33,26",
+        accent:"#c2552d", fill:"#a8431c", strong:"#8a3412", accentText:"#93390f", onAccent:"#fffaf6",
+        good:"#1c6557", danger:"#a11d45", shadow:"rgba(110,55,25,.16)",
+        wheel:["#f5a273","#8fd0c0","#f294ab","#f3cd7a","#b9cdf0","#d3d98a"], wheelInk:"#37211a" }
+    ],
+    /* the completion certificate is a printed page, so it keeps one paper look in every theme */
+    certificate: { paper:"#f7f1e0", ink:"#2a2418", dim:"#5f5643", accent:"#8a5a10", faint:"rgba(42,36,24,.14)" },
+    tabs: [
+      { id:"today", label:"Today", wide:"all", sections:[
+        { id:"challenge", label:"Challenge", help:"Today’s new topic, one take", modules:["module-daily"] },
+        { id:"quick", label:"Quick start", help:"Jump straight into a practice mode", modules:["module-quick"] },
+        { id:"program", label:"Program", help:"Where you are in the 28 days", modules:["module-pg-today"] },
+        { id:"streak", label:"Streak", help:"Your days in a row and this week", modules:["module-streak","module-week-mini"] } ] },
+      { id:"coach", label:"Coach", sections:[
+        { id:"practice", label:"Practise", help:"Learn a phrase, say a sentence, get a rating", modules:[] },
+        { id:"mistakes", label:"Mistakes", help:"Patterns the coach is watching", modules:[] },
+        { id:"phrases", label:"Phrases", help:"Every phrase and its score", modules:[] },
+        { id:"history", label:"History", help:"Latest score changes, with undo", modules:[] },
+        { id:"settings", label:"Settings", help:"About you, voice and your data", modules:[] } ] },
+      { id:"program", label:"28 days", sections:[
+        { id:"now", label:"Next step", help:"What to do today", modules:["module-pg-hero"] },
+        { id:"plan", label:"Plan", help:"All 28 lessons and checkpoints", modules:["module-pg-plan"] },
+        { id:"finish", label:"Finish line", help:"Certificate and blind listening", modules:["module-pg-finish"] },
+        { id:"method", label:"Method", help:"How the program measures you", modules:["module-pg-how"] } ] },
+      { id:"practice", label:"Practice", wide:"all", sections:[
+        { id:"prompt", label:"1 · Prompt", help:"Choose what you will say", modules:["module-prompt"] },
+        { id:"record", label:"2 · Record", help:"Say it out loud", modules:["module-record"] },
+        { id:"analyze", label:"3 · Analyze", help:"See pace, pauses and fillers", modules:["module-analyze"] } ] },
+      { id:"scenarios", label:"Scenarios", wide:"all", sections:[
+        { id:"pick", label:"Pick a scene", help:"The moment you are preparing for", modules:["module-scenarios"] },
+        { id:"rehearse", label:"Rehearse", help:"Your prompt, structure and tips", modules:["module-scn-empty","module-scn-detail"] } ] },
+      { id:"progress", label:"Progress", sections:[
+        { id:"week", label:"This week", help:"What to work on next", modules:["module-focus","module-weekly"] },
+        { id:"trends", label:"Trends", help:"Your voice over time", modules:["module-trends"] },
+        { id:"report", label:"28 days", help:"Checkpoints against day 0", modules:["module-pg-report"] },
+        { id:"history", label:"History", help:"Totals, first vs latest, day over day", modules:["module-overview","module-ba","module-progress"] },
+        { id:"badges", label:"Badges", help:"Earned and coming up", modules:["module-badges"] },
+        { id:"share", label:"Share", help:"A picture of your progress", modules:["module-share"] },
+        { id:"backup", label:"Backup", help:"Export, import, reminder, reset", modules:["module-backup"] } ] },
+      { id:"learn", label:"Learn", sections:[
+        { id:"frameworks", label:"Structures", help:"Frameworks for speaking on the spot", modules:["module-frameworks"] },
+        { id:"phrasing", label:"Phrasing", help:"Say it with more impact", modules:["module-phrasing"] },
+        { id:"openers", label:"Openers", help:"First and last lines, with drills", modules:["module-hooks"] },
+        { id:"warmup", label:"Warm-up", help:"A guided 2-minute routine", modules:["module-warmup"] },
+        { id:"twisters", label:"Twisters", help:"Tongue twisters by level", modules:["module-twisters"] } ] }
+    ]
+  };
+
+  function find(list, id){
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function theme(id){ return find(CFG.themes, id) || find(CFG.themes, CFG.defaultTheme); }
+  function isChoice(c){ return c === CFG.autoChoice || !!find(CFG.themes, c); }
+  function resolve(choice, deviceDark){
+    if (choice === CFG.autoChoice) return CFG.autoThemes[deviceDark ? "dark" : "light"];
+    return theme(choice).id;
+  }
+  /* The theme choice saved by a stored or imported settings object, or null if it holds none.
+     Versions before themes saved settings.theme = "dark" | "light". */
+  function savedChoice(st){
+    if (!st || typeof st !== "object") return null;
+    if (isChoice(st.themeId)) return st.themeId;
+    if (st.theme === "light") return CFG.autoThemes.light;
+    if (st.theme === "dark") return CFG.autoThemes.dark;
+    return null;
+  }
+  function tab(id){ return find(CFG.tabs, id); }
+  function cleanSections(saved){
+    var out = {};
+    CFG.tabs.forEach(function(t){
+      if (saved && typeof saved === "object" && find(t.sections, saved[t.id])) out[t.id] = saved[t.id];
+    });
+    return out;
+  }
+  function migrate(st){
+    var out = {}, k;
+    if (st && typeof st === "object") for (k in st) if (Object.prototype.hasOwnProperty.call(st, k)) out[k] = st[k];
+    out.themeId = savedChoice(out) || CFG.defaultTheme;
+    delete out.theme;
+    out.sections = cleanSections(out.sections);
+    return out;
+  }
+  /* what a backup file may change about the look: only what it really holds */
+  function importedLook(st){
+    var out = {}, choice = savedChoice(st);
+    if (choice) out.themeId = choice;
+    if (st && st.sections) out.sections = cleanSections(st.sections);
+    return out;
+  }
+  function pickSection(tabId, wanted, saved){
+    var t = tab(tabId);
+    if (!t) return null;
+    if (find(t.sections, wanted)) return wanted;
+    if (saved && find(t.sections, saved[tabId])) return saved[tabId];
+    return t.sections[0].id;
+  }
+  function locate(moduleId){
+    for (var i = 0; i < CFG.tabs.length; i++){
+      var t = CFG.tabs[i];
+      for (var j = 0; j < t.sections.length; j++)
+        if (t.sections[j].modules.indexOf(moduleId) >= 0) return { tab:t.id, section:t.sections[j].id };
+    }
+    return null;
+  }
+  function vars(t){
+    return {
+      "--bg":t.bg, "--panel":t.panel, "--well":t.well, "--text":t.text, "--text-dim":t.dim,
+      "--border":"rgba(" + t.line + "," + (t.kind === "light" ? ".16" : ".14") + ")",
+      "--border-strong":"rgba(" + t.line + "," + (t.kind === "light" ? ".3" : ".26") + ")",
+      "--accent":t.accent, "--accent-fill":t.fill, "--accent-strong":t.strong, "--accent-text":t.accentText,
+      "--on-accent":t.onAccent, "--teal":t.good, "--danger":t.danger, "--shadow":t.shadow
+    };
+  }
+
+  return { CFG:CFG, theme:theme, isChoice:isChoice, resolve:resolve, savedChoice:savedChoice, migrate:migrate,
+    importedLook:importedLook, tab:tab, pickSection:pickSection, cleanSections:cleanSections, locate:locate, vars:vars };
+})();
+/* @ui-pure-end */
+
+/* The Claude artifact host sets data-theme on <html> for the viewer's own light/dark setting.
+   The app only ever reads it (for "Match device") and keeps its theme in data-sb-theme. */
+function sbDeviceDark(){
+  var host = document.documentElement.getAttribute("data-theme");
+  if (host === "light" || host === "dark") return host === "dark";
+  return !(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+}
+function sbPaint(choice){
+  var t = SB_UI.theme(SB_UI.resolve(choice, sbDeviceDark()));
+  var root = document.documentElement, v = SB_UI.vars(t), k;
+  for (k in v) root.style.setProperty(k, v[k]);
+  root.style.colorScheme = t.kind;
+  root.setAttribute("data-sb-theme", t.id);
+  var meta = document.querySelector("meta[name=\"theme-color\"]");
+  if (meta) meta.setAttribute("content", t.bg);
+  return t;
+}
+(function(){
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem("speechbooth_settings_v1") || "{}"); } catch (e){}
+  sbPaint(SB_UI.savedChoice(saved) || SB_UI.CFG.defaultTheme);
+})();
+</script>
 <style>
   :root{
-    --bg:#15130d;
-    --panel:#1c1811;
-    --well:#0f0d08;
-    --text:#efe9db;
-    --text-dim:#a89f8c;
-    --border:rgba(239,233,219,.14);
-    --border-strong:rgba(239,233,219,.26);
-    --accent:#e2a33b;
-    --accent-fill:#e2a33b;
-    --accent-strong:#f0b65a;
-    --teal:#4fa491;
-    --danger:#e2685c;
-    --shadow:rgba(0,0,0,.55);
-
+    /* colours come from the theme config above */
     --font-display: 'Fraunces', Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
     --font-body: 'Work Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
@@ -48,7 +230,6 @@
     --sp-4: 1.6rem;
     --sp-5: 2.4rem;
 
-    color-scheme: dark;
   }
 
   *{ box-sizing:border-box; }
@@ -61,7 +242,7 @@
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
   }
-  ::selection{ background:var(--accent-fill); color:#181008; }
+  ::selection{ background:var(--accent-fill); color:var(--on-accent); }
   :focus-visible{ outline:2px solid var(--accent-strong); outline-offset:2px; border-radius:2px; }
 
   button{ font:inherit; color:inherit; }
@@ -75,53 +256,30 @@
   /* ---------- Nameplate ---------- */
   .nameplate{
     display:flex;
-    align-items:baseline;
+    align-items:center;
     justify-content:space-between;
-    gap:var(--sp-3);
-    padding-bottom:var(--sp-4);
+    gap:var(--sp-2);
+    padding-bottom:var(--sp-3);
     border-bottom:1px solid var(--border-strong);
-    margin-bottom:var(--sp-5);
+    margin-bottom:var(--sp-2);
     flex-wrap:wrap;
   }
   .nameplate h1{
     font-family:var(--font-display);
     font-weight:700;
     font-style:italic;
-    font-size:var(--fs-nameplate);
+    font-size:clamp(1.35rem, 6.2vw, var(--fs-nameplate));
     letter-spacing:.01em;
+    line-height:1.2;
     margin:0;
-    text-wrap:balance;
-  }
-  .nameplate .unit{
-    font-family:var(--font-mono);
-    font-size:var(--fs-mono-sm);
-    text-transform:uppercase;
-    letter-spacing:.12em;
-    color:var(--text-dim);
+    white-space:nowrap;
   }
 
-  /* ---------- Rack / signal chain ---------- */
+  /* ---------- Panels ---------- */
   .rack{
-    position:relative;
     display:flex;
     flex-direction:column;
-    gap:var(--sp-5);
-  }
-  .rack::before{
-    content:"";
-    position:absolute;
-    left:22px;
-    top:26px;
-    bottom:26px;
-    width:2px;
-    background:repeating-linear-gradient(
-      to bottom,
-      var(--border-strong) 0 6px,
-      transparent 6px 12px
-    );
-  }
-  @media (max-width:520px){
-    .rack::before{ display:none; }
+    gap:var(--sp-3);
   }
 
   .module{
@@ -132,36 +290,7 @@
     box-shadow:0 1px 0 var(--shadow);
     padding:var(--sp-4);
   }
-  @media (min-width:521px){
-    .module{ margin-left:52px; }
-    .module .ch{
-      position:absolute;
-      left:-52px;
-      top:var(--sp-4);
-      width:44px;
-      height:44px;
-      border-radius:50%;
-      background:var(--well);
-      border:1px solid var(--border-strong);
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-family:var(--font-mono);
-      font-size:.72rem;
-      letter-spacing:.04em;
-      color:var(--text-dim);
-    }
-  }
-  @media (max-width:520px){
-    .module .ch{
-      display:inline-block;
-      margin-bottom:var(--sp-2);
-      font-family:var(--font-mono);
-      font-size:.72rem;
-      letter-spacing:.04em;
-      color:var(--text-dim);
-    }
-  }
+  .module{ min-width:0; scroll-margin-top:6.5rem; }
 
   .module-head{
     display:flex;
@@ -204,7 +333,7 @@
   .segmented button:last-child{ border-right:none; }
   .segmented button[aria-pressed="true"]{
     background:var(--accent-fill);
-    color:#1a1206;
+    color:var(--on-accent);
     font-weight:600;
   }
 
@@ -266,7 +395,7 @@
   .btn-primary{
     background:var(--accent-fill);
     border-color:var(--accent-strong);
-    color:#1a1206;
+    color:var(--on-accent);
   }
   .btn-primary:hover{ background:var(--accent-strong); }
 
@@ -592,25 +721,8 @@
     clip:rect(0,0,0,0); white-space:nowrap; border:0;
   }
 
-  /* ================= v2: themes, tabs, new modules ================= */
+  /* ================= v2: tabs and new modules ================= */
   [hidden]{ display:none !important; }
-  :root{ --accent-text:#f0b65a; }
-  :root[data-theme="light"]{
-    --bg:#f3eee1;
-    --panel:#fbf8ef;
-    --well:#ebe4d2;
-    --text:#2a2418;
-    --text-dim:#6a604d;
-    --border:rgba(42,36,24,.16);
-    --border-strong:rgba(42,36,24,.3);
-    --accent:#b9741a;
-    --accent-strong:#cf8c1c;
-    --accent-text:#8f5a0e;
-    --teal:#2d7d6a;
-    --danger:#bd402f;
-    --shadow:rgba(60,45,20,.18);
-    color-scheme:light;
-  }
 
   /* ---------- Voice trends ---------- */
   .trend-controls{ display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-3); align-items:center; margin-bottom:var(--sp-3); }
@@ -662,18 +774,6 @@
     letter-spacing:.03em;
     white-space:nowrap;
   }
-  .icon-btn{
-    width:36px; height:36px;
-    border-radius:50%;
-    border:1px solid var(--border-strong);
-    background:var(--well);
-    cursor:pointer;
-    font-size:1.05rem;
-    line-height:1;
-    display:inline-flex; align-items:center; justify-content:center;
-  }
-  .icon-btn:hover{ border-color:var(--accent-strong); }
-
   /* tab bar */
   .tabbar{
     position:fixed; left:0; right:0; bottom:0; z-index:20;
@@ -702,7 +802,7 @@
   .toast{
     position:fixed; left:50%; bottom:calc(86px + env(safe-area-inset-bottom));
     transform:translate(-50%,12px); opacity:0; pointer-events:none;
-    background:var(--accent-fill); color:#1a1206;
+    background:var(--accent-fill); color:var(--on-accent);
     font-weight:600; font-size:var(--fs-small);
     padding:.6rem 1rem; border-radius:6px;
     box-shadow:0 6px 24px var(--shadow);
@@ -816,7 +916,7 @@
   .sw-voice{ background:var(--accent-fill); }
   .sw-pause{ background:var(--teal); opacity:.45; }
   .sw-long{ background:var(--danger); opacity:.5; }
-  .sw-rush{ background:var(--accent-text); }
+  .sw-rush{ background:var(--text); }
   .sw-fast{ background:var(--danger); }
 
   /* scenarios */
@@ -838,10 +938,10 @@
     background:var(--well); border:1px solid var(--border); border-radius:5px;
     padding:.75rem; display:flex; flex-direction:column; gap:.25rem;
   }
-  .badge.locked{ opacity:.6; }
+  .badge.locked{ border-style:dashed; }
   .badge.earned{ border-color:var(--accent-fill); }
   .badge .b-icon{ font-size:1.5rem; line-height:1; }
-  .badge.locked .b-icon{ filter:grayscale(1); }
+  .badge.locked .b-icon{ filter:grayscale(1); opacity:.6; }
   .badge .b-name{ font-family:var(--font-display); font-weight:700; font-size:.92rem; }
   .badge .b-desc{ font-size:.72rem; color:var(--text-dim); }
   .badge .b-prog{ font-family:var(--font-mono); font-size:.68rem; color:var(--text-dim); }
@@ -856,16 +956,6 @@
 
   /* learn */
   .hook-list{ display:flex; flex-direction:column; gap:var(--sp-2); margin-top:var(--sp-3); }
-  .hook-item{
-    background:var(--well); border:1px solid var(--border); border-radius:5px;
-    padding:.8rem .9rem; display:flex; flex-direction:column; gap:.3rem;
-  }
-  .hook-item .h-top{ display:flex; align-items:baseline; gap:.5rem; justify-content:space-between; flex-wrap:wrap; }
-  .hook-item .h-name{ font-family:var(--font-display); font-weight:700; }
-  .hook-item .h-tag{ font-family:var(--font-mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-text); }
-  .hook-item .h-how{ font-size:var(--fs-small); color:var(--text-dim); }
-  .hook-item .h-ex{ font-family:var(--font-display); font-style:italic; font-size:.98rem; }
-  .hook-item .btn{ align-self:flex-start; margin-top:.2rem; padding:.4rem .8rem; }
   .wu-step{ font-family:var(--font-display); font-weight:700; font-size:1.2rem; color:var(--accent-text); }
   .wu-text{ margin:.3rem 0 var(--sp-2); }
   .wu-bar{ height:6px; border-radius:3px; background:var(--well); border:1px solid var(--border); overflow:hidden; margin-top:var(--sp-2); }
@@ -903,9 +993,9 @@
   .pg-cell{ aspect-ratio:1; min-height:38px; border-radius:8px; background:var(--well); border:1px solid var(--border); cursor:pointer; font-family:var(--font-mono); font-size:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; transition:transform .1s ease, border-color .15s ease; padding:0; }
   .pg-cell:hover{ transform:translateY(-2px); border-color:var(--accent-strong); }
   .pg-cell small{ font-size:.62rem; }
-  .pg-cell.done{ background:var(--accent-fill); border-color:var(--accent-strong); color:#1a1206; font-weight:600; }
+  .pg-cell.done{ background:var(--accent-fill); border-color:var(--accent-strong); color:var(--on-accent); font-weight:600; }
   .pg-cell.open{ border:2px dashed var(--accent-text); color:var(--accent-text); }
-  .pg-cell.locked{ color:var(--text-dim); opacity:.6; }
+  .pg-cell.locked{ color:var(--text-dim); background:transparent; }
   .pg-cell[aria-pressed="true"]{ outline:3px solid var(--teal); outline-offset:2px; }
   .pg-cp{ display:flex; width:100%; align-items:center; gap:.6rem; margin-top:6px; padding:.55rem .7rem; border-radius:8px; border:1px solid var(--border-strong); background:var(--well); cursor:pointer; text-align:left; }
   .pg-cp:hover{ border-color:var(--teal); }
@@ -1006,11 +1096,8 @@
   .co-headline{ margin:0 0 .35rem; font-family:var(--font-display); font-style:italic; font-weight:700; font-size:clamp(1.45rem, 5.4vw, 2rem); line-height:1.2; text-wrap:balance; }
   .co-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); margin-top:var(--sp-3); }
   .co-bar[hidden]{ display:none; }
-  @media (max-width:420px){ #co-views{ display:flex; width:100%; } #co-views button{ flex:1; padding-left:.2rem; padding-right:.2rem; } }
-  #tab-coach{ gap:var(--sp-4); }
-  #tab-coach[hidden]{ display:none; }
   .co-hero .module-head{ margin-bottom:0; }
-  .co-honest{ margin:var(--sp-3) 0 0; padding-left:.7rem; border-left:2px solid var(--teal); font-size:.78rem; color:var(--text-dim); }
+  .co-honest{ margin:0; padding-left:.7rem; border-left:2px solid var(--teal); font-size:.78rem; color:var(--text-dim); }
   .co-stack{ display:flex; flex-direction:column; gap:var(--sp-4); position:relative; }
   .co-small{ padding:.42rem .8rem; }
   .co-kicker{ display:block; font-family:var(--font-mono); font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; color:var(--accent-text); margin-bottom:.25rem; }
@@ -1105,6 +1192,174 @@
 
   @media (max-width:360px){ .co-table th, .co-table td{ padding-left:.2rem; padding-right:.2rem; } .co-table th{ letter-spacing:.02em; } }
 
+
+  /* ================= layout: sub-sections, side rail, theme picker ================= */
+  .sec-off{ display:none !important; }
+
+  .theme-btn{ display:inline-flex; align-items:center; gap:.4rem; min-height:36px; padding:.3rem .7rem .3rem .4rem; border-radius:999px; border:1px solid var(--border-strong); background:var(--well); cursor:pointer; font-size:.76rem; font-weight:600; }
+  .theme-btn:hover{ border-color:var(--accent-strong); }
+  .theme-dot{ width:22px; height:22px; border-radius:50%; flex:none; border:1px solid var(--border-strong); background:conic-gradient(var(--accent-fill) 0 33%, var(--teal) 0 66%, var(--panel) 0); }
+
+  .subnav{ position:sticky; top:env(safe-area-inset-top, 0px); z-index:15; background:var(--bg); padding:var(--sp-2) 0 .3rem; }
+  .subnav-row{ display:flex; flex-wrap:wrap; gap:4px; padding:4px; background:var(--well); border:1px solid var(--border-strong); border-radius:14px; }
+  .subnav-btn{ position:relative; flex:1 1 0; min-width:0; min-height:38px; padding:.35rem .25rem; border:none; border-radius:10px; background:transparent; cursor:pointer; font-size:.8rem; font-weight:600; color:var(--text-dim); white-space:nowrap; }
+  .subnav-btn:hover{ color:var(--text); background:var(--panel); }
+  .subnav-btn[aria-current="true"], .subnav-btn[aria-current="true"]:hover{ background:var(--accent-fill); color:var(--on-accent); }
+  .subnav-btn.rec::after{ content:""; position:absolute; top:4px; right:5px; width:8px; height:8px; border-radius:50%; background:var(--danger); border:1px solid var(--on-accent); }
+  .subnav-help{ margin:.35rem .2rem 0; font-size:.74rem; color:var(--text-dim); }
+  @media (max-width:759px){
+    .subnav-row.is-many .subnav-btn{ flex:1 1 calc(25% - 4px); }
+    #subnav-coach .subnav-btn, #subnav-learn .subnav-btn{ font-size:.72rem; padding-left:.1rem; padding-right:.1rem; flex-grow:1; flex-basis:auto; }
+  }
+
+  .next-row{ justify-content:flex-end; }
+  .scn-empty{ text-align:center; }
+
+  /* collapsible groups */
+  .fold{ border:1px solid var(--border); border-radius:8px; background:var(--well); }
+  .fold > summary{ display:flex; align-items:center; gap:.6rem; min-height:44px; padding:.55rem .8rem; cursor:pointer; list-style:none; }
+  .fold > summary::-webkit-details-marker{ display:none; }
+  .fold > summary::after{ content:"+"; margin-left:auto; font-family:var(--font-mono); font-size:1.1rem; color:var(--accent-text); }
+  .fold[open] > summary::after{ content:"\2212"; }
+  .fold > .fold-body{ padding:0 .8rem .8rem; }
+  .fold .h-name{ font-family:var(--font-display); font-weight:700; }
+  .fold .h-tag{ font-family:var(--font-mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-text); }
+  .fold .h-how{ font-size:var(--fs-small); color:var(--text-dim); }
+  .fold .h-ex{ font-family:var(--font-display); font-style:italic; font-size:.98rem; margin:.35rem 0; }
+  .tw-list{ display:flex; flex-direction:column; gap:6px; }
+  .tw-item{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); padding:.5rem 0; border-top:1px solid var(--border); }
+  .tw-item .h-ex{ margin:0; min-width:0; }
+  .tw-item .btn{ flex:none; }
+  .badge-group{ margin:var(--sp-3) 0 .5rem; font-family:var(--font-display); font-size:.95rem; }
+  .badge-group:first-child{ margin-top:0; }
+  .badge-grid + .fold{ margin-top:var(--sp-3); }
+
+  /* theme picker */
+  .themes{ position:fixed; inset:0; z-index:35; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.55); }
+  .themes-box{ width:100%; max-width:620px; max-height:92vh; max-height:92dvh; overflow-y:auto; background:var(--panel); border:1px solid var(--border-strong); border-radius:18px 18px 0 0; padding:var(--sp-3) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); box-shadow:0 -10px 50px var(--shadow); }
+  .themes-head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); }
+  .themes-head h2{ margin:0; font-family:var(--font-display); font-style:italic; font-size:1.4rem; }
+  .themes-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(130px,1fr)); gap:var(--sp-2); margin-top:var(--sp-3); }
+  .swatch{ display:flex; flex-direction:column; gap:.4rem; padding:6px 6px .5rem; text-align:left; border-radius:12px; border:2px solid var(--border); background:var(--well); cursor:pointer; }
+  .swatch:hover{ border-color:var(--accent-strong); }
+  .swatch[aria-pressed="true"]{ border-color:var(--accent-text); box-shadow:0 0 0 2px var(--accent-text); }
+  .sw-view{ display:flex; height:66px; border-radius:7px; overflow:hidden; }
+  .sw-half{ flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; padding:7px; }
+  .sw-card{ align-self:stretch; display:flex; align-items:center; justify-content:space-between; gap:4px; border-radius:5px; padding:3px 7px; font-family:var(--font-display); font-weight:700; font-size:1.05rem; }
+  .sw-card i{ width:10px; height:10px; border-radius:50%; flex:none; }
+  .sw-bar{ display:block; height:9px; width:70%; border-radius:5px; }
+  .swatch strong{ font-size:.82rem; line-height:1.25; }
+  .swatch small{ font-size:.7rem; color:var(--text-dim); line-height:1.3; }
+  .swatch[data-choice="auto"]{ grid-column:span 2; }
+  @media (min-width:640px){ .themes{ align-items:center; padding:var(--sp-3); } .themes-box{ border-radius:18px; } }
+
+  /* phones: tighter, so the main action sits above the fold */
+  @media (max-width:520px){
+    .page{ padding-top:calc(var(--sp-3) + env(safe-area-inset-top)); padding-left:calc(.75rem + env(safe-area-inset-left)); padding-right:calc(.75rem + env(safe-area-inset-right)); }
+    .module{ padding:var(--sp-3); }
+    .module-head{ margin-bottom:var(--sp-2); }
+    .cue-card{ padding:var(--sp-3); }
+    .daily-card{ padding:var(--sp-3); }
+    .daily-topic, .cue-card p{ font-size:1.2rem; }
+    .nameplate{ flex-wrap:nowrap; }
+    .nameplate h1{ font-size:clamp(1.2rem, 5.6vw, 1.6rem); }
+    .np-right{ gap:.35rem; }
+    .streak-chip{ font-size:.66rem; padding:.26rem .45rem; letter-spacing:0; }
+    .theme-btn{ gap:.3rem; padding-right:.5rem; font-size:.7rem; }
+    .framework-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem; }
+    .framework-card{ padding:.6rem; }
+    .framework-card .fw-structure{ font-size:.7rem; }
+    .framework-card .fw-use{ font-size:.72rem; }
+    .badge-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .delta-row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:.4rem; margin-bottom:var(--sp-3); }
+    .delta-chip{ min-width:0; padding:.45rem .5rem; }
+    .week-line{ font-size:.92rem; margin-bottom:var(--sp-2); }
+    .focus-card{ margin-bottom:var(--sp-3); }
+    .focus-card h3{ font-size:1.15rem; }
+    .focus-card p, .focus-card .fc-why{ font-size:.86rem; line-height:1.45; }
+    .pg-headline{ font-size:1.6rem; }
+    .pg-days{ gap:4px; }
+  }
+  @media (max-width:520px){
+    #module-co-hero .module-head{ align-items:center; }
+    .co-bar{ margin-top:var(--sp-2); }
+    .co-small{ padding:.32rem .65rem; font-size:.74rem; }
+    #module-share{ display:flex; flex-direction:column; }
+    #module-share .btn-row{ order:-1; margin:0 0 var(--sp-3); }
+    #module-share .module-head{ order:-2; }
+    #module-share canvas{ align-self:center; }
+    .pg-track{ margin-top:var(--sp-3); }
+  }
+  @media (max-width:360px){
+    .pg-headline{ font-size:1.35rem; }
+    .co-headline{ font-size:1.3rem; }
+    .pg-lead{ font-size:.9rem; margin-top:.35rem; }
+    #module-pg-hero .module-sub{ display:none; }
+    .theme-btn-label{ display:none; }
+    .theme-btn{ padding:.3rem .4rem; }
+    .framework-grid{ grid-template-columns:1fr; }
+    .subnav-btn{ font-size:.72rem; }
+  }
+
+  /* iPad and computer: navigation moves to a side rail */
+  @media (min-width:760px){
+    body{ padding-left:calc(92px + env(safe-area-inset-left)); }
+    .page{ max-width:1100px; padding:calc(var(--sp-4) + env(safe-area-inset-top)) var(--sp-4) var(--sp-5); }
+    .tabbar{ top:0; right:auto; width:calc(92px + env(safe-area-inset-left)); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) env(safe-area-inset-left); border-top:none; border-right:1px solid var(--border-strong); overflow-y:auto; }
+    .tabbar-inner{ flex-direction:column; justify-content:center; min-height:100%; gap:4px; padding:var(--sp-2) 6px; }
+    .tab-btn{ flex:none; padding:.7rem .2rem; border-radius:10px; font-size:.7rem; }
+    .tab-btn:hover{ background:var(--well); }
+    .tab-btn[aria-current="page"]{ background:var(--well); box-shadow:inset 3px 0 0 var(--accent-fill); }
+    .toast{ bottom:var(--sp-4); }
+    .themes-box{ max-width:660px; }
+    .subnav-btn{ font-size:.84rem; }
+    .hook-list.cols, .tw-groups{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; }
+    .framework-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+    #pg-plan{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:var(--sp-4); align-content:start; }
+    #pg-plan > .pg-week:first-child{ grid-column:1 / -1; }
+    #share-canvas{ max-width:380px; }
+    #module-share{ display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:var(--sp-4); align-content:start; }
+    #module-share .module-head{ grid-column:1 / -1; }
+    #module-share canvas{ grid-row:2 / span 2; width:min(380px, 38vw); }
+    #module-share .btn-row, #module-share .note{ grid-column:2; align-self:start; }
+    #module-share .btn-row{ margin-top:0; }
+  }
+  @media (min-width:1200px){
+    body{ padding-left:190px; }
+    .tabbar{ width:190px; }
+    .tabbar-inner{ padding:var(--sp-3) var(--sp-2); }
+    .tab-btn{ flex-direction:row; gap:.7rem; padding:.75rem .9rem; font-size:.9rem; letter-spacing:.02em; }
+    .tab-btn.rec::after{ left:auto; right:.8rem; top:calc(50% - 4px); }
+  }
+  @media (min-width:1000px){
+    .rack.is-wide, #tab-progress[data-section="week"], #tab-progress[data-section="history"]{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; gap:var(--sp-3); }
+    .rack > .subnav, #tab-progress #module-progress{ grid-column:1 / -1; }
+    #tab-today.is-wide{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); grid-template-areas:"daily program" "daily streak" "quick week"; }
+    #tab-today.is-wide #module-daily{ grid-area:daily; align-self:stretch; }
+    #tab-today.is-wide #module-pg-today{ grid-area:program; }
+    #tab-today.is-wide #module-streak{ grid-area:streak; }
+    #tab-today.is-wide #module-quick{ grid-area:quick; align-self:stretch; }
+    #tab-today.is-wide #module-week-mini{ grid-area:week; align-self:stretch; }
+    #tab-practice.is-wide #module-analyze{ grid-column:1 / -1; }
+    #tab-scenarios.is-wide{ grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); }
+    #tab-scenarios.is-wide #module-scn-detail, #tab-scenarios.is-wide #module-scn-empty{ position:sticky; top:var(--sp-3); }
+    .rack.is-wide .next-row-prompt{ display:none; }
+  }
+
+  /* coach: the voice buttons only where replies appear; two columns on a computer */
+  #tab-coach[data-section="mistakes"] .co-bar, #tab-coach[data-section="phrases"] .co-bar, #tab-coach[data-section="history"] .co-bar{ display:none; }
+  @media (min-width:1000px){
+    #tab-coach[data-section="practice"] .co-stack, #tab-coach[data-section="settings"] .co-stack{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; gap:var(--sp-3); }
+    #tab-coach[data-section="practice"] .co-stack > :first-child, #tab-coach[data-section="settings"] .co-stack > :first-child{ grid-row:span 3; }
+    #tab-coach .co-stack > :only-child{ grid-column:1 / -1; }
+    .trend-chart{ max-width:820px; width:100%; margin:0 auto; }
+    #module-co-hero{ display:flex; align-items:center; gap:var(--sp-3); }
+    #module-co-hero .module-head{ flex:1; }
+    #module-co-hero .co-bar{ margin:0; }
+    .hook-list.tw-groups{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+    .tw-groups .tw-item{ flex-wrap:wrap; }
+  }
+
   /* seven tabs on small phones */
   .tab-btn{ min-width:0; }
   @media (max-width:420px){ .tab-btn svg{ width:20px; height:20px; } .tab-btn{ font-size:.6rem; } }
@@ -1118,36 +1373,29 @@
     <h1>Speech Booth</h1>
     <div class="np-right">
       <span class="streak-chip" id="np-streak" title="Your current practice streak"></span>
-      <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch to light theme" title="Switch between dark and light theme">&#9680;</button>
+      <button type="button" class="theme-btn" id="theme-btn" aria-haspopup="dialog" aria-label="Choose a theme" title="Choose the colours of the app"><span class="theme-dot" aria-hidden="true"></span><span class="theme-btn-label">Theme</span></button>
     </div>
   </header>
 
   <!-- ================= COACH ================= -->
   <main class="rack tab-panel" id="tab-coach" hidden>
     <section class="module co-hero" id="module-co-hero">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>English coach</h2>
         <span class="module-sub" id="co-sync" role="status"></span>
       </div>
       <div class="co-bar" id="co-bar" hidden>
-        <div class="segmented" role="group" aria-label="Coach view" id="co-views">
-          <button type="button" data-v="practice" aria-pressed="true">Practice</button>
-          <button type="button" data-v="trackers" aria-pressed="false">Trackers</button>
-          <button type="button" data-v="settings" aria-pressed="false">Settings</button>
-        </div>
         <button type="button" class="btn co-small" id="co-mute" title="Turn automatic read-aloud of replies on or off" hidden></button>
         <button type="button" class="btn co-small" id="co-stopvoice" hidden>■ Stop voice</button>
       </div>
-      <p class="co-honest" id="co-honest" hidden>The coach reads <strong>text only</strong>: it cannot judge your pronunciation or stress. What you send goes to Claude with your profile and trackers, using your plan&rsquo;s limits.</p>
     </section>
     <div class="co-stack" id="co-body"></div>
+    <p class="co-honest" id="co-honest" hidden>The coach reads <strong>text only</strong>: it cannot judge your pronunciation or stress. What you send goes to Claude with your profile and trackers, using your plan&rsquo;s limits.</p>
   </main>
 
   <!-- ================= TODAY ================= -->
   <main class="rack tab-panel" id="tab-today">
     <section class="module pg-today" id="module-pg-today">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>28-day program</h2>
         <span class="module-sub">9 minutes a day</span>
@@ -1163,7 +1411,6 @@
     </section>
 
     <section class="module" id="module-streak">
-      <span class="ch">02</span>
       <div class="module-head">
         <h2>Streak</h2>
         <span class="module-sub" id="streak-greeting">practice a little, every day</span>
@@ -1180,7 +1427,6 @@
     </section>
 
     <section class="module" id="module-daily">
-      <span class="ch">03</span>
       <div class="module-head">
         <h2>Daily challenge</h2>
         <span class="module-sub" id="daily-date"></span>
@@ -1190,19 +1436,18 @@
         <p class="daily-topic" id="daily-topic"></p>
         <div class="cue-meta" id="daily-meta"></div>
       </div>
-      <div class="daily-extra">
-        <div><span class="de-label">Warm-up</span><span id="daily-twister"></span></div>
-        <div><span class="de-label">Word of the day</span><span id="daily-word"></span></div>
-      </div>
       <div class="btn-row">
         <button type="button" class="btn btn-primary" id="daily-start">Start challenge</button>
         <span class="daily-done" id="daily-done"></span>
+      </div>
+      <div class="daily-extra">
+        <div><span class="de-label">Warm-up</span><span id="daily-twister"></span></div>
+        <div><span class="de-label">Word of the day</span><span id="daily-word"></span></div>
       </div>
       <p class="note">A new topic every day, the same for everyone. Doing it keeps your streak alive.</p>
     </section>
 
     <section class="module" id="module-quick">
-      <span class="ch">04</span>
       <div class="module-head">
         <h2>Quick start</h2>
         <span class="module-sub">jump straight into a mode</span>
@@ -1216,7 +1461,6 @@
     </section>
 
     <section class="module" id="module-week-mini">
-      <span class="ch">05</span>
       <div class="module-head">
         <h2>This week</h2>
         <span class="module-sub">last 7 days</span>
@@ -1229,7 +1473,6 @@
   <!-- ================= 28-DAY PROGRAM ================= -->
   <main class="rack tab-panel" id="tab-program" hidden>
     <section class="module pg-hero" id="module-pg-hero">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>28 days</h2>
         <span class="module-sub">articulation &middot; 9 minutes a day</span>
@@ -1247,7 +1490,6 @@
     </section>
 
     <section class="module" id="module-pg-plan">
-      <span class="ch">02</span>
       <div class="module-head">
         <h2>Your plan</h2>
         <span class="module-sub">tap a day to see the lesson</span>
@@ -1263,7 +1505,6 @@
     </section>
 
     <section class="module" id="module-pg-finish">
-      <span class="ch">03</span>
       <div class="module-head">
         <h2>Finish line</h2>
         <span class="module-sub">certificate and blind listening</span>
@@ -1287,7 +1528,6 @@
     </section>
 
     <section class="module" id="module-pg-how">
-      <span class="ch">04</span>
       <div class="module-head">
         <h2>How it is measured</h2>
         <span class="module-sub">read before day 0</span>
@@ -1312,7 +1552,6 @@
   <main class="rack tab-panel" id="tab-practice" hidden>
     <!-- Module 1: Prompt generator -->
     <section class="module" id="module-prompt">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>Prompt</h2>
         <span class="module-sub">what you'll say or read</span>
@@ -1369,11 +1608,11 @@
       </div>
       <div class="cue-meta" id="cue-meta"></div>
       <p class="cue-hint" id="cue-hint"></p>
+      <div class="btn-row next-row next-row-prompt" id="to-record-row" hidden><button type="button" class="btn btn-primary" id="to-record">Next: record it &rarr;</button></div>
     </section>
 
     <!-- Module 2: Recorder -->
     <section class="module" id="module-record">
-      <span class="ch">02</span>
       <div class="module-head">
         <h2>Record</h2>
         <span class="module-sub" id="record-sub">2&ndash;3 minutes or more</span>
@@ -1407,6 +1646,7 @@
 
       <div class="playback-row" id="playback-row" style="display:none;">
         <audio id="playback" controls></audio>
+        <button type="button" class="btn btn-primary" id="to-analyze">Analyze this take &rarr;</button>
         <button type="button" class="btn" id="rerecord-btn">Re-record</button>
         <button type="button" class="btn" id="download-btn">Download recording</button>
       </div>
@@ -1426,14 +1666,13 @@
 
     <!-- Module 3: Analyze -->
     <section class="module" id="module-analyze">
-      <span class="ch">03</span>
       <div class="module-head">
         <h2>Analyze</h2>
         <span class="module-sub">pace &middot; pauses &middot; articulation &middot; fillers &middot; grammar</span>
       </div>
 
       <button type="button" class="btn btn-primary" id="analyze-btn" disabled>Analyze recording</button>
-      <p class="analyze-empty" id="analyze-empty">Record something in Channel 02 first.</p>
+      <p class="analyze-empty" id="analyze-empty">Record a take first, under Record.</p>
 
       <div id="analyze-results" style="display:none;">
         <div class="meters" id="meters"></div>
@@ -1475,7 +1714,6 @@
   <!-- ================= SCENARIOS ================= -->
   <main class="rack tab-panel" id="tab-scenarios" hidden>
     <section class="module" id="module-scenarios">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>Scenarios</h2>
         <span class="module-sub">rehearse the moment you're preparing for</span>
@@ -1483,8 +1721,16 @@
       <div class="scn-grid" id="scn-grid"></div>
     </section>
 
+    <section class="module scn-empty" id="module-scn-empty">
+      <div class="module-head">
+        <h2>Rehearse</h2>
+        <span class="module-sub">nothing picked yet</span>
+      </div>
+      <p class="note">Pick a scene and its question, structure and tips appear here.</p>
+      <div class="btn-row" style="justify-content:center"><button type="button" class="btn btn-primary" id="scn-random">Surprise me</button></div>
+    </section>
+
     <section class="module" id="module-scn-detail" hidden>
-      <span class="ch">02</span>
       <div class="module-head">
         <h2 id="scn-name">Scenario</h2>
         <span class="module-sub" id="scn-sub"></span>
@@ -1502,7 +1748,6 @@
   <!-- ================= PROGRESS ================= -->
   <main class="rack tab-panel" id="tab-progress" hidden>
     <section class="module" id="module-overview">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>Overview</h2>
         <span class="module-sub">everything you've practiced</span>
@@ -1512,8 +1757,15 @@
       <div class="delta-row" id="best-chips"></div>
     </section>
 
+    <section class="module" id="module-focus">
+      <div class="module-head">
+        <h2>What to work on</h2>
+        <span class="module-sub">picked from your last 7 days</span>
+      </div>
+      <div id="focus-body"></div>
+    </section>
+
     <section class="module" id="module-weekly">
-      <span class="ch">02</span>
       <div class="module-head">
         <h2>Weekly summary</h2>
         <span class="module-sub">last 7 days vs the 7 before</span>
@@ -1523,7 +1775,6 @@
     </section>
 
     <section class="module" id="module-trends">
-      <span class="ch">03</span>
       <div class="module-head">
         <h2>Voice trends</h2>
         <span class="module-sub">your daily average, take after take</span>
@@ -1550,7 +1801,6 @@
     </section>
 
     <section class="module" id="module-pg-report">
-      <span class="ch">04</span>
       <div class="module-head">
         <h2>Checkpoint report</h2>
         <span class="module-sub">28-day program, compared with day 0</span>
@@ -1558,26 +1808,15 @@
       <div id="pg-report"></div>
     </section>
 
-    <section class="module" id="module-focus">
-      <span class="ch">05</span>
-      <div class="module-head">
-        <h2>What to work on</h2>
-        <span class="module-sub">picked from your last 7 days</span>
-      </div>
-      <div id="focus-body"></div>
-    </section>
-
     <section class="module" id="module-badges">
-      <span class="ch">06</span>
       <div class="module-head">
         <h2>Badges</h2>
         <span class="module-sub" id="badge-count"></span>
       </div>
-      <div class="badge-grid" id="badge-grid"></div>
+      <div id="badge-grid"></div>
     </section>
 
     <section class="module" id="module-ba">
-      <span class="ch">07</span>
       <div class="module-head">
         <h2>Before &amp; after</h2>
         <span class="module-sub">hear how far you've come</span>
@@ -1588,7 +1827,6 @@
 
     <!-- Day-over-day (kept from the original) -->
     <section class="module" id="module-progress">
-      <span class="ch">08</span>
       <div class="module-head">
         <h2>Day over day</h2>
         <span class="module-sub">analysis results, saved on this device</span>
@@ -1605,7 +1843,6 @@
     </section>
 
     <section class="module" id="module-share">
-      <span class="ch">09</span>
       <div class="module-head">
         <h2>Share card</h2>
         <span class="module-sub">a snapshot of your progress</span>
@@ -1619,7 +1856,6 @@
     </section>
 
     <section class="module" id="module-backup">
-      <span class="ch">10</span>
       <div class="module-head">
         <h2>Backup &amp; reminders</h2>
         <span class="module-sub">keep your data safe</span>
@@ -1651,7 +1887,6 @@
   <main class="rack tab-panel" id="tab-learn" hidden>
     <!-- Frameworks (kept from the original) -->
     <section class="module" id="module-frameworks">
-      <span class="ch">01</span>
       <div class="module-head">
         <h2>Frameworks</h2>
         <span class="module-sub">structure for speaking on the spot</span>
@@ -1692,7 +1927,13 @@
 
       <p class="fw-tip"><strong>Fallback for anything:</strong> signpost &rarr; body &rarr; recap. Even in 20 seconds &mdash; "Two things on this: [point one], [point two]. So bottom line: [recap]." It makes rambling structurally difficult.</p>
 
-      <h3 class="fw-subhead">Phrasing for impact</h3>
+    </section>
+
+    <section class="module" id="module-phrasing">
+      <div class="module-head">
+        <h2>Phrasing for impact</h2>
+        <span class="module-sub">small changes you can hear</span>
+      </div>
       <ul class="fw-list">
         <li><strong>Lead with the conclusion</strong> &mdash; say the point first, then justify it.</li>
         <li><strong>Cut hedges</strong> &mdash; "I think maybe we could possibly&hellip;" &rarr; just state it.</li>
@@ -1718,7 +1959,6 @@
     </section>
 
     <section class="module" id="module-hooks">
-      <span class="ch">02</span>
       <div class="module-head">
         <h2>Openers &amp; closers</h2>
         <span class="module-sub">the first and last lines people remember</span>
@@ -1729,11 +1969,10 @@
         <button type="button" data-hf="close" aria-pressed="false">Closers</button>
       </div>
       <p class="note">Tap <em>Drill it</em> for a 20-second exercise: a random subject, and you try the technique out loud.</p>
-      <div class="hook-list" id="hook-list"></div>
+      <div class="hook-list cols" id="hook-list"></div>
     </section>
 
     <section class="module" id="module-warmup">
-      <span class="ch">03</span>
       <div class="module-head">
         <h2>Warm-up</h2>
         <span class="module-sub">voice, breath and tongue twisters</span>
@@ -1757,9 +1996,15 @@
         </div>
       </div>
 
-      <h3 class="fw-subhead">Tongue twisters</h3>
+    </section>
+
+    <section class="module" id="module-twisters">
+      <div class="module-head">
+        <h2>Tongue twisters</h2>
+        <span class="module-sub">open a level</span>
+      </div>
       <p class="note" style="margin-top:0">Say it slowly first, then faster, keeping every consonant clean. <em>Say it</em> loads the twister into the recorder.</p>
-      <div class="hook-list" id="twister-list"></div>
+      <div class="hook-list tw-groups" id="twister-list"></div>
     </section>
   </main>
 
@@ -1790,6 +2035,16 @@
     </header>
     <ol class="pg-steps" id="pg-steps"></ol>
     <div id="pg-sheet-body"></div>
+  </div>
+</div>
+<div class="themes" id="themes" hidden>
+  <div class="themes-box" role="dialog" aria-modal="true" aria-labelledby="themes-title">
+    <div class="themes-head">
+      <h2 id="themes-title">Choose a theme</h2>
+      <button type="button" class="btn" id="themes-done">Done</button>
+    </div>
+    <p class="note" id="themes-help"></p>
+    <div class="themes-grid" id="themes-grid"></div>
   </div>
 </div>
 <div class="confirm" id="confirm" hidden>
@@ -1915,8 +2170,7 @@
     return (m < 10 ? m.toFixed(1) : String(Math.round(m)));
   }
 
-  var settings = lsGet(SETTINGS_KEY, {});
-  if (!settings || typeof settings !== "object") settings = {};
+  var settings = SB_UI.migrate(lsGet(SETTINGS_KEY, {}));
   function saveSettings(){ lsSet(SETTINGS_KEY, settings); }
 
   /* The Claude version runs in a frame where window.confirm does nothing, so it asks in the page. */
@@ -2239,7 +2493,7 @@
     cur = c;
     applyModeUI();
     showCue(c);
-    showTab("practice");
+    showTab("practice", "prompt");
   }
 
   modeButtons.read.addEventListener("click", function(){ if (!guardBusy()) selectMode("read"); });
@@ -2290,10 +2544,10 @@
   var wheelCtx = wheelCanvas.getContext("2d");
   var wheelAngle = 0;
   var spinning = false;
-  var WHEEL_COLORS = ["#e2a33b","#4fa491","#e2685c","#c9a96a","#6fb7a6","#c97a5a"];
 
   function drawWheel(){
     var size = wheelCanvas.width, r = size / 2, n = WHEEL.length, seg = Math.PI * 2 / n;
+    var look = currentTheme();
     var cs = getComputedStyle(document.documentElement);
     var wellColor = cs.getPropertyValue("--well").trim() || "#0f0d08";
     var borderColor = cs.getPropertyValue("--border-strong").trim() || "#555";
@@ -2306,14 +2560,14 @@
       wheelCtx.moveTo(0, 0);
       wheelCtx.arc(0, 0, r - 8, i * seg, (i + 1) * seg);
       wheelCtx.closePath();
-      wheelCtx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+      wheelCtx.fillStyle = look.wheel[i % look.wheel.length];
       wheelCtx.fill();
       wheelCtx.lineWidth = 3;
       wheelCtx.strokeStyle = wellColor;
       wheelCtx.stroke();
       wheelCtx.save();
       wheelCtx.rotate((i + 0.5) * seg);
-      wheelCtx.fillStyle = "#1a1206";
+      wheelCtx.fillStyle = look.wheelInk;
       wheelCtx.font = "700 30px 'Work Sans', sans-serif";
       wheelCtx.textAlign = "right";
       wheelCtx.textBaseline = "middle";
@@ -2427,7 +2681,10 @@
 
   function setState(next){
     state = next;
-    if (practiceTabBtn) practiceTabBtn.classList.toggle("rec", next === "recording" || next === "counting");
+    var live = next === "recording" || next === "counting";
+    if (practiceTabBtn) practiceTabBtn.classList.toggle("rec", live);
+    var step = document.querySelector("#subnav-practice [data-section=\"record\"]");
+    if (step) step.classList.toggle("rec", live);
   }
 
   function fmtTime(ms){
@@ -2445,6 +2702,7 @@
     } else {
       cueEcho.hidden = true;
     }
+    $("to-record-row").hidden = !(cur && cur.cue);
     var lim = getLimitSec();
     recordSub.textContent = lim ? "auto-stops at " + fmtTime(lim * 1000) : "2–3 minutes or more";
   }
@@ -3693,7 +3951,7 @@
       g.fillRect(i * bw, mid - h / 2, Math.max(1, bw - 0.8), h);
     });
 
-    g.fillStyle = col("--accent-text");
+    g.fillStyle = col("--text");
     lastPace.runs.forEach(function(r){
       if (r.end - r.start >= 10) g.fillRect(xAt(r.start), 70, Math.max(2, xAt(r.end) - xAt(r.start)), 4);
     });
@@ -3946,34 +4204,51 @@
     row.appendChild(deltaChip("Pace", w1.wpm, w0.wpm, 0, " wpm", true));
   }
 
+  function badgeCard(b, st, earned){
+    var p = b.prog(st), got = !!earned[b.id];
+    var card = document.createElement("div");
+    card.className = "badge " + (got ? "earned" : "locked");
+    var ic = document.createElement("div"); ic.className = "b-icon"; ic.textContent = b.icon;
+    var nm = document.createElement("div"); nm.className = "b-name"; nm.textContent = b.name;
+    var ds = document.createElement("div"); ds.className = "b-desc"; ds.textContent = b.desc;
+    card.appendChild(ic); card.appendChild(nm); card.appendChild(ds);
+    var pr = document.createElement("div"); pr.className = "b-prog";
+    if (got){
+      pr.textContent = "Earned " + new Date(earned[b.id]).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      card.appendChild(pr);
+    } else {
+      pr.textContent = Math.min(p[0], p[1]) + " / " + p[1] + p[2];
+      var bar = document.createElement("div"); bar.className = "b-bar";
+      var fill = document.createElement("span"); fill.style.width = Math.round(Math.min(1, p[0] / p[1]) * 100) + "%";
+      bar.appendChild(fill);
+      card.appendChild(bar); card.appendChild(pr);
+    }
+    return card;
+  }
+  var badgesFoldOpen = false;
   function renderBadges(){
     var st = computeStats(), earned = lsGet(BADGES_KEY, {}) || {};
-    var grid = $("badge-grid");
-    grid.innerHTML = "";
-    var count = 0;
-    BADGES.forEach(function(b){
-      var p = b.prog(st), got = !!earned[b.id];
-      if (got) count++;
-      var card = document.createElement("div");
-      card.className = "badge " + (got ? "earned" : "locked");
-      var ic = document.createElement("div"); ic.className = "b-icon"; ic.textContent = b.icon;
-      var nm = document.createElement("div"); nm.className = "b-name"; nm.textContent = b.name;
-      var ds = document.createElement("div"); ds.className = "b-desc"; ds.textContent = b.desc;
-      card.appendChild(ic); card.appendChild(nm); card.appendChild(ds);
-      var pr = document.createElement("div"); pr.className = "b-prog";
-      if (got){
-        pr.textContent = "Earned " + new Date(earned[b.id]).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-        card.appendChild(pr);
-      } else {
-        pr.textContent = Math.min(p[0], p[1]) + " / " + p[1] + p[2];
-        var bar = document.createElement("div"); bar.className = "b-bar";
-        var fill = document.createElement("span"); fill.style.width = Math.round(Math.min(1, p[0] / p[1]) * 100) + "%";
-        bar.appendChild(fill);
-        card.appendChild(bar); card.appendChild(pr);
-      }
-      grid.appendChild(card);
-    });
-    $("badge-count").textContent = count + " of " + BADGES.length + " earned";
+    var box = $("badge-grid");
+    box.innerHTML = "";
+    var got = BADGES.filter(function(b){ return !!earned[b.id]; });
+    function share(b){ var p = b.prog(st); return p[0] / p[1]; }
+    var locked = BADGES.filter(function(b){ return !earned[b.id]; }).sort(function(a, b){ return share(b) - share(a); });
+    function grid(list){
+      var g = document.createElement("div"); g.className = "badge-grid";
+      list.forEach(function(b){ g.appendChild(badgeCard(b, st, earned)); });
+      return g;
+    }
+    function head(text){ var h = document.createElement("h3"); h.className = "badge-group"; h.textContent = text; box.appendChild(h); }
+    if (got.length){ head("Earned"); box.appendChild(grid(got)); }
+    if (locked.length){ head("Next up"); box.appendChild(grid(locked.slice(0, 4))); }
+    if (locked.length > 4){
+      var d = document.createElement("details"); d.className = "fold"; d.open = badgesFoldOpen;
+      d.addEventListener("toggle", function(){ badgesFoldOpen = d.open; });
+      var sm = document.createElement("summary"); sm.textContent = "Show the other " + (locked.length - 4) + " badges";
+      var body = document.createElement("div"); body.className = "fold-body"; body.appendChild(grid(locked.slice(4)));
+      d.appendChild(sm); d.appendChild(body); box.appendChild(d);
+    }
+    $("badge-count").textContent = got.length + " of " + BADGES.length + " earned";
   }
 
   var baUrls = [];
@@ -4188,29 +4463,25 @@
   window.addEventListener("resize", function(){ if (!$("tab-progress").hidden) drawTrend(); });
 
   /* ---- what to work on ---- */
-  function goLearn(id){
-    showTab("learn");
-    setTimeout(function(){ var el = $(id); if (el) el.scrollIntoView({ block:"start" }); }, 60);
-  }
   var FOCUS_DRILLS = {
     clarity: { title:"Sharpen your word endings",
       text:"Pick a tongue twister and over-articulate every word ending — the t, d, k and s sounds — at half speed, then build back up. Then re-record the same take and compare.",
-      links:[{ label:"Open tongue twisters", act:function(){ goLearn("module-warmup"); } }] },
+      links:[{ label:"Open tongue twisters", act:function(){ goTo("module-twisters"); } }] },
     tone: { title:"Add some melody",
       text:"Read a paragraph aloud with exaggerated emphasis: stress one key word in every sentence and let your pitch climb and fall on purpose. Then record a take at about 70% of that energy.",
-      links:[{ label:"Record a read-aloud", act:function(){ showTab("practice"); } }, { label:"Voice warm-up", act:function(){ goLearn("module-warmup"); } }] },
+      links:[{ label:"Record a read-aloud", act:function(){ goTo("module-prompt"); } }, { label:"Voice warm-up", act:function(){ goTo("module-warmup"); } }] },
     volume: { title:"Keep a steady mic distance",
       text:"Fix your distance to the mic (about a fist-width from your mouth, or the phone propped at one spot) and keep it there. Breathe low and finish each sentence as strongly as you started it.",
-      links:[{ label:"Breathing warm-up", act:function(){ goLearn("module-warmup"); } }, { label:"Record a take", act:function(){ showTab("practice"); } }] },
+      links:[{ label:"Breathing warm-up", act:function(){ goTo("module-warmup"); } }, { label:"Record a take", act:function(){ goTo("module-record"); } }] },
     fillers: { title:"Swap fillers for pauses",
       text:"Every time an “um” or “like” wants out, close your mouth and pause for half a second instead. Lead with your point, and slow down about 10% so your thoughts can keep up.",
-      links:[{ label:"See “Phrasing for impact”", act:function(){ goLearn("module-frameworks"); } }, { label:"Record a take", act:function(){ showTab("practice"); } }] },
+      links:[{ label:"See “Phrasing for impact”", act:function(){ goTo("module-phrasing"); } }, { label:"Record a take", act:function(){ goTo("module-record"); } }] },
     paceFast: { title:"Ease off the accelerator",
       text:"Breathe at every full stop and pause a beat after your key points. Try the slow-to-fast tongue twister to feel how control sounds at a lower gear.",
-      links:[{ label:"Open tongue twisters", act:function(){ goLearn("module-warmup"); } }] },
+      links:[{ label:"Open tongue twisters", act:function(){ goTo("module-twisters"); } }] },
     paceSlow: { title:"Bring a little more energy",
       text:"Say each sentence as if you're telling it to a friend across a table: shorter pauses, one idea per breath. Check the pace map after a take to see where you drag.",
-      links:[{ label:"Record a take", act:function(){ showTab("practice"); } }] }
+      links:[{ label:"Record a take", act:function(){ goTo("module-record"); } }] }
   };
 
   /* 0-100 "how good" so different metrics can be compared */
@@ -4266,7 +4537,7 @@
     }
     card.innerHTML = "<div class=\"fc-kicker\">" + (strong ? "Polish" : "Focus") + " · " + best.m.label + "</div>";
     var h = document.createElement("h3"); h.textContent = dr.title; card.appendChild(h);
-    var w = document.createElement("p"); w.className = "fc-why"; w.textContent = why; card.appendChild(w);
+    var w = document.createElement("p"); w.className = "fc-why"; w.textContent = why;
     var tx = document.createElement("p"); tx.textContent = dr.text; card.appendChild(tx);
     var row = document.createElement("div"); row.className = "btn-row";
     dr.links.forEach(function(l, i){
@@ -4277,6 +4548,7 @@
       row.appendChild(b);
     });
     card.appendChild(row);
+    card.appendChild(w);
     box.appendChild(card);
 
     var sub = document.createElement("h3"); sub.className = "fw-subhead"; sub.textContent = "Your last 7 days, at a glance";
@@ -4349,14 +4621,15 @@
     var W = 1080, H = 1350;
     var st = computeStats(), w1 = thisWeek();
     var earnedCount = Object.keys(lsGet(BADGES_KEY, {}) || {}).length;
-    var BG = "#15130d", PANEL = "#1c1811", TEXT = "#efe9db", DIM = "#a89f8c", ACC = "#e2a33b";
+    var look = currentTheme();
+    var BG = look.bg, PANEL = look.panel, TEXT = look.text, DIM = look.dim, ACC = look.accentText;
     g.clearRect(0, 0, W, H);
     g.fillStyle = BG; g.fillRect(0, 0, W, H);
-    g.strokeStyle = "rgba(239,233,219,.2)"; g.lineWidth = 2; g.strokeRect(48, 48, W - 96, H - 96);
+    g.strokeStyle = "rgba(" + look.line + ",.24)"; g.lineWidth = 2; g.strokeRect(48, 48, W - 96, H - 96);
     g.textBaseline = "alphabetic";
 
     g.fillStyle = DIM; g.font = "500 30px 'IBM Plex Mono', monospace";
-    g.textAlign = "left"; g.fillText("SPEECH BOOTH", 96, 130);
+    g.textAlign = "left"; g.fillText(SB_UI.CFG.name.toUpperCase(), 96, 130);
     g.textAlign = "right"; g.fillText(fmtDate(todayKey()).toUpperCase(), W - 96, 130);
     g.textAlign = "left";
 
@@ -4378,7 +4651,7 @@
     tiles.forEach(function(t, i){
       var x = 96 + i * (tw + 24), y = 830, h = 230;
       g.fillStyle = PANEL; g.fillRect(x, y, tw, h);
-      g.strokeStyle = "rgba(239,233,219,.16)"; g.lineWidth = 2; g.strokeRect(x, y, tw, h);
+      g.strokeStyle = "rgba(" + look.line + ",.2)"; g.lineWidth = 2; g.strokeRect(x, y, tw, h);
       g.fillStyle = ACC; g.font = "italic 700 100px Fraunces, Georgia, serif";
       g.fillText(t[0], x + 28, y + 128);
       g.fillStyle = DIM; g.font = "500 28px 'Work Sans', sans-serif";
@@ -4386,10 +4659,10 @@
     });
 
     g.fillStyle = TEXT; g.font = "italic 700 52px Fraunces, Georgia, serif";
-    wrapText(g, shareHighlight(st), 96, 1170, W - 192, 66);
+    wrapText(g, shareHighlight(st), 96, 1132, W - 192, 62);
 
     g.fillStyle = DIM; g.font = "500 28px 'IBM Plex Mono', monospace";
-    g.fillText(SITE_URL.replace("https://", ""), 96, H - 96);
+    g.fillText(SITE_URL.replace("https://", ""), 96, H - 78);
   }
 
   var fontsReady = (document.fonts && document.fonts.load)
@@ -4424,7 +4697,7 @@
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   $("export-btn").addEventListener("click", function(){
     var data = {
-      app: "speech-booth", version: 4, exportedAt: new Date().toISOString(),
+      app: "speech-booth", version: 5, exportedAt: new Date().toISOString(),
       sessions: loadSessions(), history: loadHistory(),
       badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings,
       program: loadProgram(), coach: COACH.exportData()
@@ -4457,6 +4730,10 @@
           lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
           lsSet(MISC_KEY, d.misc && typeof d.misc === "object" ? d.misc : {});
           if (coach) COACH.importData(coach);
+          var look = SB_UI.importedLook(d.settings);
+          if (look.sections) settings.sections = look.sections;
+          if (look.themeId) setTheme(look.themeId); else saveSettings();
+          applySections("progress");
           checkBadges(true);
           refreshAll();
           note.textContent = "Imported " + sessions.length + " takes and " + hist.length + " analyses" + (coach ? ", plus the coach trackers" : "") + ".";
@@ -4549,6 +4826,7 @@
     scnPrompt = pick(s.prompts);
     Array.prototype.forEach.call(document.querySelectorAll(".scn-btn"), function(b){ b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
     $("module-scn-detail").hidden = false;
+    $("module-scn-empty").hidden = true;
     $("scn-name").textContent = s.name;
     $("scn-sub").textContent = fmtLimit(s.limit) + " · " + s.fw;
     showScenarioPrompt();
@@ -4556,8 +4834,10 @@
     var tips = $("scn-tips");
     tips.innerHTML = "";
     s.tips.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; tips.appendChild(li); });
-    $("module-scn-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (isWideAll("scenarios")) $("module-scn-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    else showTab("scenarios", "rehearse");
   }
+  $("scn-random").addEventListener("click", function(){ selectScenario(pick(SCENARIOS).id); });
   $("scn-another").addEventListener("click", function(){
     if (!scnSel) return;
     scnPrompt = otherThan(scnSel.prompts, scnPrompt);
@@ -4586,7 +4866,7 @@
       var q = b.dataset.quick;
       if (q === "twister"){ readSub = "twisters"; selectMode("read"); }
       else selectMode(q);
-      showTab("practice");
+      showTab("practice", "prompt");
       generatePrompt();
     });
   });
@@ -4605,21 +4885,29 @@
     };
   }
 
+  function node(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
   function renderHooks(){
     var list = $("hook-list");
     list.innerHTML = "";
     HOOKS.forEach(function(h){
       if (hookFilter !== "all" && h.type !== hookFilter) return;
-      var item = document.createElement("div"); item.className = "hook-item";
-      var top = document.createElement("div"); top.className = "h-top";
-      var nm = document.createElement("span"); nm.className = "h-name"; nm.textContent = h.name;
-      var tg = document.createElement("span"); tg.className = "h-tag"; tg.textContent = h.type === "open" ? "opener" : "closer";
-      top.appendChild(nm); top.appendChild(tg);
-      var how = document.createElement("div"); how.className = "h-how"; how.textContent = h.how;
-      var ex = document.createElement("div"); ex.className = "h-ex"; ex.textContent = "“" + h.ex + "”";
-      var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Drill it (20s)";
+      var item = node("details", "fold hook-fold");
+      if (!list.childNodes.length) item.open = true;
+      var top = node("summary");
+      top.appendChild(node("span", "h-name", h.name));
+      top.appendChild(node("span", "h-tag", h.type === "open" ? "opener" : "closer"));
+      var body = node("div", "fold-body");
+      body.appendChild(node("div", "h-how", h.how));
+      body.appendChild(node("div", "h-ex", "“" + h.ex + "”"));
+      var btn = node("button", "btn", "Drill it (20s)"); btn.type = "button";
       btn.addEventListener("click", function(){ startExternal(hookCue(h, pick(SUBJECTS)), 20, 10); });
-      item.appendChild(top); item.appendChild(how); item.appendChild(ex); item.appendChild(btn);
+      body.appendChild(btn);
+      item.appendChild(top); item.appendChild(body);
       list.appendChild(item);
     });
   }
@@ -4642,16 +4930,25 @@
   function renderTwisterList(){
     var list = $("twister-list");
     list.innerHTML = "";
-    TWISTERS.forEach(function(tw){
-      var item = document.createElement("div"); item.className = "hook-item";
-      var top = document.createElement("div"); top.className = "h-top";
-      var ex = document.createElement("span"); ex.className = "h-ex"; ex.textContent = tw.t;
-      var tg = document.createElement("span"); tg.className = "h-tag"; tg.textContent = tw.level;
-      top.appendChild(ex); top.appendChild(tg);
-      var btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Say it";
-      btn.addEventListener("click", function(){ startExternal(twisterCue(tw), 0, 0); });
-      item.appendChild(top); item.appendChild(btn);
-      list.appendChild(item);
+    var levels = TWISTERS.map(function(t){ return t.level; }).filter(function(l, i, a){ return a.indexOf(l) === i; });
+    levels.forEach(function(level, i){
+      var all = TWISTERS.filter(function(t){ return t.level === level; });
+      var group = node("details", "fold");
+      group.open = i === 0 || window.matchMedia(SB_UI.CFG.wideQuery).matches;
+      var top = node("summary");
+      top.appendChild(node("span", "h-name", level.charAt(0).toUpperCase() + level.slice(1)));
+      top.appendChild(node("span", "h-tag", all.length + " twisters"));
+      var body = node("div", "fold-body tw-list");
+      all.forEach(function(tw){
+        var item = node("div", "tw-item");
+        item.appendChild(node("span", "h-ex", tw.t));
+        var btn = node("button", "btn", "Say it"); btn.type = "button";
+        btn.addEventListener("click", function(){ startExternal(twisterCue(tw), 0, 0); });
+        item.appendChild(btn);
+        body.appendChild(item);
+      });
+      group.appendChild(top); group.appendChild(body);
+      list.appendChild(group);
     });
   }
 
@@ -6080,10 +6377,7 @@
     return [7, 14, 21, 28].filter(function(d){ return PG.takesOf(state, d).length; });
   }
 
-  function showReport(){
-    showTab("progress");
-    $("module-pg-report").scrollIntoView({ block: "start" });
-  }
+  function showReport(){ goTo("module-pg-report"); }
 
   function renderPgReport(){
     var box = $("pg-report");
@@ -6091,7 +6385,7 @@
     box.innerHTML = "";
     if (!PG.checkpointDone(state, 0)){
       add(box, el("p", "analyze-empty", "Finish the three day 0 takes of the 28-day program to start a report."),
-        add(el("div", "btn-row"), button("Open the program", "", function(){ showTab("program"); })));
+        add(el("div", "btn-row"), button("Open the program", "", function(){ goTo("module-pg-hero"); })));
       return;
     }
     var later = laterDays(state);
@@ -6250,7 +6544,7 @@
   var pgHeroRun = null;
   $("pg-next-btn").addEventListener("click", function(){ if (pgHeroRun) pgHeroRun(); });
   $("pg-report-btn").addEventListener("click", showReport);
-  $("pg-today-btn").addEventListener("click", function(){ showTab("program"); });
+  $("pg-today-btn").addEventListener("click", function(){ goTo("module-pg-hero"); });
 
   function renderPgToday(){
     var state = loadProgram(), c = nextCopy(state);
@@ -6353,7 +6647,8 @@
 
   function drawCertificate(state){
     var cv = $("pg-cert-canvas"), g = cv.getContext("2d"), W = cv.width, H = cv.height;
-    var INK = "#2a2418", DIM = "#6a604d", BRASS = "#a8701a", PAPER = "#f7f1e0";
+    var paint = SB_UI.CFG.certificate;
+    var INK = paint.ink, DIM = paint.dim, BRASS = paint.accent, PAPER = paint.paper;
     var DISPLAY = "Fraunces, Georgia, serif", BODY = "'Work Sans', sans-serif", MONO = "'IBM Plex Mono', monospace";
     var dates = Object.keys(state.lessons).map(function(k){ return state.lessons[k].date; }).sort();
     var distinct = dates.filter(function(d, i){ return dates.indexOf(d) === i; }).length;
@@ -6364,11 +6659,11 @@
     g.lineWidth = 2; g.strokeRect(56, 56, W - 112, H - 112);
     /* a row of 28 marks, one per lesson */
     for (var i = 0; i < 28; i++){
-      g.fillStyle = state.lessons[i + 1] ? BRASS : "rgba(42,36,24,.14)";
+      g.fillStyle = state.lessons[i + 1] ? BRASS : paint.faint;
       g.fillRect(W / 2 - 28 * 11 + i * 22, 100, 14, 26);
     }
     g.textAlign = "center"; g.textBaseline = "alphabetic";
-    g.fillStyle = DIM; g.font = "500 26px " + MONO; g.fillText("SPEECH BOOTH · 28-DAY ARTICULATION PROGRAM", W / 2, 180);
+    g.fillStyle = DIM; g.font = "500 26px " + MONO; g.fillText(SB_UI.CFG.name.toUpperCase() + " · 28-DAY ARTICULATION PROGRAM", W / 2, 180);
     g.fillStyle = INK; g.font = "italic 700 84px " + DISPLAY; g.fillText("Completion certificate", W / 2, 278);
     var y = 335;
     if (state.name){ g.fillStyle = BRASS; g.font = "700 52px " + DISPLAY; g.fillText(state.name, W / 2, y + 20, W - 260); y += 70; }
@@ -7090,7 +7385,7 @@
   var COACH = (function(){
     var inClaude = !!(window.claude && typeof window.claude.use === "function");
     var state = CO.sanitize(lsGet(COACH_KEY, null)) || CO.blank();
-    var view = "practice", started = false, busy = null, error = "", help = null;
+    var started = false, busy = null, error = "", help = null;
     var draft = "", dictated = false, partial = "";
     var cap = { sample: inClaude ? undefined : null, tts:null, dictation:null };   // undefined = still checking
     var denied = "", micState = "idle", micNote = "", speaking = false, ttsGone = false;
@@ -7104,12 +7399,14 @@
       refused: "Claude declined that one. Try wording it differently.",
       invalid_json: "The reply came back garbled. Press the button again.",
       empty_completion: "Claude sent an empty reply. Press the button again.",
-      prompt_too_large: "The trackers have grown too long to send. Remove a few items under Trackers.",
+      prompt_too_large: "The trackers have grown too long to send. Remove a few items under Mistakes or Phrases.",
       other: "Couldn't reach Claude. Check your connection and press the button again."
     };
     var PERMANENT = { not_granted:1, sampling_disabled:1, not_declared:1, capability_disabled:1, capability_removed:1 };
 
     function visible(){ return !$("tab-coach").hidden; }
+    function viewNow(){ return SB_UI.pickSection("coach", null, settings.sections); }
+    function setView(v){ rememberSection("coach", v); syncSubnav("coach", v); }
     function make(tag, cls, text){
       var n = document.createElement(tag);
       if (cls) n.className = cls;
@@ -7128,10 +7425,10 @@
       return b;
     }
     function row(){ var d = make("div", "btn-row"); add.apply(null, [d].concat([].slice.call(arguments))); return d; }
-    function section(num, title, sub){
+    function section(title, sub){
       var s = make("section", "module"), head = make("div", "module-head");
       add(head, make("h2", "", title), sub ? make("span", "module-sub", sub) : null);
-      add(s, make("span", "ch", num), head);
+      add(s, head);
       return s;
     }
 
@@ -7181,7 +7478,7 @@
             var who = CO.newer(state, remote);
             if (who === "remote"){
               state = remote; saveLocal(); help = null;
-              if (visible() && !(view === "settings" && typingInCoach())) render();
+              if (visible() && !(viewNow() === "settings" && typingInCoach())) render();
               if (sure) setSync("synced");
             } else if (sure){
               if (who === "local" && !CO.isPristine(state)) push();
@@ -7299,7 +7596,7 @@
         var lesson = CO.parseLesson(data, state, wanted);
         if (!lesson) return fail(ERRORS.invalid_json);
         if (!wanted && CO.phraseByText(state, lesson.phrase)) return fail("Claude suggested “" + lesson.phrase + "”, which you already have. Press the button again for another.");
-        draft = ""; dictated = false; help = null; view = "practice"; started = true;
+        draft = ""; dictated = false; help = null; setView("practice"); started = true;
         commit(CO.startLesson(state, lesson, now()));
         speak(lessonLines());
       });
@@ -7325,7 +7622,7 @@
       if (cap.dictation && micState !== "idle"){ cap.dictation.stop().then(function(){ micState = "idle"; submit(); }, function(){}); return; }
       var text = draft.trim();
       if (!text) return fail("Say or type a sentence first.");
-      if (CO.isTrackerRequest(text)){ draft = ""; view = "trackers"; error = ""; render(); return; }
+      if (CO.isTrackerRequest(text)){ draft = ""; setView("mistakes"); error = ""; render(); return; }
       if (CO.isHelpRequest(text, state.profile.helpLang)){ draft = ""; explain(); return; }
       var input = dictated ? "dictated" : "typed";
       if (state.review.active) return answer(text, input);
@@ -7348,7 +7645,7 @@
     function beginReview(){
       var next = CO.startReview(state, now());
       if (!next) return fail("Nothing needs reviewing yet.");
-      started = true; draft = ""; help = null; view = "practice";
+      started = true; draft = ""; help = null; setView("practice");
       commit(next);
       question();
     }
@@ -7464,7 +7761,7 @@
 
     function lessonCard(){
       var p = CO.currentPhrase(state), l = state.lesson;
-      var s = section("02", "Today's phrase", p.num ? "phrase #" + p.num : "from your list");
+      var s = section("Today's phrase", p.num ? "phrase #" + p.num : "from your list");
       s.classList.add("co-lesson");
       add(s, make("p", "co-phrase", p.text), l.meaning ? make("p", "co-meaning", l.meaning) : null);
       var story = make("div", "co-story");
@@ -7482,13 +7779,13 @@
       return s;
     }
     function turnCard(){
-      var s = section("03", "Your turn", "one sentence from your real life");
+      var s = section("Your turn", "one sentence from your real life");
       add(s, make("p", "co-task", state.lesson.task), composer("Say it aloud, then send the words", "Your own sentence with the phrase…", "Rate my sentence"), thinking(), errorLine());
       return s;
     }
     function feedbackCard(f){
       var p = CO.byId(state.phrases, f.phraseId);
-      var s = section("04", f.kind === "review" ? "Answer checked" : "Your rating", p ? p.text : "");
+      var s = section(f.kind === "review" ? "Answer checked" : "Your rating", p ? p.text : "");
       s.id = "co-feedback";
       if (f.question) add(s, make("p", "co-q-old", f.question));
       var top = make("div", "co-rating");
@@ -7522,7 +7819,7 @@
     function reviewViews(out){
       var cur = CO.reviewItem(state), a = state.review.active;
       if (state.feedback && !a.q) out.appendChild(feedbackCard(state.feedback));
-      var s = section("02", "Review round", "question " + cur.n + " of " + cur.total);
+      var s = section("Review round", "question " + cur.n + " of " + cur.total);
       s.classList.add("co-review");
       var track = make("div", "co-track");
       for (var i = 0; i < cur.total; i++) add(track, make("i", i < a.i ? "done" : i === a.i ? "on" : ""));
@@ -7545,7 +7842,7 @@
 
     function welcome(){
       var pending = CO.pendingPhrase(state);
-      var s = section("02", "Ready?", state.lessonNo ? "up to phrase #" + state.lessonNo : "first session");
+      var s = section("Ready?", state.lessonNo ? "up to phrase #" + state.lessonNo : "first session");
       s.classList.add("co-welcome");
       var title = pending ? "Ready to continue with “" + pending.text + "”?"
         : state.lessonNo || state.phrases.length ? "Ready for your next phrase?" : "Ready for your first phrase?";
@@ -7577,7 +7874,7 @@
       add(out, reviewBanner());
       var sum = state.review.summary;
       if (sum && state.feedback && state.feedback.kind === "review"){
-        var done = section("★", "Round finished", sum.right + " of " + sum.total + " recalled");
+        var done = section("Round finished", sum.right + " of " + sum.total + " recalled");
         add(done, make("p", "note", "Phrases you missed stay in the next round until they are near 1."));
         out.appendChild(done);
       }
@@ -7591,7 +7888,7 @@
         if (state.feedback) add(out, feedbackCard(state.feedback));
         var next = btn("Next phrase", state.feedback ? "btn-primary" : "", function(){ teach(null); }, "Learn a new phrase");
         next.disabled = !!busy || !cap.sample;
-        var more = section(state.feedback ? "05" : "04", "What next", "");
+        var more = section("What next", "");
         var rev = CO.reviewPool(state).length ? btn("Review now", "", beginReview, "A mixed round on phrases not yet near 1") : null;
         if (rev) rev.disabled = !!busy || !cap.sample;
         add(more, make("p", "note", "Send another sentence above to try this phrase again, or move on."), row(next, rev),
@@ -7637,8 +7934,8 @@
       input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); b.click(); } });
       return add(d, input, b);
     }
-    function trackersView(out, readOnly){
-      var a = section("A", "Recurring mistakes", state.mistakes.length + " tracked");
+    function trackersView(out, readOnly, only){
+      var a = section("Recurring mistakes", state.mistakes.length + " tracked");
       add(a, scaleNote());
       if (!state.mistakes.length) add(a, make("p", "analyze-empty", "Nothing yet. Mistakes the coach finds in your sentences appear here by themselves."));
       else add(a, table(["Pattern", "Score", "Slips"], state.mistakes.slice().sort(function(x, y){ return (y.score || 0) - (x.score || 0) || y.count - x.count; }).map(function(m){
@@ -7646,7 +7943,7 @@
         return [nameCell(m.title, [m.example, trend].filter(Boolean).join(" · "), readOnly ? null : removeBtn("mistake", m.id, m.title)), pill(m.watch ? "watch" : m.score), make("span", "co-count", String(m.count))];
       })));
       if (!readOnly) add(a, addForm("Mistake to watch", "Watch it", function(v){ return CO.addMistake(state, v, "", now()); }));
-      var b = section("B", "Phrases", state.phrases.length + " listed · lesson #" + state.lessonNo);
+      var b = section("Phrases", state.phrases.length + " listed · lesson #" + state.lessonNo);
       if (!state.phrases.length) add(b, make("p", "analyze-empty", "No phrases yet. Each phrase you are taught is added here."));
       else add(b, table(["Phrase", "Score", "Status"], state.phrases.slice().sort(function(x, y){ return (y.score === null ? 0 : y.score) - (x.score === null ? 0 : x.score); }).map(function(p){
         var trend = p.trend === "down" ? "▼ improving" : p.trend === "up" ? "▲ slipped" : "";
@@ -7655,7 +7952,7 @@
           tools = make("span", "co-tools");
           var go = btn("Practise", "btn-ghost co-remove", function(){
             if (state.review.active) return toast("Finish or end the review round first.");
-            view = "practice"; teach(p.text);
+            setView("practice"); teach(p.text);
           }, "Open a lesson for this phrase");
           go.disabled = !!busy || !cap.sample;
           add(tools, go, removeBtn("phrase", p.id, p.text));
@@ -7663,8 +7960,7 @@
         return [nameCell(p.text, [p.num ? "#" + p.num : "", trend].filter(Boolean).join(" · "), tools), pill(p.score === null ? "new" : p.score), make("span", "co-count", p.status === "teaching" ? "learning" : p.status === "queued" ? "waiting" : "done")];
       })));
       if (!readOnly) add(b, addForm("A phrase to learn later", "Add phrase", function(v){ return CO.addPhrase(state, v, now()); }));
-      add(out, a, b);
-      var h = section("C", "History", "latest changes");
+      var h = section("History", "latest changes");
       if (!state.log.length) add(h, make("p", "analyze-empty", "Rated sentences and review answers are listed here."));
       else {
         state.log.slice(-6).reverse().forEach(function(e){
@@ -7672,7 +7968,7 @@
         });
         if (!readOnly) add(h, row(btn("Undo last", "", undoLast, "Takes back the newest change; press again to go further back")));
       }
-      out.appendChild(h);
+      [["mistakes", a], ["phrases", b], ["history", h]].forEach(function(p){ if (!only || only === p[0]) out.appendChild(p[1]); });
     }
 
     function field(label, value, caption, onChange, opts){
@@ -7702,7 +7998,7 @@
       reader.readAsText(file);
     }
     function settingsView(out){
-      var s = section("A", "About you", "sent to Claude with each request");
+      var s = section("About you", "sent to Claude with each request");
       add(s,
         field("About you", state.profile.about, "For example your first language and what you do.", function(v){ profileSet("about", v); }, { area:true }),
         field("Your English level", state.profile.level, "For example beginner, intermediate, B2.", function(v){ profileSet("level", v); }),
@@ -7714,7 +8010,7 @@
         field("Next review after phrase #", state.review.nextAt, "Change this to bring a round forward or push it back.", function(v){
           var c = CO.copy(state); c.review.nextAt = Number(v) || c.review.nextAt; commit(CO.sanitize(CO.touch(c, now())), true);
         }, { number:true, min:1, max:999 }));
-      var v = section("B", "Voice", "this device only");
+      var v = section("Voice", "this device only");
       if (cap.tts && !ttsGone){
         var sel = make("select");
         [["0.8", "Slow"], ["0.9", "A bit slower"], ["1", "Normal"], ["1.15", "A bit faster"]].forEach(function(o){ var op = make("option", "", o[1]); op.value = o[0]; sel.appendChild(op); });
@@ -7723,7 +8019,7 @@
         add(v, add(make("label", "opt"), make("span", "", "Reading speed"), sel), row(hearBtn(["This is how I will sound."])),
           make("p", "note", "Use the Auto read-aloud button at the top to mute replies."));
       } else add(v, make("p", "note", "Read-aloud isn't available in this view. All replies are shown as text."));
-      var d = section("C", "Your data", "private to you");
+      var d = section("Your data", "private to you");
       var file = make("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;
       file.addEventListener("change", function(){ if (file.files && file.files[0]) importCoachFile(file.files[0]); file.value = ""; });
       var note = make("p", "note"); note.id = "co-datanote";
@@ -7751,7 +8047,7 @@
       })[syncState];
     }
     function gate(){
-      var s = section("★", "Claude version needed", "");
+      var s = section("Claude version needed", "");
       s.classList.add("co-gate");
       var why = !inClaude ? "This copy of Speech Booth has no AI in it. The English coach runs only in the Claude version: a private Speech Booth page inside Claude that uses your own Claude plan."
         : denied === "not_granted" ? "This page isn't allowed to ask Claude. Allow it in the page's Permissions menu (or reload and allow), then come back."
@@ -7777,25 +8073,24 @@
       m.textContent = muted() ? "🔇 Auto read-aloud off" : "🔊 Auto read-aloud on";
       m.setAttribute("aria-pressed", muted() ? "false" : "true");
       $("co-stopvoice").hidden = !speaking;
-      Array.prototype.forEach.call($("co-views").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.dataset.v === view ? "true" : "false"); });
+      var view = viewNow();
+      $("subnav-coach").hidden = !usable;
+      syncSubnav("coach", view);
       $("co-honest").hidden = !usable;
-      if (checking){ add(out, add(section("…", "Connecting", ""), make("p", "note", "Looking for Claude on this page…"))); return; }
+      if (checking){ add(out, add(section("Connecting", ""), make("p", "note", "Looking for Claude on this page…"))); return; }
       if (!usable){
         add(out, gate());
         if (hasData) trackersView(out, true);
         return;
       }
-      if (view === "trackers"){ trackersView(out, false); if (busy || error) add(out, thinking(), errorLine()); }
-      else if (view === "settings") settingsView(out);
-      else practiceView(out);
+      if (view === "settings") settingsView(out);
+      else if (view === "practice") practiceView(out);
+      else { trackersView(out, false, view); if (busy || error) add(out, thinking(), errorLine()); }
       paintMic();
       if (focused && $("co-text") && !busy){ var t = $("co-text"); t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length, t.value.length); }
     }
 
     function init(){
-      Array.prototype.forEach.call($("co-views").querySelectorAll("button"), function(b){
-        b.addEventListener("click", function(){ view = b.dataset.v; error = ""; if (view !== "practice") hush(); render(); });
-      });
       $("co-mute").addEventListener("click", function(){ settings.coachMute = !muted(); saveSettings(); if (muted()) hush(); render(); });
       $("co-stopvoice").addEventListener("click", hush);
       if (!inClaude) return;
@@ -7822,6 +8117,7 @@
 
     return {
       init:init, render:render, importData:importData,
+      viewPicked:function(v){ error = ""; if (v !== "practice") hush(); },
       leave:function(){ hush(); if (cap.dictation && micState !== "idle") cap.dictation.stop().catch(function(){}); },
       exportData:function(){ return CO.isPristine(state) ? undefined : state; },
       synced:function(){ return !!ref; },
@@ -7829,49 +8125,197 @@
     };
   })();
 
-  /* ================= Tabs & theme ================= */
-  var TABS = ["today", "coach", "program", "practice", "scenarios", "progress", "learn"];
+  /* ================= Tabs and sub-sections ================= */
+  var TABS = SB_UI.CFG.tabs.map(function(t){ return t.id; });
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
+  var wideScreen = window.matchMedia(SB_UI.CFG.wideQuery);
+  var shownTab = null;
   practiceTabBtn = document.querySelector(".tab-btn[data-tab=\"practice\"]");
 
-  function showTab(name){
+  function isWideAll(tabId){ return SB_UI.tab(tabId).wide === "all" && wideScreen.matches; }
+  function rememberSection(tabId, id){
+    var next = {}, k;
+    for (k in settings.sections) next[k] = settings.sections[k];
+    next[tabId] = id;
+    settings.sections = next;
+    saveSettings();
+  }
+  function syncSubnav(tabId, id){
+    var nav = $("subnav-" + tabId), t = SB_UI.tab(tabId);
+    if (!nav) return;
+    Array.prototype.forEach.call(nav.querySelectorAll(".subnav-btn"), function(b){
+      if (b.dataset.section === id) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+    t.sections.forEach(function(sec){ if (sec.id === id) nav.querySelector(".subnav-help").textContent = sec.help; });
+  }
+  function applySections(tabId){
+    var t = SB_UI.tab(tabId), id = SB_UI.pickSection(tabId, null, settings.sections);
+    var panel = $("tab-" + tabId), all = isWideAll(tabId);
+    panel.setAttribute("data-section", id);
+    panel.classList.toggle("is-wide", all);
+    t.sections.forEach(function(sec){
+      sec.modules.forEach(function(m){ $(m).classList.toggle("sec-off", !all && sec.id !== id); });
+    });
+    if (tabId !== "coach") $("subnav-" + tabId).hidden = all;
+    syncSubnav(tabId, id);
+  }
+  function buildSubnavs(){
+    SB_UI.CFG.tabs.forEach(function(t){
+      var nav = document.createElement("nav");
+      nav.className = "subnav"; nav.id = "subnav-" + t.id;
+      nav.setAttribute("aria-label", t.label + " sections");
+      var row = document.createElement("div");
+      row.className = "subnav-row" + (t.sections.length > 5 ? " is-many" : "");
+      t.sections.forEach(function(sec){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "subnav-btn"; b.dataset.section = sec.id;
+        b.textContent = sec.label; b.title = sec.help;
+        b.addEventListener("click", function(){
+          if (t.id === "coach") COACH.viewPicked(sec.id);
+          showTab(t.id, sec.id);
+        });
+        row.appendChild(b);
+      });
+      var help = document.createElement("p");
+      help.className = "subnav-help";
+      nav.appendChild(row); nav.appendChild(help);
+      var panel = $("tab-" + t.id);
+      panel.insertBefore(nav, panel.firstChild);
+      if (t.id === "coach") nav.hidden = true;
+      var label = document.querySelector(".tab-btn[data-tab=\"" + t.id + "\"] span");
+      if (label) label.textContent = t.label;
+    });
+  }
+
+  function showTab(name, section){
     if (TABS.indexOf(name) < 0) name = "today";
+    var moved = name !== shownTab;
+    shownTab = name;
+    settings.tab = name;
+    rememberSection(name, SB_UI.pickSection(name, section, settings.sections));
     TABS.forEach(function(t){ $("tab-" + t).hidden = (t !== name); });
     tabButtons.forEach(function(b){
       if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
-    settings.tab = name;
-    saveSettings();
-    window.scrollTo(0, 0);
+    applySections(name);
+    if (moved) window.scrollTo(0, 0);
+    else {
+      /* same tab, new sub-section: bring the sub-section bar back to the top if it was scrolled past */
+      var top = $("tab-" + name).getBoundingClientRect().top + window.pageYOffset;
+      if (window.pageYOffset > top) window.scrollTo(0, top);
+    }
     if (name === "today"){ renderToday(); renderPgToday(); }
     if (name === "coach") COACH.render(); else COACH.leave();
     if (name === "program") renderProgram();
     if (name === "progress"){ renderProgressTab(); fontsReady.then(drawShareCard); }
-    if (name === "practice"){
-      if (state !== "recording") drawIdleWave();
-      drawPaceMap();
-      if (mode === "impromptu") drawWheel();
-    }
+    if (name === "practice") redrawPractice();
+  }
+  /* open whichever tab and sub-section holds a module, and make sure it is on screen */
+  function goTo(moduleId){
+    var at = SB_UI.locate(moduleId);
+    if (!at) return;
+    showTab(at.tab, at.section);
+    setTimeout(function(){
+      var el = $(moduleId);
+      if (el && el.getBoundingClientRect().top > window.innerHeight * 0.45) el.scrollIntoView({ block:"start" });
+    }, 60);
+  }
+  function redrawPractice(){
+    if (state !== "recording") drawIdleWave();
+    drawPaceMap();
+    if (mode === "impromptu") drawWheel();
   }
   tabButtons.forEach(function(b){ b.addEventListener("click", function(){ showTab(b.dataset.tab); }); });
+  function onWidthModeChange(){ if (shownTab) showTab(shownTab); }
+  if (wideScreen.addEventListener) wideScreen.addEventListener("change", onWidthModeChange);
+  else wideScreen.addListener(onWidthModeChange);
+  $("to-record").addEventListener("click", function(){ goTo("module-record"); });
+  $("to-analyze").addEventListener("click", function(){
+    goTo("module-analyze");
+    if (!analyzeBtn.disabled) analyzeBtn.click();
+  });
 
-  var themeBtn = $("theme-btn");
-  var metaTheme = document.querySelector("meta[name=\"theme-color\"]");
-  function applyTheme(t){
-    document.documentElement.setAttribute("data-theme", t);
-    metaTheme.setAttribute("content", t === "light" ? "#f3eee1" : "#15130d");
-    themeBtn.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
-    settings.theme = t;
-    saveSettings();
+  /* ================= Theme ================= */
+  function currentTheme(){ return SB_UI.theme(document.documentElement.getAttribute("data-sb-theme")); }
+  function repaint(){
+    sbPaint(settings.themeId);
     if (state !== "recording") drawIdleWave();
     drawWheel();
     drawPaceMap();
+    if (!$("tab-progress").hidden) drawShareCard();
+    if (!$("themes").hidden) renderThemes();
   }
-  themeBtn.addEventListener("click", function(){
-    applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+  function setTheme(choice){
+    if (!SB_UI.isChoice(choice)) return;
+    settings.themeId = choice;
+    saveSettings();
+    repaint();
+  }
+  function swatchHalf(t){
+    var half = node("span", "sw-half"); half.style.background = t.bg;
+    var card = node("span", "sw-card", "Aa"); card.style.background = t.panel; card.style.color = t.text;
+    var dot = node("i"); dot.style.background = t.good; card.appendChild(dot);
+    var bar = node("span", "sw-bar"); bar.style.background = t.fill;
+    half.appendChild(card); half.appendChild(bar);
+    return half;
+  }
+  function renderThemes(){
+    var cfg = SB_UI.CFG, words = cfg.text, grid = $("themes-grid");
+    var focused = document.activeElement && document.activeElement.getAttribute("data-choice");
+    grid.innerHTML = "";
+    var choices = cfg.themes.map(function(t){ return { id:t.id, name:t.name, note:words[t.kind], show:[t] }; });
+    var now = SB_UI.theme(SB_UI.resolve(cfg.autoChoice, sbDeviceDark()));
+    choices.push({ id:cfg.autoChoice, name:words.auto, note:words.autoHelp + " (" + words.autoNow + now.name + ")",
+      show:[SB_UI.theme(cfg.autoThemes.light), SB_UI.theme(cfg.autoThemes.dark)] });
+    choices.forEach(function(c){
+      var b = node("button", "swatch"); b.type = "button"; b.setAttribute("data-choice", c.id);
+      b.setAttribute("aria-pressed", String(settings.themeId === c.id));
+      var view = node("span", "sw-view"); view.setAttribute("aria-hidden", "true");
+      c.show.forEach(function(t){ view.appendChild(swatchHalf(t)); });
+      b.appendChild(view);
+      b.appendChild(node("strong", "", (settings.themeId === c.id ? "✓ " : "") + c.name));
+      b.appendChild(node("small", "", c.note));
+      b.addEventListener("click", function(){ setTheme(c.id); });
+      grid.appendChild(b);
+      if (focused === c.id) b.focus();
+    });
+  }
+  function openThemes(){
+    $("themes-title").textContent = SB_UI.CFG.text.themeTitle;
+    $("themes-help").textContent = SB_UI.CFG.text.themeHelp;
+    $("themes-done").textContent = SB_UI.CFG.text.done;
+    $("themes").hidden = false;
+    renderThemes();
+    var on = $("themes-grid").querySelector("[aria-pressed=\"true\"]");
+    if (on) on.focus();
+  }
+  function closeThemes(){
+    $("themes").hidden = true;
+    $("theme-btn").focus();
+  }
+  $("theme-btn").addEventListener("click", openThemes);
+  $("themes-done").addEventListener("click", closeThemes);
+  $("themes").addEventListener("click", function(e){ if (e.target === $("themes")) closeThemes(); });
+  document.addEventListener("keydown", function(e){
+    if ($("themes").hidden) return;
+    if (e.key === "Escape"){ e.preventDefault(); closeThemes(); return; }
+    if (e.key !== "Tab") return;
+    var f = Array.prototype.slice.call($("themes").querySelectorAll("button"));
+    var i = f.indexOf(document.activeElement), next = (i + (e.shiftKey ? -1 : 1) + f.length) % f.length;
+    e.preventDefault();
+    f[i < 0 ? 0 : next].focus();
   });
+  /* "Match device": follow the device, or the Claude host's own light/dark switch */
+  function deviceLookChanged(){ if (settings.themeId === SB_UI.CFG.autoChoice) repaint(); }
+  var darkQuery = window.matchMedia("(prefers-color-scheme: light)");
+  if (darkQuery.addEventListener) darkQuery.addEventListener("change", deviceLookChanged);
+  else darkQuery.addListener(deviceLookChanged);
+  new MutationObserver(deviceLookChanged).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
 
   /* ================= Init ================= */
+  buildSubnavs();
+  $("theme-btn").querySelector(".theme-btn-label").textContent = SB_UI.CFG.text.themeButton;
+  document.querySelector(".nameplate h1").textContent = SB_UI.CFG.name;
   COACH.init();
   chkCountdown.checked = settings.countdown !== false;
   renderScenarios();
@@ -7879,7 +8323,9 @@
   renderTwisterList();
   selectMode("read");
   checkBadges(true);
-  applyTheme(settings.theme === "light" ? "light" : "dark");
+  saveSettings();
+  repaint();
+  TABS.forEach(applySections);
   refreshChrome();
   renderProgress();
   showTab(settings.tab || "today");
