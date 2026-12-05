@@ -8,6 +8,29 @@
 
   let n = 0;
   const reply = (prompt) => {
+    if (prompt.startsWith("You write short speaking exercises")) {
+      const k = fake.packNo = (fake.packNo || 0) + 1;
+      if (params.get("pack") === "bad") return { focus: "Nothing usable", topics: "none" };
+      const target = (/\n- (.+?) \(/.exec(prompt) || [])[1] || "";
+      return {
+        focus: "Past tense, calmly (sample " + k + ")", note: "This sample pack practises finishing things in the past tense.",
+        topics: [
+          { cat: "story", text: "Tell about something you finished yesterday and how it felt, sample " + k + ".", target },
+          { cat: "opinion", text: "Is it better to report progress daily or weekly in sample " + k + "?", target: "" },
+          { cat: "explain", text: "Explain what you did first on your last working day, sample " + k + ".", target }
+        ],
+        sentences: [
+          { text: "Yesterday I finished the list before anyone asked me about it, sample " + k + ".", target },
+          { text: "We checked the order twice and sent it before lunch, sample " + k + ".", target: "" }
+        ],
+        scenarios: [
+          { scene: "meeting", text: "Report what you completed since the last meeting, sample " + k + ".", target },
+          { scene: "smalltalk", text: "A colleague asks how your weekend went, sample " + k + ".", target: "" }
+        ],
+        twisters: [{ level: "medium", text: "Finn finally finished folding forty flat flags, sample " + k + ".", target: "" }],
+        phrases: [{ phrase: "tie up loose ends " + k, meaning: "finish the small remaining things", examples: ["I need an hour to tie up loose ends before I leave.", "We tied up loose ends before the trip."], target: "" }]
+      };
+    }
     if (prompt.includes("This is a review question")) {
       const phrase = /Target phrase: “(.+?)”/.exec(prompt)[1];
       return { question: "Your friend wants to stop working for tonight. What would you say? (answer: " + phrase + ")", hint: "Think of the end of the day." };
@@ -66,6 +89,7 @@
   fake.remoteWrite = (path, data) => { const all = read(); all[path] = data; sessionStorage.setItem(KEY, JSON.stringify(all)); (listeners[path] || []).forEach((h) => h(snap(path))); };
   fake.read = read;
   const db = { doc: (path) => ({
+    get() { return Promise.resolve(snap(path)); },
     set(data) { fake.writes++; return new Promise((r) => setTimeout(() => { fake.remoteWrite(path, JSON.parse(JSON.stringify(data))); r(); }, 30)); },
     onSnapshot(h) { (listeners[path] = listeners[path] || []).push(h); setTimeout(() => h(snap(path)), 60); return () => {}; }
   }) };

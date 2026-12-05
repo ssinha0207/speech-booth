@@ -47,6 +47,7 @@ var SB_UI = (function(){
       { title:"Speech recognition", text:"Where your browser offers it (such as Chrome and Edge), it may send audio to the browser maker’s servers (for example Google or Microsoft) to produce the transcript." },
       { title:"Scores", text:"Metrics are estimates from simple rules, not a clinical or certified assessment." },
       { title:"Coach (Claude version only)", text:"Sentences you submit go to Claude on your own Claude plan, with your coach profile and tracker items. Coach data is saved in that page’s private storage in your Claude account. Page dictation is turned into text by Anthropic’s speech-to-text, and replies are read in a Claude voice." },
+      { title:"Weekly pack (Claude version only)", text:"When you open the app and the last pack is more than {days} days old, or you press Get new pack, one request goes to Claude on your own plan. It holds your coach level, goal and “about you”, up to 8 tracked mistakes (with an example of each) and 12 phrases, lines from earlier packs and the week’s date. No recordings or practice history. Packs, and which prompts you have seen or skipped, are saved with the page’s private storage in your Claude account. Switch it off under Today → This week." },
       { title:"Fonts", text:"Fonts are loaded from Google Fonts." }
     ],
     /* line = r,g,b of the hairline borders. wheel = impromptu topic wheel segments. */
@@ -86,7 +87,8 @@ var SB_UI = (function(){
     certificate: { paper:"#f7f1e0", ink:"#2a2418", dim:"#5f5643", accent:"#8a5a10", faint:"rgba(42,36,24,.14)" },
     tabs: [
       { id:"today", label:"Today", wide:"all", sections:[
-        { id:"challenge", label:"Challenge", help:"Today’s new topic, one take", modules:["module-daily"] },
+        { id:"challenge", label:"Today", help:"Today’s new topic and phrase", modules:["module-daily","module-phrase"] },
+        { id:"week", label:"This week", help:"This week’s theme and your new exercises", modules:["module-theme","module-pack"] },
         { id:"quick", label:"Quick start", help:"Jump straight into a practice mode", modules:["module-quick"] },
         { id:"program", label:"Program", help:"Where you are in the 28 days", modules:["module-pg-today"] },
         { id:"streak", label:"Streak", help:"Your days in a row and this week", modules:["module-streak","module-week-mini"] } ] },
@@ -1220,7 +1222,7 @@ function sbPaint(choice){
   .subnav-help{ margin:.35rem .2rem 0; font-size:.74rem; color:var(--text-dim); }
   @media (max-width:759px){
     .subnav-row.is-many .subnav-btn{ flex:1 1 calc(25% - 4px); }
-    #subnav-coach .subnav-btn, #subnav-learn .subnav-btn{ font-size:.72rem; padding-left:.1rem; padding-right:.1rem; flex-grow:1; flex-basis:auto; }
+    #subnav-today .subnav-btn, #subnav-coach .subnav-btn, #subnav-learn .subnav-btn{ font-size:.72rem; padding-left:.1rem; padding-right:.1rem; flex-grow:1; flex-basis:auto; }
   }
 
   .next-row{ justify-content:flex-end; }
@@ -1352,7 +1354,13 @@ function sbPaint(choice){
   @media (min-width:1000px){
     .rack.is-wide, #tab-progress[data-section="week"], #tab-progress[data-section="history"]{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); align-items:start; gap:var(--sp-3); }
     .rack > .subnav, #tab-progress #module-progress{ grid-column:1 / -1; }
-    #tab-today.is-wide{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); grid-template-areas:"daily program" "daily streak" "quick week"; }
+    #tab-today.is-wide{ grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); grid-template-areas:"daily program" "daily streak" "phrase quick" "phrase week" "theme pack"; }
+    #tab-today.is-wide #module-phrase{ grid-area:phrase; align-self:stretch; }
+    #tab-today.is-wide .ph-examples{ grid-template-columns:1fr; }
+    #tab-today.is-wide #module-theme{ grid-area:theme; }
+    #tab-today.is-wide #module-pack{ grid-area:pack; }
+    #tab-today.is-wide:has(#module-pack[hidden]) #module-theme{ grid-area:auto; grid-column:1 / -1; }
+    #tab-today.is-wide:has(#module-pack[hidden]) .th-days{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); }
     #tab-today.is-wide #module-daily{ grid-area:daily; align-self:stretch; }
     #tab-today.is-wide #module-pg-today{ grid-area:program; }
     #tab-today.is-wide #module-streak{ grid-area:streak; }
@@ -1377,6 +1385,83 @@ function sbPaint(choice){
     .hook-list.tw-groups{ grid-template-columns:repeat(3, minmax(0,1fr)); }
     .tw-groups .tw-item{ flex-wrap:wrap; }
   }
+
+  /* ================= fresh content: weekly theme, phrase of the day, weekly pack ================= */
+  .wk{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); width:100%; text-align:left; margin-bottom:var(--sp-2); padding:.6rem .8rem; border:1px solid var(--border-strong); border-radius:12px; background:var(--well); cursor:pointer; }
+  .wk:hover{ border-color:var(--accent-strong); }
+  .wk-text{ display:flex; flex-direction:column; min-width:0; }
+  .wk-text strong{ font-family:var(--font-display); font-style:italic; font-size:1.1rem; line-height:1.3; }
+  .wk-pips{ display:flex; gap:4px; flex:none; }
+  .wk-pips i{ width:9px; height:22px; border-radius:5px; background:var(--panel); border:1px solid var(--border-strong); }
+  .wk-pips i.done{ background:var(--teal); border-color:var(--teal); }
+  .wk-pips i.now{ height:28px; margin-top:-3px; border:2px solid var(--accent-text); }
+
+  .fx-tag{ display:inline-block; font-family:var(--font-mono); font-size:.62rem; font-weight:600; text-transform:uppercase; letter-spacing:.08em; padding:.14rem .45rem; border-radius:999px; border:1px solid var(--border-strong); color:var(--accent-text); white-space:nowrap; }
+  .fx-tag.new{ background:var(--accent-fill); border-color:var(--accent-fill); color:var(--on-accent); }
+  .fx-tag[hidden]{ display:none; }
+  .fx-for{ margin:0; font-size:.74rem; color:var(--text-dim); overflow-wrap:anywhere; }
+  .fx-for:empty{ display:none; }
+  .fx-btn{ flex:none; min-height:40px; padding:.4rem .8rem; }
+  .cue-tag{ display:flex; align-items:center; flex-wrap:wrap; gap:.4rem .6rem; margin-top:var(--sp-2); }
+  .cue-tag[hidden]{ display:none; }
+  .cue-tag .fx-for{ flex:1 1 10rem; min-width:0; }
+  .cue-tag .btn{ margin-left:auto; }
+  .tw-item .fx-tag{ margin-left:.5rem; font-style:normal; vertical-align:middle; }
+
+  .module.ph{ background:linear-gradient(165deg, var(--panel) 45%, var(--well)); display:flex; flex-direction:column; }
+  .module.ph[hidden]{ display:none; }
+  .module.ph.sec-off{ display:none; }
+  .ph-phrase{ margin:0; font-family:var(--font-display); font-style:italic; font-weight:700; font-size:clamp(1.6rem, 7vw, 2.3rem); line-height:1.2; color:var(--accent-text); text-wrap:balance; overflow-wrap:anywhere; }
+  .ph-meaning{ margin:.5rem 0 var(--sp-3); }
+  .ph-examples{ display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:var(--sp-2); margin:0; }
+  .ph-examples div{ background:var(--well); border:1px solid var(--border); border-left:3px solid var(--accent-fill); border-radius:8px; padding:.55rem .75rem; }
+  .ph-examples dt{ font-family:var(--font-mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.08em; color:var(--text-dim); }
+  .ph-examples dd{ margin:.2rem 0 0; font-family:var(--font-display); font-size:.98rem; line-height:1.45; }
+  .ph .fx-for{ margin-top:var(--sp-2); }
+  .ph .btn-row{ margin-top:auto; padding-top:var(--sp-3); }
+
+  .th-name{ margin:0; font-family:var(--font-display); font-style:italic; font-weight:700; font-size:1.5rem; line-height:1.25; }
+  .th-blurb{ margin:.2rem 0 var(--sp-3); color:var(--text-dim); font-size:var(--fs-small); }
+  .th-days{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .th-day{ display:grid; grid-template-columns:36px minmax(0,1fr) auto; align-items:center; gap:.7rem; padding:.55rem .65rem; border:1px solid var(--border); border-radius:12px; }
+  .th-day.today{ border-color:var(--accent-fill); box-shadow:inset 0 0 0 1px var(--accent-fill); background:var(--well); }
+  .th-day.next{ border-style:dashed; }
+  .th-badge{ width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--well); border:1px solid var(--border-strong); font-family:var(--font-mono); font-size:.72rem; font-weight:600; }
+  .th-day.now .th-badge{ background:var(--accent-fill); border-color:var(--accent-fill); color:var(--on-accent); }
+  .th-day.done .th-badge{ background:var(--teal); border-color:var(--teal); color:var(--panel); font-size:1rem; }
+  .th-body{ display:flex; flex-direction:column; min-width:0; }
+  .th-kind{ font-family:var(--font-mono); font-size:.64rem; text-transform:uppercase; letter-spacing:.07em; color:var(--text-dim); }
+  .th-topic{ font-size:.92rem; line-height:1.4; }
+  .th-day.next .th-topic{ color:var(--text-dim); font-size:var(--fs-small); }
+  @media (max-width:420px){
+    .th-day{ grid-template-columns:32px minmax(0,1fr); gap:.35rem .6rem; }
+    .th-badge{ width:32px; height:32px; }
+    .th-day .btn{ grid-column:2; justify-self:end; }
+  }
+
+  .pk-head{ margin-bottom:var(--sp-2); }
+  .pk-focus{ display:block; font-family:var(--font-display); font-style:italic; font-size:1.35rem; line-height:1.3; overflow-wrap:anywhere; }
+  .pk-note{ margin:.2rem 0 0; overflow-wrap:anywhere; }
+  .pk-group{ margin:var(--sp-3) 0 .2rem; font-family:var(--font-display); font-size:.95rem; }
+  .fx-item{ display:flex; flex-direction:column; gap:.35rem; padding:.65rem 0; border-top:1px solid var(--border); }
+  .fx-body{ display:flex; flex-direction:column; gap:.2rem; min-width:0; }
+  .fx-foot{ display:flex; align-items:center; flex-wrap:wrap; gap:.4rem var(--sp-2); }
+  .fx-text{ line-height:1.45; overflow-wrap:anywhere; }
+  .fx-sub{ font-size:var(--fs-small); color:var(--text-dim); overflow-wrap:anywhere; }
+  .fx-tags{ display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .6rem; flex:1 1 8rem; min-width:0; }
+  .fx-actions{ display:flex; align-items:center; gap:.2rem; margin-left:auto; }
+  .fx-actions .btn-ghost{ padding-left:.6rem; padding-right:.2rem; }
+  .pk-empty{ margin:0; padding:var(--sp-3); border:1px dashed var(--border-strong); border-radius:12px; background:var(--well); }
+  .pk-busy{ display:flex; align-items:center; gap:.6rem; margin:0 0 var(--sp-2); font-weight:600; }
+  .pk-busy::before{ content:""; flex:none; width:10px; height:10px; border-radius:50%; background:var(--accent-fill); animation:pk-pulse 1.1s ease-in-out infinite alternate; }
+  @keyframes pk-pulse{ from{ opacity:.25; transform:scale(.7); } to{ opacity:1; transform:scale(1.15); } }
+  @media (prefers-reduced-motion:reduce){ .pk-busy::before{ animation:none; } }
+  #pk-msg:empty{ display:none; }
+  .pk-auto{ display:flex; align-items:flex-start; gap:.65rem; margin-top:var(--sp-3); padding-top:var(--sp-3); border-top:1px solid var(--border); cursor:pointer; }
+  .pk-auto input{ flex:none; width:20px; height:20px; margin:.15rem 0 0; accent-color:var(--accent-fill); }
+  .pk-auto span{ display:flex; flex-direction:column; gap:.15rem; }
+  .pk-auto strong{ font-size:var(--fs-small); }
+  .pk-auto small{ font-size:.74rem; color:var(--text-dim); line-height:1.45; }
 
   /* seven tabs on small phones */
   .tab-btn{ min-width:0; }
@@ -1451,6 +1536,10 @@ function sbPaint(choice){
         <h2>Daily challenge</h2>
         <span class="module-sub" id="daily-date"></span>
       </div>
+      <button type="button" class="wk" id="daily-week" title="See all seven topics of this week">
+        <span class="wk-text"><span class="de-label">This week’s theme</span><strong id="daily-theme"></strong></span>
+        <span class="wk-pips" id="daily-pips" aria-hidden="true"></span>
+      </button>
       <div class="daily-card">
         <div class="daily-cat" id="daily-cat"></div>
         <p class="daily-topic" id="daily-topic"></p>
@@ -1464,7 +1553,53 @@ function sbPaint(choice){
         <div><span class="de-label">Warm-up</span><span id="daily-twister"></span></div>
         <div><span class="de-label">Word of the day</span><span id="daily-word"></span></div>
       </div>
-      <p class="note">A new topic every day, the same for everyone. Doing it keeps your streak alive.</p>
+      <p class="note">A new topic every day, following the week’s theme. It stays the same all day, and doing it keeps your streak alive.</p>
+    </section>
+
+    <section class="module ph" id="module-phrase">
+      <div class="module-head">
+        <h2 id="ph-title">Phrase of the day</h2>
+        <span class="fx-tag new" id="ph-tag" hidden></span>
+      </div>
+      <p class="ph-phrase" id="ph-phrase"></p>
+      <p class="ph-meaning" id="ph-meaning"></p>
+      <dl class="ph-examples">
+        <div><dt>At work</dt><dd id="ph-ex1"></dd></div>
+        <div><dt>Elsewhere</dt><dd id="ph-ex2"></dd></div>
+      </dl>
+      <p class="fx-for" id="ph-for"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="ph-use">Use it in a take</button>
+        <button type="button" class="btn" id="ph-next">Another phrase</button>
+        <button type="button" class="btn btn-ghost" id="ph-skip" hidden>Skip</button>
+      </div>
+      <p class="note">Say it once out loud, then use it in one real conversation today.</p>
+    </section>
+
+    <section class="module" id="module-theme">
+      <div class="module-head">
+        <h2 id="th-title">This week’s theme</h2>
+        <span class="module-sub" id="th-count"></span>
+      </div>
+      <p class="th-name" id="th-name"></p>
+      <p class="th-blurb" id="th-blurb"></p>
+      <ol class="th-days" id="th-days"></ol>
+      <p class="note" id="th-note"></p>
+    </section>
+
+    <section class="module" id="module-pack" hidden>
+      <div class="module-head">
+        <h2 id="pk-title">Your weekly pack</h2>
+        <span class="module-sub" id="pk-sync" role="status"></span>
+      </div>
+      <div class="pk-body" id="pk-body"></div>
+      <p class="note" id="pk-msg" role="status"></p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="pk-get">Get new pack</button>
+        <button type="button" class="btn" id="pk-stop" title="Stop waiting for Claude" hidden>Stop</button>
+        <button type="button" class="btn" id="pk-restore" title="Show the pack lines you skipped again" hidden></button>
+      </div>
+      <label class="pk-auto"><input type="checkbox" id="pk-auto"><span><strong id="pk-auto-label"></strong><small id="pk-auto-help"></small></span></label>
     </section>
 
     <section class="module" id="module-quick">
@@ -1626,6 +1761,7 @@ function sbPaint(choice){
         <p class="placeholder" id="cue-text">Press Generate for something to read aloud.</p>
       </div>
       <div class="cue-meta" id="cue-meta"></div>
+      <div class="cue-tag" id="cue-tag" hidden><span class="fx-tag" id="cue-tag-label"></span><span class="fx-for" id="cue-tag-for"></span><button type="button" class="btn btn-ghost fx-btn" id="cue-skip">Skip</button></div>
       <p class="cue-hint" id="cue-hint"></p>
       <div class="btn-row next-row next-row-prompt" id="to-record-row" hidden><button type="button" class="btn btn-primary" id="to-record">Next: record it &rarr;</button></div>
     </section>
@@ -1755,6 +1891,7 @@ function sbPaint(choice){
         <span class="module-sub" id="scn-sub"></span>
       </div>
       <div class="cue-card"><p id="scn-prompt"></p></div>
+      <div class="cue-tag" id="scn-tag" hidden><span class="fx-tag" id="scn-tag-label"></span><span class="fx-for" id="scn-tag-for"></span><button type="button" class="btn btn-ghost fx-btn" id="scn-skip">Skip</button></div>
       <p class="cue-hint" id="scn-fw"></p>
       <ul class="fw-list" id="scn-tips"></ul>
       <div class="btn-row">
@@ -2074,75 +2211,1547 @@ function sbPaint(choice){
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* ============================================================================
+   CONTENT AND FRESHNESS CONFIG: the one place to add exercises, rename labels
+   and change intervals. All text here was written for Speech Booth.
+   How to add: append a line to any list. Nothing else needs changing; new lines
+   are shown before anything repeats. Do not put the 28-day program here.
+   ========================================================================== */
+/* @content-start */
+var SB_CONTENT = {
+
+  cfg: {
+    packDays: 7,          /* an automatic Claude pack is asked for at most once in this many days */
+    newDays: 7,           /* how long the newest pack carries the "New this week" tag */
+    keepPacks: 6,         /* older packs stay in the practice pools until this many are newer */
+    autoDefault: true,    /* weekly pack switched on until the viewer switches it off */
+    modelTier: "default",
+    send: { mistakes: 8, phrases: 12, avoid: 40 },
+    want: { topics: 6, sentences: 5, scenarios: 4, twisters: 2, phrases: 3 },
+    max:  { topics: 8, sentences: 8, scenarios: 6, twisters: 3, phrases: 5 },
+    minItems: 6,          /* a reply with fewer usable items than this is thrown away */
+    text: {
+      isNew: "New this week",
+      skip: "Skip",
+      skipHelp: "Hide this one for good and show another",
+      practise: "Practise",
+      themeTitle: "This week’s theme",
+      themeNote: "One topic a day. A theme comes back only after every other theme has had its week.",
+      locked: "opens",
+      phraseTitle: "Phrase of the day",
+      phraseUse: "Use it in a take",
+      phraseUseHelp: "Opens Practice with a 30-second prompt built around this phrase",
+      phraseNext: "Another phrase",
+      phraseNextHelp: "Swap today’s phrase for one you have not seen yet",
+      packTitle: "Your weekly pack",
+      packGet: "Get new pack",
+      packGetHelp: "Asks Claude once, using your own Claude plan",
+      packStop: "Stop",
+      packAuto: "New pack every {days} days",
+      packAutoHelp: "When you open the app and the last pack is older than that, Claude writes a new one on your plan. At most one automatic request in {days} days, even if it fails.",
+      packEmpty: "No pack yet. Claude can write a small set of exercises around your coach mistakes and phrases. Everything else comes from the built-in library.",
+      packBusy: "Claude is writing your pack. This can take a minute.",
+      packRestore: "Bring back skipped",
+      packFor: "Works on: "
+    }
+  },
+
+  /* the weekly theme runs Monday to Sunday, one kind of speaking per day, in this order */
+  dayKinds: [
+    { id: "opinion",  name: "Opinion",     fw: "PREP", limit: 60 },
+    { id: "story",    name: "Story",       fw: "STAR", limit: 90 },
+    { id: "explain",  name: "Explain",     fw: "SBR",  limit: 60 },
+    { id: "persuade", name: "Persuade",    fw: "PSB",  limit: 60 },
+    { id: "describe", name: "Describe",    fw: "R3",   limit: 45 },
+    { id: "whatif",   name: "What if",     fw: "PREP", limit: 60 },
+    { id: "moment",   name: "Real moment", fw: "WSN",  limit: 60 }
+  ],
+
+  /* days: [Mon opinion, Tue story, Wed explain, Thu persuade, Fri describe, Sat what if, Sun real moment] */
+  themes: [
+    { name: "Better meetings", blurb: "Say less, decide more.", days: [
+      "Should a meeting without an agenda be cancelled?",
+      "Tell about a meeting that actually changed something.",
+      "Explain how you would run a fifteen-minute check-in.",
+      "Persuade your team to end meetings five minutes early.",
+      "Describe the most useful person to have in a discussion, by what they do.",
+      "What if every meeting needed a written decision at the end?",
+      "The discussion has gone in circles for ten minutes. Pull it back." ] },
+    { name: "Saying no kindly", blurb: "Decline without burning bridges.", days: [
+      "Is it rude to say no without giving a reason?",
+      "Tell about a time you said yes and wished you had not.",
+      "Explain how to turn down an invitation so the person still feels liked.",
+      "Persuade a busy friend that saying no more often would help them.",
+      "Describe what overcommitting feels like halfway through the week.",
+      "What if you could refuse only three requests a month?",
+      "A colleague asks you to take on their task today. Decline, and offer one alternative." ] },
+    { name: "Giving feedback", blurb: "Useful, specific and decent.", days: [
+      "Is praise in public always a good idea?",
+      "Tell about a piece of feedback you gave that landed well.",
+      "Explain the difference between criticising a person and describing a behaviour.",
+      "Persuade a manager to give feedback weekly instead of yearly.",
+      "Describe a piece of good work in a way its maker would remember.",
+      "What if all feedback had to include one example?",
+      "A teammate's report was late and thin. Raise it with them now." ] },
+    { name: "Taking feedback", blurb: "Hear it without defending.", days: [
+      "Is honest feedback worth hurt feelings?",
+      "Tell about feedback you disliked at first and later used.",
+      "Explain what to say in the first ten seconds after being criticised.",
+      "Persuade a friend to ask for feedback before they think they are ready.",
+      "Describe the person whose opinion of your work you trust most, and why.",
+      "What if you could see every comment people hold back?",
+      "Someone says your explanation was confusing. Respond and ask one good question." ] },
+    { name: "Asking for help", blurb: "Clear requests get real answers.", days: [
+      "Is asking for help a strength or a cost to others?",
+      "Tell about a time someone's help saved your week.",
+      "Explain what a good request for help contains.",
+      "Persuade a stubborn colleague to ask sooner.",
+      "Describe what being stuck feels like just before you give up asking.",
+      "What if nobody could say they were too busy to point you somewhere?",
+      "You are blocked on a task due tonight. Ask the right person, in under a minute." ] },
+    { name: "Talking about money", blurb: "Calm, plain and specific.", days: [
+      "Should colleagues know each other's pay?",
+      "Tell about a purchase you thought hard about.",
+      "Explain how you decide whether something is worth its price.",
+      "Persuade a friend to keep a small emergency fund.",
+      "Describe your relationship with saving, using one everyday scene.",
+      "What if every price showed how many hours of your work it costs?",
+      "A friend still owes you money from last month. Bring it up kindly." ] },
+    { name: "Job interviews", blurb: "Concrete beats impressive.", days: [
+      "Are interviews a fair way to choose people?",
+      "Tell about a result you are proud of, with one number.",
+      "Explain why you are changing jobs, or why you would, without complaining.",
+      "Persuade an interviewer that a gap in your experience is manageable.",
+      "Describe the kind of team where you do your best work.",
+      "What if candidates interviewed the company first?",
+      "The interviewer asks if you have questions. Ask two that show you listened." ] },
+    { name: "First days", blurb: "New place, steady voice.", days: [
+      "Should new people be given real work in their first week?",
+      "Tell about your first day somewhere, and who made it easier.",
+      "Explain to a newcomer how things really get done where you are.",
+      "Persuade your group to give every newcomer one named guide.",
+      "Describe what a welcoming first morning looks like.",
+      "What if you could restart your first month with what you know now?",
+      "It is your first team lunch. Introduce yourself and get a conversation going." ] },
+    { name: "Explaining your work", blurb: "So anyone can follow.", days: [
+      "Is jargon ever the clearest choice?",
+      "Tell about a time someone misunderstood what you do.",
+      "Explain the hardest part of your work to a curious neighbour.",
+      "Persuade someone from another team that your problem matters to them.",
+      "Describe a normal working hour so the listener can picture it.",
+      "What if you could only describe your job with words a child knows?",
+      "A relative asks what you actually do all day. Answer in four sentences." ] },
+    { name: "Leading a team", blurb: "Direction people can act on.", days: [
+      "Should a leader admit when they do not know?",
+      "Tell about a leader who made a hard week easier.",
+      "Explain how you would split a large task between three people.",
+      "Persuade your team that finishing beats starting.",
+      "Describe a team that is working well, from what you would hear in the room.",
+      "What if teams chose their leader for each project?",
+      "A deadline has moved up by a week. Tell your team and set the next step." ] },
+    { name: "Negotiating", blurb: "Trade, don't just push.", days: [
+      "Is the first offer an advantage or a risk?",
+      "Tell about a deal where both sides left pleased.",
+      "Explain how to find out what the other side really needs.",
+      "Persuade a supplier to give you a better delivery date.",
+      "Describe the moment in a negotiation when silence helps.",
+      "What if every price were open to discussion?",
+      "The quote is higher than your budget. Respond without ending the conversation." ] },
+    { name: "Small talk", blurb: "Easy openings, real interest.", days: [
+      "Is small talk a waste of time?",
+      "Tell about a casual chat that led somewhere unexpected.",
+      "Explain how to keep a conversation going after the weather.",
+      "Persuade a shy friend that one question is enough to start.",
+      "Describe a good listener at a party.",
+      "What if you had to learn one new thing from everyone you queued next to?",
+      "You are waiting for a lift with someone senior. Start something light." ] },
+    { name: "Meeting new people", blurb: "Connect without a sales pitch.", days: [
+      "Do professional networking events work?",
+      "Tell about someone you met by chance who became important.",
+      "Explain how to leave a conversation politely.",
+      "Persuade a colleague to come to an event with you.",
+      "Describe the best introduction anyone has given you.",
+      "What if name badges showed what people want to talk about?",
+      "You want to stay in touch with someone you just met. Say so naturally." ] },
+    { name: "Serving customers", blurb: "Calm when it counts.", days: [
+      "Is the customer always right?",
+      "Tell about service that went far better than you expected.",
+      "Explain a delay to a customer so they know what happens next.",
+      "Persuade your colleagues to follow up after a problem is solved.",
+      "Describe a shop or service you return to, and what keeps you there.",
+      "What if you were your own customer for a day?",
+      "An annoyed customer says this is the third time. Take it from there." ] },
+    { name: "Apologies and repair", blurb: "Own it, then fix it.", days: [
+      "Is an apology without a change still worth something?",
+      "Tell about an apology that restored your trust.",
+      "Explain what separates a real apology from an excuse.",
+      "Persuade two people to talk again after a misunderstanding.",
+      "Describe how a room feels after someone owns a mistake.",
+      "What if everyone got one free do-over a year?",
+      "You forgot something you promised a friend. Apologise and make a plan." ] },
+    { name: "Presentations", blurb: "One idea, clearly landed.", days: [
+      "Do slides help the audience or the speaker?",
+      "Tell about a talk you still remember.",
+      "Explain how you would cut a ten-minute talk down to three.",
+      "Persuade a nervous colleague to present their own work.",
+      "Describe the first thirty seconds of a talk that grabs you.",
+      "What if you had to present with a single drawing?",
+      "The projector fails as you begin. Carry on without it." ] },
+    { name: "Calls and video", blurb: "Be clear when nobody can read the room.", days: [
+      "Should cameras be on in video calls?",
+      "Tell about a call where something got badly lost.",
+      "Explain how to check that people on a call understood you.",
+      "Persuade your team that some calls should be a short message.",
+      "Describe the perfect remote meeting from the listener's chair.",
+      "What if every call started with ten seconds of silence?",
+      "Two people start talking at once on your call. Sort it out gracefully." ] },
+    { name: "Health and energy", blurb: "Talk about feeling well, practically.", days: [
+      "Should workplaces care how much sleep people get?",
+      "Tell about a change that gave you more energy.",
+      "Explain your favourite way to recover after a long day.",
+      "Persuade a friend to take a proper lunch break.",
+      "Describe how your body tells you that you need rest.",
+      "What if everyone had a quiet hour after lunch?",
+      "You need to leave on time for your health. Say it without over-explaining." ] },
+    { name: "Time and priorities", blurb: "Choose, then say what you chose.", days: [
+      "Is being busy something to be proud of?",
+      "Tell about a week when you got the order of things right.",
+      "Explain how you decide what to do first in the morning.",
+      "Persuade a friend to stop keeping three to-do lists.",
+      "Describe an hour of real concentration.",
+      "What if you could only work on one thing per day?",
+      "Two people both need you now. Tell each of them where they stand." ] },
+    { name: "Learning something new", blurb: "Stay curious out loud.", days: [
+      "Is it better to learn by reading or by trying?",
+      "Tell about something you were bad at before you got good.",
+      "Explain a thing you learned this month in plain words.",
+      "Persuade someone that it is not too late to start.",
+      "Describe the moment something finally makes sense.",
+      "What if you got one free month to study anything?",
+      "You did not understand an explanation. Ask for it again, usefully." ] },
+    { name: "Neighbours and community", blurb: "Local voices matter.", days: [
+      "Should neighbours know each other by name?",
+      "Tell about a time people near you pulled together.",
+      "Explain one thing that would make your street better.",
+      "Persuade a neighbour to help with a shared clean-up.",
+      "Describe the sounds and sights of your neighbourhood on a Sunday.",
+      "What if your block shared one big kitchen once a month?",
+      "A neighbour's noise keeps you awake. Knock and raise it politely." ] },
+    { name: "Family talk", blurb: "Closer, with less friction.", days: [
+      "Should families keep one meal a week free of phones?",
+      "Tell about a family habit you only later appreciated.",
+      "Explain a family tradition to someone outside it.",
+      "Persuade a relative to try a new way of staying in touch.",
+      "Describe a relative through one thing they always say or do.",
+      "What if you could ask a great-grandparent three questions?",
+      "Plans for a holiday clash. Suggest a compromise to your family." ] },
+    { name: "Friendship", blurb: "Say the good things too.", days: [
+      "Can a friendship survive without regular contact?",
+      "Tell about a friend who showed up when it mattered.",
+      "Explain what you think makes someone easy to trust.",
+      "Persuade an old friend to plan a meet-up this season.",
+      "Describe a friend so well that a stranger would recognise them.",
+      "What if friendships needed renewing once a year?",
+      "A friend seems quiet lately. Check in without pushing." ] },
+    { name: "Home and moving", blurb: "Practical talk about where you live.", days: [
+      "Is it better to rent or to own?",
+      "Tell about a move that taught you what you really need.",
+      "Explain how you would pack up a room in one evening.",
+      "Persuade a housemate to agree on a fair cleaning plan.",
+      "Describe your favourite corner at home.",
+      "What if you could move your home anywhere for one month a year?",
+      "Something is broken in your flat. Report it so it gets fixed." ] },
+    { name: "Travel mishaps", blurb: "Stay clear when plans collapse.", days: [
+      "Is a detailed travel plan better than none?",
+      "Tell about a journey that went wrong in a memorable way.",
+      "Explain how to get through your nearest big station.",
+      "Persuade a travel partner to take the slower route.",
+      "Describe arriving somewhere new late at night.",
+      "What if every trip had to include one day without a plan?",
+      "Your booking is missing at the desk. Explain and ask for a solution." ] },
+    { name: "Food and hosting", blurb: "Warm words around the table.", days: [
+      "Is cooking for guests better than eating out with them?",
+      "Tell about a meal that went wrong and was still a success.",
+      "Explain a simple dish step by step to a nervous cook.",
+      "Persuade a picky friend to try something new.",
+      "Describe a smell from a kitchen that takes you back.",
+      "What if you could host dinner for any four people?",
+      "A guest cannot eat what you made. Handle it graciously." ] },
+    { name: "Everyday technology", blurb: "Make the tools make sense.", days: [
+      "Do we reply to messages too quickly?",
+      "Tell about a time a device or app let you down at the worst moment.",
+      "Explain how you keep your important files safe.",
+      "Persuade a colleague to use clearer subject lines.",
+      "Describe your phone's role in a normal morning.",
+      "What if all notifications arrived once a day?",
+      "Someone needs help with a setting and is getting frustrated. Guide them." ] },
+    { name: "AI and change", blurb: "Think it through aloud.", days: [
+      "Should people say when AI helped write something?",
+      "Tell about a change at work or home that worried you at first.",
+      "Explain, in everyday words, how you check whether an answer is true.",
+      "Persuade a doubtful colleague to test a new tool for one week.",
+      "Describe a task you would happily hand over, and one you would keep.",
+      "What if everyone had a personal assistant that never forgot?",
+      "Your team fears a new system. Say something honest and useful." ] },
+    { name: "Making decisions", blurb: "Weigh it, name it, move.", days: [
+      "Is a quick good decision better than a slow great one?",
+      "Tell about a decision you are glad you did not rush.",
+      "Explain your way of choosing between two good options.",
+      "Persuade an undecided group to run a small trial.",
+      "Describe the feeling right after a hard choice.",
+      "What if you could see one year ahead before choosing?",
+      "The group keeps postponing. Propose a decision and a deadline." ] },
+    { name: "Mistakes", blurb: "Report early, learn openly.", days: [
+      "Should people be rewarded for reporting their own errors?",
+      "Tell about a mistake you caught just in time.",
+      "Explain how you would stop the same error happening twice.",
+      "Persuade your team to review problems without blaming anyone.",
+      "Describe the sinking moment of noticing you sent the wrong thing.",
+      "What if every mistake had to be shared as a lesson?",
+      "You have found an error in your own finished work. Tell the person affected." ] },
+    { name: "Disagreeing well", blurb: "Differ and stay friends.", days: [
+      "Is it better to avoid an argument or have it early?",
+      "Tell about a disagreement that ended in a better idea.",
+      "Explain the other side of a view you hold.",
+      "Persuade someone to separate the problem from the person.",
+      "Describe a calm argument and what keeps it calm.",
+      "What if you had to restate the other view before replying?",
+      "You think the plan is wrong and everyone else agrees. Speak up." ] },
+    { name: "Motivation", blurb: "What gets people moving.", days: [
+      "Is discipline more reliable than motivation?",
+      "Tell about something you finished when you wanted to quit.",
+      "Explain how you restart after a lazy week.",
+      "Persuade a discouraged friend to try one more small step.",
+      "Describe the feeling of making visible progress.",
+      "What if your effort were as visible as your results?",
+      "Your team looks flat after a setback. Give them a short, honest lift." ] },
+    { name: "Thanks and recognition", blurb: "Notice people properly.", days: [
+      "Do awards at work help or divide?",
+      "Tell about a thank-you you never forgot.",
+      "Explain why specific praise means more than general praise.",
+      "Persuade your group to thank the people behind the scenes.",
+      "Describe someone whose quiet work keeps things running.",
+      "What if everyone wrote one thank-you note every Friday?",
+      "A colleague covered for you all week. Thank them in front of others." ] },
+    { name: "Habits", blurb: "Small, repeated, explained.", days: [
+      "Are streaks a good way to build a habit?",
+      "Tell about a habit you dropped and do not miss.",
+      "Explain how you made one good habit easy.",
+      "Persuade a friend to start with two minutes a day.",
+      "Describe the first ten minutes of your best mornings.",
+      "What if a habit took only one day to form?",
+      "You broke your routine for two weeks. Talk yourself back into it." ] },
+    { name: "Stress and calm", blurb: "Slow voice, steady head.", days: [
+      "Can pressure make people better?",
+      "Tell about a time you stayed calm and it helped others.",
+      "Explain a way to settle your breathing before speaking.",
+      "Persuade an overloaded friend to drop one thing.",
+      "Describe a place where your shoulders relax.",
+      "What if everyone could pause time for one minute a day?",
+      "Everything is due at once and a colleague is panicking. Help them sort it." ] },
+    { name: "Career growth", blurb: "Say what you want next.", days: [
+      "Is a promotion the best sign of progress?",
+      "Tell about a skill that opened a door for you.",
+      "Explain where you would like your work to be in two years.",
+      "Persuade your manager to give you a stretch task.",
+      "Describe a job you would invent for yourself.",
+      "What if you could try any role for one week with no risk?",
+      "You were passed over for something you wanted. Ask what would change it." ] },
+    { name: "Starting something", blurb: "Side projects and new ventures.", days: [
+      "Is it wiser to start small or to start properly?",
+      "Tell about the first step of something you began.",
+      "Explain an idea of yours and who it would help.",
+      "Persuade a friend to be your first tester.",
+      "Describe what opening day of your own place would look like.",
+      "What if you had one free Friday every week to build something?",
+      "A sceptic asks why anyone would pay for your idea. Answer calmly." ] },
+    { name: "Teaching and mentoring", blurb: "Help someone else get there.", days: [
+      "Should the best performer be the one who trains others?",
+      "Tell about someone you helped learn something.",
+      "Explain how you would teach your most useful skill in one hour.",
+      "Persuade an expert to spare time for a beginner.",
+      "Describe a patient teacher by what they do when you fail.",
+      "What if everyone had to teach one class a year?",
+      "A learner makes the same slip a third time. Encourage and correct them." ] },
+    { name: "Working remotely", blurb: "Visible without the office.", days: [
+      "Do people trust remote colleagues as much?",
+      "Tell about the funniest thing that happened while working from home.",
+      "Explain how you separate work from the rest of the day.",
+      "Persuade your team to write down decisions where everyone can see.",
+      "Describe a good working corner.",
+      "What if your team never shared a time zone?",
+      "A remote colleague has gone silent on a shared task. Reach out." ] },
+    { name: "Across cultures", blurb: "Plain, patient, curious.", days: [
+      "Should one shared language be required at work?",
+      "Tell about a custom that surprised you in a good way.",
+      "Explain an expression from your first language or region.",
+      "Persuade a group to slow down for people working in a second language.",
+      "Describe a greeting that you particularly like.",
+      "What if every meeting were held in your weakest language?",
+      "Someone did not follow your joke. Rescue the moment kindly." ] },
+    { name: "Greener choices", blurb: "Practical, not preachy.", days: [
+      "Should repairing be cheaper than replacing?",
+      "Tell about something you fixed instead of throwing away.",
+      "Explain one change at home that saves energy.",
+      "Persuade an office to waste less paper and food.",
+      "Describe a green place you would hate to lose.",
+      "What if every product came with a repair promise?",
+      "A shared bin is always sorted wrongly. Raise it without lecturing." ] },
+    { name: "Safety and trust", blurb: "Speak up before it hurts.", days: [
+      "Is it better to raise a false alarm than to stay quiet?",
+      "Tell about a time a warning made a difference.",
+      "Explain how to spot a message that is trying to trick you.",
+      "Persuade a relative to use stronger sign-in protection.",
+      "Describe what makes a place feel safe.",
+      "What if trust had to be earned again each month?",
+      "You see a shortcut that could injure someone. Stop it, politely and firmly." ] },
+    { name: "Planning events", blurb: "Who, when, and what if.", days: [
+      "Are surprise parties a good idea?",
+      "Tell about an event you helped pull off.",
+      "Explain your checklist for a gathering of ten people.",
+      "Persuade a group to settle on one date today.",
+      "Describe the best celebration you have been to.",
+      "What if you had to plan a whole event in one hour?",
+      "The venue cancels two days before. Tell the guests and give a new plan." ] },
+    { name: "Complaining well", blurb: "Firm, fair and likely to work.", days: [
+      "Does complaining politely actually work better?",
+      "Tell about a complaint that got a good result.",
+      "Explain what to include when something you bought fails.",
+      "Persuade a friend to report a problem instead of putting up with it.",
+      "Describe poor service without insulting anyone.",
+      "What if every complaint had to suggest a fix?",
+      "You were charged twice. Ask for it to be put right." ] },
+    { name: "Numbers that persuade", blurb: "Make figures mean something.", days: [
+      "Can a single number ever tell the whole story?",
+      "Tell about a time a figure changed your mind.",
+      "Explain a percentage from your life so it can be pictured.",
+      "Persuade someone using one number and one example.",
+      "Describe a trend you have noticed without any jargon.",
+      "What if every claim had to come with its source?",
+      "Your numbers are worse than last month. Report them clearly." ] },
+    { name: "Storytelling", blurb: "Scene, turn, point.", days: [
+      "Is a true story more persuasive than good data?",
+      "Tell about a day that began normally and did not end that way.",
+      "Explain what makes the middle of a story drag.",
+      "Persuade a friend to tell their story at the next gathering.",
+      "Describe a single moment using sight, sound and touch.",
+      "What if you could only tell stories that last one minute?",
+      "Someone asks how your weekend was. Make it a tiny story." ] },
+    { name: "Confidence", blurb: "Sound like you mean it.", days: [
+      "Can you act confident until you are?",
+      "Tell about a time your voice shook and you kept going.",
+      "Explain what you do just before something nerve-racking.",
+      "Persuade yourself, aloud, that you are ready for the next step.",
+      "Describe someone who is confident without being loud.",
+      "What if nobody could notice you were nervous?",
+      "You are asked for your view without warning. Give it without apologising." ] },
+    { name: "Listening", blurb: "Show you really heard.", days: [
+      "Is listening harder than speaking?",
+      "Tell about someone who listened when you needed it.",
+      "Explain how to repeat back what you heard without sounding mechanical.",
+      "Persuade a fast talker to leave more room.",
+      "Describe the signs that someone has stopped listening.",
+      "What if you could speak only after summarising the last speaker?",
+      "A friend tells you bad news. Respond without jumping to advice." ] },
+    { name: "Lightness and humour", blurb: "A little ease goes far.", days: [
+      "Does humour belong in serious meetings?",
+      "Tell about a mix-up that still makes you smile.",
+      "Explain why something ordinary is secretly funny.",
+      "Persuade a serious team to try one playful ritual.",
+      "Describe the most dramatic version of making toast.",
+      "What if every announcement had to rhyme?",
+      "Your own joke falls flat. Recover and move on." ] },
+    { name: "Endings and moves", blurb: "Leave well.", days: [
+      "Should people give honest reasons when they leave a job?",
+      "Tell about a goodbye that was handled beautifully.",
+      "Explain how to hand over your work so nobody is stuck.",
+      "Persuade a group to mark the end of a project properly.",
+      "Describe what you would miss about a place you know well.",
+      "What if every ending came with a month's notice?",
+      "It is your last day. Say a short farewell to the team." ] },
+    { name: "Offices and paperwork", blurb: "Get what you need at the counter.", days: [
+      "Should every official form fit on one page?",
+      "Tell about a long wait that ended well.",
+      "Explain a process you had to figure out the hard way.",
+      "Persuade a clerk to help you find the right next step.",
+      "Describe the most confusing letter you can imagine receiving.",
+      "What if every office had to answer within a day?",
+      "A form was rejected and you do not know why. Ask until it is clear." ] },
+    { name: "Hobbies and weekends", blurb: "Enthusiasm that others can catch.", days: [
+      "Should a hobby ever become a job?",
+      "Tell about how you found something you love doing.",
+      "Explain the one rule a beginner at your pastime should know.",
+      "Persuade someone to give your favourite pastime an afternoon.",
+      "Describe a perfect slow Saturday morning.",
+      "What if every weekend were three days long?",
+      "Someone calls your hobby boring. Answer with good humour." ] },
+    { name: "Looking back", blurb: "Make sense of what happened.", days: [
+      "Is looking back more useful than planning ahead?",
+      "Tell about the moment this year that taught you most.",
+      "Explain how a past project went, in three honest points.",
+      "Persuade a team to write down what worked before moving on.",
+      "Describe how you have changed in five years, through one scene.",
+      "What if you could rewatch any one day?",
+      "Someone asks what you achieved lately. Answer without playing it down." ] },
+    { name: "Looking ahead", blurb: "Plans people can believe.", days: [
+      "Are long-term goals helpful or limiting?",
+      "Tell about a plan that turned out differently and better.",
+      "Explain one goal and the first thing you will do about it.",
+      "Persuade a friend to join you in a three-month challenge.",
+      "Describe an ordinary day a year from now if things go well.",
+      "What if you knew a plan could not fail?",
+      "Announce a new plan to the people it affects, including what stays the same." ] }
+  ],
+
+  /* impromptu topic wheel */
+  wheel: [
+    { id:"opinion", name:"Opinion", fw:"PREP", limit:60, topics:[
+      "Should every workplace move to a four-day week?",
+      "Is working from home better than working in an office?",
+      "Do social media platforms do more good than harm?",
+      "Should homework be abolished?",
+      "Is it better to specialize or to be a generalist?",
+      "Are big cities better places to live than small towns?",
+      "Should tipping be replaced by higher wages?",
+      "Is failure the best teacher?",
+      "Should school start later in the morning?",
+      "Is it ever okay to read the last page of a book first?",
+      "Should public transport be free?",
+      "Is it better to arrive early or exactly on time?",
+      "Should everyone learn to cook before leaving school?",
+      "Are open-plan offices a mistake?",
+      "Is a printed map still worth having?",
+      "Should shops close one day a week?",
+      "Is talent overrated?",
+      "Should adults have a bedtime?",
+      "Are group projects fair?",
+      "Is it better to own fewer, better things?",
+      "Should phones be banned from the dinner table?",
+      "Do deadlines improve the quality of work?",
+      "Is a morning routine really necessary?",
+      "Should libraries stay open all night?",
+      "Is it polite to wear headphones in a shared office?",
+      "Should every product list how long it is meant to last?",
+      "Are cash payments still important?",
+      "Is it better to take one long holiday or several short ones?",
+      "Should job adverts always show the salary?",
+      "Is a tidy desk a sign of a tidy mind?",
+      "Should parks allow dogs everywhere?",
+      "Is it fine to change your plans at the last minute?",
+      "Do we ask too much of the weekend?",
+      "Should meetings be held standing up?" ]},
+    { id:"story", name:"Story", fw:"STAR", limit:90, topics:[
+      "Tell about a time you changed your mind.",
+      "Describe a small mistake that taught you something big.",
+      "Tell about the best advice you ever received.",
+      "Share a moment when you felt completely out of your depth.",
+      "Tell about a time someone surprised you with kindness.",
+      "Describe the first time you were truly proud of yourself.",
+      "Tell about a trip that did not go as planned.",
+      "Share a challenge you thought you couldn't handle.",
+      "Describe a teacher or mentor who stuck with you.",
+      "Tell about a time you had to start something from scratch.",
+      "Tell about a time you were completely wrong about someone.",
+      "Share the story behind an object you have kept for years.",
+      "Tell about a time you solved a problem with very little.",
+      "Describe an occasion when waiting paid off.",
+      "Tell about the first thing you ever bought with your own money.",
+      "Share a time when you spoke up and were glad you did.",
+      "Tell about a risk that was smaller than it looked.",
+      "Describe a day when the weather changed all your plans.",
+      "Tell about a time you got lost and what you found.",
+      "Share a moment when a stranger helped you.",
+      "Tell about learning to do something your hands now do on their own.",
+      "Describe a time you had to keep a secret that was a nice one.",
+      "Tell about a promise you worked hard to keep.",
+      "Share a time when a plan fell apart in a useful way.",
+      "Tell about the most patient thing you have ever done.",
+      "Describe a time you were the newcomer.",
+      "Tell about a competition, won or lost, that stayed with you.",
+      "Share a time you fixed something nobody else would.",
+      "Tell about a message that changed your week.",
+      "Describe a time you surprised yourself.",
+      "Tell about a habit you picked up from someone else.",
+      "Share a time a small decision turned out to be a big one.",
+      "Tell about the moment you knew it was time for a change.",
+      "Describe a celebration that did not need to be big." ]},
+    { id:"explain", name:"Explain", fw:"SBR", limit:60, topics:[
+      "Explain how a web page gets from the internet to your screen.",
+      "Explain your job to a ten-year-old.",
+      "Explain why the sky is blue.",
+      "Explain how to cook your favorite meal.",
+      "Explain what makes a good teammate.",
+      "Explain how compound interest works.",
+      "Explain a hobby to someone who has never tried it.",
+      "Explain why sleep matters.",
+      "Explain how to get to the nearest airport without using a map.",
+      "Explain the rules of a game you love.",
+      "Explain why bread rises.",
+      "Explain how a bicycle stays upright while moving.",
+      "Explain what a budget is to someone who has never made one.",
+      "Explain how vaccines prepare the body.",
+      "Explain why we have seasons.",
+      "Explain how you would calm a crying small child.",
+      "Explain what a password manager does.",
+      "Explain how to read a train or bus timetable.",
+      "Explain the difference between a goal and a task.",
+      "Explain how rumours spread through a group.",
+      "Explain how to choose a ripe piece of fruit.",
+      "Explain what inflation feels like in a weekly shop.",
+      "Explain how a fridge keeps things cold.",
+      "Explain how to introduce two people to each other.",
+      "Explain why practice with feedback beats practice alone.",
+      "Explain how to pack a small bag for three days.",
+      "Explain what a contract is for.",
+      "Explain how tides work.",
+      "Explain how to look after a house plant.",
+      "Explain why queues form even when staff work hard.",
+      "Explain how you would plan a week of dinners.",
+      "Explain what a good night of sleep does for memory.",
+      "Explain how to write a message that gets a reply.",
+      "Explain how you keep track of important dates." ]},
+    { id:"persuade", name:"Persuade", fw:"PSB", limit:60, topics:[
+      "Convince a friend to try a new hobby.",
+      "Persuade your team to adopt one new habit.",
+      "Sell a glass of tap water to someone holding a bottle of water.",
+      "Convince a stranger to visit your hometown.",
+      "Persuade a manager to fund a small idea of yours.",
+      "Convince a friend to read your favorite book.",
+      "Persuade your neighbors to start a community garden.",
+      "Convince someone to take a walk every day.",
+      "Persuade a skeptic that learning a second language is worth it.",
+      "Pitch a brand-new holiday everyone should celebrate.",
+      "Persuade a friend to cook at home twice more a week.",
+      "Convince your office to add a quiet room.",
+      "Persuade someone to write things down instead of trusting memory.",
+      "Convince a landlord to let you paint a wall.",
+      "Persuade a group to try the new place for lunch.",
+      "Convince a relative to take a first aid course.",
+      "Persuade your team to test an idea before debating it.",
+      "Convince a friend to go to bed half an hour earlier.",
+      "Persuade a shop owner to stock a product you love.",
+      "Convince someone to volunteer for one afternoon.",
+      "Persuade your family to plan a screen-free evening.",
+      "Convince a colleague to document how their task works.",
+      "Persuade a friend to take the stairs.",
+      "Convince a busy person to book a holiday now.",
+      "Persuade your building to share tools instead of each buying them.",
+      "Convince someone that a rainy walk is worth it.",
+      "Persuade a manager to try one meeting-free afternoon.",
+      "Convince a friend to learn five phrases before travelling.",
+      "Persuade a club to welcome complete beginners.",
+      "Convince someone to repair a jacket rather than replace it.",
+      "Persuade your group to start on time, even if someone is missing.",
+      "Convince a doubter that your favourite season is the best.",
+      "Persuade someone to ask the question they are embarrassed about.",
+      "Convince your team to celebrate small wins." ]},
+    { id:"describe", name:"Describe", fw:"R3", limit:45, topics:[
+      "Describe your ideal Saturday from start to finish.",
+      "Describe the room you're in for someone who cannot see it.",
+      "Describe a place that feels like home.",
+      "Describe the taste of your favorite food without naming it.",
+      "Describe a person you admire.",
+      "Describe the sounds of your morning.",
+      "Describe a city you'd love to visit, and why.",
+      "Describe a perfect meal.",
+      "Describe the most useful object you own.",
+      "Describe a season to someone who has never experienced it.",
+      "Describe a busy market using only what you can hear.",
+      "Describe your journey to somewhere you go every week.",
+      "Describe the view from a window you know well.",
+      "Describe a piece of clothing that feels like you.",
+      "Describe the feeling of finishing a long task.",
+      "Describe a tool so precisely that someone could draw it.",
+      "Describe a quiet place in a loud city.",
+      "Describe your favourite weather in detail.",
+      "Describe a face without mentioning colour.",
+      "Describe the first sip of a drink you love.",
+      "Describe a crowded platform at rush hour.",
+      "Describe a garden you would plant.",
+      "Describe a shop that has been there for years.",
+      "Describe the way a friend laughs.",
+      "Describe the contents of your bag and what they say about you.",
+      "Describe a building you pass often but rarely notice.",
+      "Describe the end of a good day.",
+      "Describe a journey by water.",
+      "Describe a smell that means holidays to you.",
+      "Describe a workspace you would design from nothing.",
+      "Describe an animal you watched closely.",
+      "Describe a street at night after rain.",
+      "Describe a gift that was exactly right.",
+      "Describe a sport to someone who has never seen it." ]},
+    { id:"whatif", name:"What if", fw:"PREP", limit:60, topics:[
+      "What if you could speak any language fluently tomorrow?",
+      "What if every day had one extra hour?",
+      "What if your city banned cars for a month?",
+      "What if you were invited to give a talk on anything you like?",
+      "What if you could meet your future self for five minutes?",
+      "What if you had to live without your phone for a year?",
+      "What if you could master any skill instantly?",
+      "What if every meeting had to end in ten minutes?",
+      "What if you could redesign school from scratch?",
+      "What if you woke up as the boss for a day?",
+      "What if you could only buy things made within a day's drive?",
+      "What if everyone had to change jobs every five years?",
+      "What if your home could repair one thing by itself?",
+      "What if you could remember every name you ever heard?",
+      "What if the internet closed every night at ten?",
+      "What if you were given a small empty shop for a year?",
+      "What if you could ask any expert one question a week?",
+      "What if travel took no time at all?",
+      "What if everyone wore the same colour on Mondays?",
+      "What if you had to explain every purchase out loud?",
+      "What if you could spend one year in another century?",
+      "What if your pet could give you one piece of advice?",
+      "What if all signs in your town disappeared?",
+      "What if you could never be late again?",
+      "What if you were mayor for a month?",
+      "What if you had to teach your best skill to a thousand people?",
+      "What if every house had to grow some of its food?",
+      "What if you could switch off one noise forever?",
+      "What if you found an extra free day in your calendar every month?",
+      "What if you could only speak in short sentences for a day?",
+      "What if your commute became a ten-minute walk?",
+      "What if you were asked to design a new holiday for your team?",
+      "What if you could see how others feel about your ideas?",
+      "What if you started again in a town where nobody knew you?" ]}
+  ],
+
+  elevator: [
+    "Introduce yourself to a stranger at a conference.",
+    "Pitch your dream project in one breath.",
+    "Explain what you do and why it matters.",
+    "Pitch an app that fixes an everyday annoyance.",
+    "Describe your biggest strength, with one example.",
+    "Sell your favorite local business to a tourist.",
+    "Pitch yourself for a role you want.",
+    "Explain your hobby so well someone wants to try it.",
+    "Pitch a product you couldn't live without.",
+    "Present your team's mission in thirty seconds.",
+    "You have one lift ride with a decision maker. Ask for what you need.",
+    "Pitch a change that would save your team an hour a week.",
+    "Introduce a colleague so well that others want to meet them.",
+    "Explain a problem you solve and for whom.",
+    "Pitch a skill you could teach in a lunch break.",
+    "Invite someone to an event you are organising.",
+    "Pitch a small improvement to your street or building.",
+    "Say why someone should join your club or group.",
+    "Pitch yourself as a flatmate.",
+    "Summarise your last project for someone who missed all of it.",
+    "Ask a busy expert for twenty minutes of their time.",
+    "Pitch a book, film or show without giving the ending away.",
+    "Explain what you are learning at the moment and why.",
+    "Pitch a service that older neighbours would value.",
+    "Introduce yourself to a new client in a warm, clear way.",
+    "Pitch a better way to welcome visitors where you work.",
+    "Describe your next goal and one thing you need to reach it.",
+    "Pitch a weekend plan to a friend who would rather stay in.",
+    "Say what makes your approach to work different, with proof.",
+    "Pitch a lunch rota your colleagues will actually follow.",
+    "Recommend a person for a job they would be great at.",
+    "Pitch a tiny shop that sells just one thing.",
+    "Explain why your question deserves a slot on the agenda.",
+    "Introduce your project to a donor who has thirty seconds.",
+    "Pitch a quiet morning rule to a noisy team.",
+    "Describe yourself through one thing you have built, fixed or grown.",
+    "Pitch a repair day where people help each other mend things.",
+    "Ask for a favour clearly, with a way to say no.",
+    "Pitch an idea you have been sitting on for too long.",
+    "Say goodbye to a new contact and set up the next step.",
+    "Pitch your town as the place for a yearly gathering.",
+    "Explain why a task should be dropped altogether.",
+    "Introduce yourself when you are the only newcomer.",
+    "Pitch a mentoring pair scheme at work.",
+    "Describe the result you delivered that you most want known.",
+    "Pitch a simpler version of something complicated you deal with."
+  ],
+
+  story: [
+    "Tell the story of how you ended up where you are today.",
+    "Tell about the best day you've had in the past year.",
+    "Describe a moment that made you laugh until you couldn't stop.",
+    "Tell about a person who changed your direction.",
+    "Share a time you were nervous and did it anyway.",
+    "Tell the story of your name, or how someone got their nickname.",
+    "Share the most memorable meal you have had, and who was there.",
+    "Tell about the first place you lived that felt like your own.",
+    "Describe a time you had to improvise in front of people.",
+    "Tell about a job that taught you something unexpected.",
+    "Share a time you helped someone and they never knew.",
+    "Tell about something you built with other people.",
+    "Describe a long day that ended well.",
+    "Tell about the time you almost gave up on a skill.",
+    "Share a journey you would happily take again.",
+    "Tell about a misunderstanding that turned into a good story.",
+    "Describe a moment when you felt you belonged.",
+    "Tell about a time you were the one who had to decide.",
+    "Share a story about a phone call you still remember.",
+    "Tell about an early morning that was worth it.",
+    "Describe a time you changed a routine and why.",
+    "Tell about a surprise that you planned.",
+    "Share a time you received honest words at the right moment.",
+    "Tell about the oldest friendship you have.",
+    "Describe a time a machine or a device decided to have its own plans.",
+    "Tell about something you saved up for.",
+    "Share the story of a photo you love, as if the listener cannot see it.",
+    "Tell about a time you stood in for someone.",
+    "Describe how a worry from last year turned out.",
+    "Tell about a lesson you learned from a child or an older person.",
+    "Share a time you walked into the wrong room, literally or not.",
+    "Tell about the day you started something you still do.",
+    "Describe a time your first impression was exactly right.",
+    "Tell about a time you had to deliver difficult news.",
+    "Share a moment of luck that you used well.",
+    "Tell about a neighbour or colleague with an unusual talent.",
+    "Describe a storm, outage or breakdown and how people reacted.",
+    "Tell about a gift you made yourself.",
+    "Share a time you were taught patience.",
+    "Tell about a place that has changed since you first saw it.",
+    "Describe a time you asked a question that opened everything up.",
+    "Tell about a team you were glad to be part of.",
+    "Share a mistake of someone else that you handled gently.",
+    "Tell about a tradition you invented.",
+    "Describe a farewell you still think about.",
+    "Tell the story of your best find: an object, a place or an idea."
+  ],
+
+  scenarios: [
+    { id:"interview", name:"Job interview", blurb:"Answer the questions you'll actually be asked.", limit:90, fw:"STAR",
+      tips:["Lead with the headline, then back it up.","Use one concrete result with a number if you can.","Finish by tying it to the role you want."],
+      prompts:["Tell me about yourself.","Why do you want this role?","Describe a time you handled a conflict at work.","What's your biggest weakness, and what are you doing about it?","Tell me about a project you're proud of.","Where do you see yourself in five years?",
+        "Tell me about a time you missed a deadline.","How do you decide what to do first when everything is urgent?","Describe a time you learned something quickly.","What would your last team say about working with you?","Tell me about a time you disagreed with a decision.","Why should we choose you over someone with more experience?","Describe a problem you spotted before others did.","What kind of manager helps you do your best work?","Tell me about feedback that changed how you work.","What would you do in your first thirty days here?","Describe a time you had to explain something difficult.","What are you looking for that you do not have now?"] },
+    { id:"toast", name:"Toast or tribute", blurb:"Raise a glass and say it well.", limit:60, fw:"R3",
+      tips:["Keep it short — under a minute lands best.","One specific story beats five compliments.","End by clearly inviting everyone to raise a glass."],
+      prompts:["Give a toast for your best friend's wedding.","Toast a colleague who is retiring.","Raise a glass for a parent's birthday.","Congratulate a sibling who just graduated.","Thank the host at a dinner party.",
+        "Toast a team that just finished a hard project.","Welcome a new baby in the family with a few words.","Raise a glass to a friend who is moving away.","Say a few words for a couple's anniversary.","Pay tribute to a volunteer who gave years to a club.","Toast a friend who passed a difficult exam.","Open a family reunion dinner.","Thank a mentor at a farewell lunch.","Celebrate a neighbour's new shop on opening night.","Toast the cook after a long holiday meal.","Honour a colleague for ten years of work."] },
+    { id:"pitch", name:"Sales pitch", blurb:"Make the case for an idea or product.", limit:60, fw:"PSB",
+      tips:["Start with the customer's pain, not your product.","Make the benefit concrete and measurable.","Finish with one clear next step."],
+      prompts:["Pitch a subscription service for fresh herbs.","Pitch an app that finds you a quiet place to work.","Pitch a four-day trial of a new team habit.","Pitch a product you use every day to someone who doesn't know it.","Pitch a community event that brings neighbors together.",
+        "Pitch a bicycle repair service that comes to the office.","Pitch a weekend cooking class for complete beginners.","Pitch a yearly maintenance plan to a hesitant homeowner.","Pitch your restaurant's lunch offer to a nearby company.","Pitch a language tandem evening to a local café owner.","Pitch a simpler booking system to a small clinic.","Pitch a reusable container scheme to a takeaway shop.","Answer “it's too expensive” about your offer.","Answer “we're happy with what we have” without pushing.","Pitch an upgrade to a loyal customer, honestly.","Close a pitch when the listener has two minutes left."] },
+    { id:"intro", name:"Self-introduction", blurb:"A confident 30-second hello.", limit:30, fw:"PPF",
+      tips:["Say your name and one memorable thing.","Keep it to three beats: past, present, future.","Smile with your voice — and slow down."],
+      prompts:["Introduce yourself at a networking event.","Introduce yourself to a brand-new team.","Open a class presentation by saying who you are.","Introduce yourself on a video call with new clients.","Introduce the guest speaker to the audience.",
+        "Introduce yourself to your new neighbours.","Introduce yourself at a parents' evening.","Say who you are at the start of a volunteer shift.","Introduce yourself to the person beside you at a long dinner.","Introduce your whole team to a visitor.","Introduce yourself when joining a project halfway.","Reintroduce yourself after a long absence.","Introduce yourself on a panel.","Introduce yourself to a landlord at a flat viewing.","Introduce yourself at a hobby club's first meeting.","Introduce a new colleague on their first morning."] },
+    { id:"update", name:"Team update", blurb:"Status, wins and blockers — briefly.", limit:90, fw:"WSN",
+      tips:["Lead with the conclusion: on track, at risk or blocked.","Name the one thing you need from the group.","Stop when you're done — don't pad."],
+      prompts:["Give a project status update (real or imagined).","Share one win and one blocker from this week.","Update leadership on a delayed deliverable.","Report the results of last week's experiment.","Explain next week's priorities.",
+        "Tell the team a supplier has slipped.","Report that you finished early and say what you will do next.","Explain a change of plan to people who liked the old one.","Give a handover before your holiday.","Summarise a customer complaint and your response.","Report a problem you caused and have contained.","Ask for two more days, with a reason and a new date.","Update a client who has not heard from you in a week.","Close a project: result, lesson, thanks.","Give a one-minute update with no good news in it.","Explain a number that went the wrong way."] },
+    { id:"hard", name:"Difficult conversation", blurb:"Say the hard thing clearly and kindly.", limit:60, fw:"PREP",
+      tips:["Start with the facts, not accusations.","Name the impact on you or the team.","Offer a path forward — end with a question."],
+      prompts:["Tell a colleague their missed deadlines are affecting you.","Decline a request without damaging the relationship.","Give constructive feedback to a teammate.","Ask your manager for a raise.","Apologize for a mistake that cost others time.",
+        "Tell a friend you can't lend them money again.","Raise that someone keeps interrupting you.","Tell a flatmate the bills need sorting.","Say you are overloaded and something has to give.","Tell a client the extra work will cost more.","Address a comment that upset someone on your team.","Tell a volunteer their approach isn't working.","Ask a relative to stop giving unwanted advice.","Explain that you won't meet a promise you made.","Tell someone their credit-taking did not go unnoticed.","Ask for the quiet you need without sounding angry."] },
+    { id:"meeting", name:"Speaking up", blurb:"Get your point into a busy meeting.", limit:45, fw:"PREP",
+      tips:["Signal that you want in, then go straight to the point.","Name the person or idea you are building on.","Finish with a proposal or a question."],
+      prompts:["Add a concern nobody has mentioned.","Disagree with the most senior person present, respectfully.","Bring a quiet colleague into the discussion.","Summarise where the group stands and what is open.","Cut in politely when the talk drifts off topic.","Support someone's idea and add one thing.","Ask what a decision will mean for your work.","Say you need a day before you can commit.","Propose a smaller first step than the one on the table.","Return to a point that was skipped.","Volunteer for a task and set its limits.","Ask for a term or abbreviation to be explained.","Close the meeting with owners and dates.","Push back on an unrealistic date."] },
+    { id:"smalltalk", name:"Small talk", blurb:"Start, keep going, and leave well.", limit:45, fw:"PPF",
+      tips:["Open with something you can both see or share.","Follow the answer, not your list of questions.","Leave with a friendly line, not an excuse."],
+      prompts:["Chat with a colleague while the kettle boils.","Start talking to a stranger in a long queue.","Break the ice with a new neighbour on the stairs.","Keep a conversation going after “busy week?”.","Talk with a client while waiting for others to join.","Chat with another parent at the school gate.","Reconnect with someone whose name you almost forgot.","Respond warmly to “so, what do you do?”.","Move from small talk to something real.","End a pleasant chat when you need to leave.","Talk to someone's partner you have never met.","Open a conversation at a training day.","Reply to “any plans for the weekend?” with a tiny story.","Join two people who are already talking."] },
+    { id:"service", name:"Sort it out", blurb:"Fix a problem at the desk or on the phone.", limit:60, fw:"WSN",
+      tips:["Give the facts in order: what, when, what you need.","Stay friendly and specific about the outcome.","Repeat the agreed next step before you finish."],
+      prompts:["Your parcel shows as delivered but is not there. Call about it.","Ask a restaurant to change a booking at short notice.","Return something without the receipt.","Explain to your doctor's reception why it is urgent.","Your internet has been down since morning. Report it.","Query a bill you do not understand.","Ask a hotel for a different room.","Cancel a subscription without being talked round.","Tell a repair service the same fault is back.","Ask your bank desk to explain a fee.","Request an extension on an application.","Report a faulty heater to your building manager.","Rebook a missed train connection at the counter.","Ask a shop to hold an item until Friday."] }
+  ],
+
+  subjects: [
+    "why sleep matters","learning to cook","the future of cities","teamwork","saving money","kindness at work","your hometown","volunteering","curiosity","public speaking itself",
+    "asking better questions","a tidy workspace","walking more","repairing things","first impressions","patience","local shops","good neighbours","trying again","public libraries",
+    "morning routines","honest feedback","making time for friends","reading aloud","learning from mistakes","taking breaks","growing herbs","listening","being on time","the value of silence",
+    "cooking for others","remote work","a skill your family passed on","changing your mind","clear emails","keeping promises","exploring nearby places","owning less","saying thank you","starting small",
+    "working with people unlike you","the joy of a slow weekend","asking for help","looking after your voice","planning a trip","learning names","shared meals","calm under pressure","useful habits","welcoming newcomers"
+  ],
+
+  hooks: [
+    { type:"open", name:"The question", how:"Ask something your audience can't help answering in their head.", ex:"When did you last say something out loud and truly mean every word?" },
+    { type:"open", name:"The bold claim", how:"Open with a slightly provocative statement, then earn it.", ex:"Most meetings are decided in the first ninety seconds." },
+    { type:"open", name:"Straight into a scene", how:"One sentence, one specific detail — drop into the middle of a moment.", ex:"Last Tuesday at 6:40 a.m., my train left without me." },
+    { type:"open", name:"The contrast", how:"Set two things side by side so the gap is obvious.", ex:"We spend hours polishing slides and seconds planning our first sentence." },
+    { type:"open", name:"Imagine…", how:"Invite people to picture something vivid and slightly unusual.", ex:"Imagine every email you send this week being read aloud to the whole office." },
+    { type:"open", name:"The promise", how:"Tell them exactly what they'll get and how long it takes.", ex:"Three minutes from now, you'll have one trick for never losing your place." },
+    { type:"open", name:"The pause", how:"Walk to the center, say nothing for three seconds, then begin.", ex:"(three seconds of silence) …Now that I have your attention." },
+    { type:"open", name:"The confession", how:"Admit a flaw — it builds trust fast.", ex:"I used to be so afraid of microphones that I once hid in a coat closet." },
+    { type:"open", name:"The one number", how:"Lead with a figure from your own experience, then say what it means.", ex:"Eleven. That's how many times I rewrote one email last Friday." },
+    { type:"open", name:"The object", how:"Hold up or name one ordinary thing and let it carry your point.", ex:"This key opens a door I haven't walked through in six years." },
+    { type:"open", name:"The shared moment", how:"Name something everyone in the room has just experienced.", ex:"We all checked the clock when this meeting appeared in our calendars." },
+    { type:"close", name:"The call-back", how:"Return to your opening line, now with new meaning.", ex:"So, that train I missed? I'm glad it left — it taught me to be early." },
+    { type:"close", name:"The call to action", how:"Ask for one specific, small next step.", ex:"This week, before your next meeting, write down your first sentence." },
+    { type:"close", name:"The three-point recap", how:"Repeat your three ideas in a single breath.", ex:"Clarity, courage and a pause — that's the whole recipe." },
+    { type:"close", name:"The quiet line", how:"Slow down, drop your volume and end on your shortest sentence.", ex:"Say less. Mean it." },
+    { type:"close", name:"Full circle", how:"Finish the story you started at the beginning.", ex:"And when the door finally opened, I walked in — on time." },
+    { type:"close", name:"The open door", how:"Say how people can continue the conversation, and when.", ex:"I'll be by the coffee until two. Bring me your worst example." },
+    { type:"close", name:"The picture", how:"Leave them with one image of what success will look like.", ex:"Picture next June: same room, half the slides, twice the questions." },
+    { type:"close", name:"The thank-you with a point", how:"Thank them for something specific that links to your message.", ex:"Thank you for the hard questions. That's exactly how this gets better." }
+  ],
+
+  words: [
+    "articulate","vocabulary","statistics","particularly","entrepreneur","throughout","strengths","phenomenon","thoroughly","photography","pronunciation","colloquial",
+    "quintessential","irrelevant","temperature","comfortable","vulnerable","necessary","spontaneous","hierarchical","juxtaposition","onomatopoeia","linguistics","rural",
+    "specific","aluminum","sixth","anemone","rhythm","February","library","probably","asterisk","cinnamon","espresso","nuclear","jewelry","athlete","sophomore","prescription",
+    "specifically","comfortably","recognize","cardiovascular","paradigm","bureaucracy","chrysanthemum","worcestershire","anesthesiologist","statistically","idiosyncrasy",
+    "unequivocally","interoperability","disproportionately","circumnavigate","perpendicular","reciprocity","synecdoche","xylophone","squirrel","strengthened","sixths","twelfths",
+    "world","curl","girl","world-class","thrust","clothes","texts","strict","asked","tasked",
+    "accessibility","accommodate","accumulate","acknowledge","adjective","administration","advertisement","aesthetic","alternatively","ambiguous","analysis","anonymous","apparently","appreciate","architecture","authority",
+    "beneficiary","breathe","brewery","calculate","category","certificate","choreography","chronological","circumstances","collaboration","colleague","competitive","comprehensive","conscientious","consecutive","contemporary",
+    "controversial","correspondence","courageous","credibility","curiosity","deliberately","democracy","development","dilemma","directory","economically","efficiency","elaborate","eligible","embarrass","enthusiasm",
+    "environment","equivalent","especially","estimate","eventually","exaggerate","executive","extraordinary","facilitate","familiarity","fascinating","fifths","genuinely","gradually","guarantee","hospitality",
+    "hypothesis","identify","immediately","independent","inevitable","infrastructure","initiative","innovative","integrity","interpreter","itinerary","laboratory","legitimate","leisure","literature","mathematics",
+    "mechanism","memorable","meteorology","miniature","mischievous","negotiation","neighbourhood","nevertheless","opportunity","originally","participate","particular","pedestrian","percentage","perseverance","personality",
+    "phenomenal","philosophy","possibility","preferably","prejudice","preliminary","presentation","prioritise","privilege","procedure","pronounce","psychology","questionnaire","receipt","refrigerator","regularly",
+    "reliability","remuneration","representative","reputation","responsibility","restaurant","schedule","secretary","significant","similarly","simultaneously","statistician","subtle","successfully","synthesis","technically",
+    "temporarily","theoretical","thesaurus","threshold","throat","transparency","unanimous","unfortunately","variety","vegetable","veterinary","wednesday","whistle","wholeheartedly","width","wrestle"
+  ],
+
+  sentences: [
+    "She sells seashells by the seashore, and the shells she sells are surely seashells.",
+    "Peter Piper picked a peck of pickled peppers.",
+    "The quick brown fox jumps over the lazy dog near the riverbank.",
+    "Red lorry, yellow lorry, red lorry, yellow lorry.",
+    "Please could you clarify precisely which particular process you'd prefer we prioritize.",
+    "Irish wristwatch, Swiss wristwatch — say that three times quickly without stumbling.",
+    "Unique New York, unique New York, you know you need unique New York.",
+    "A proper copper coffee pot is exactly what this particular kitchen currently lacks.",
+    "Whenever I try to explain the quarterly figures, I inevitably lose track of my own argument halfway through.",
+    "The committee spent nearly an hour arguing about a decision that, in hindsight, barely mattered at all.",
+    "Articulation is less about speaking loudly and more about shaping each consonant with real intention.",
+    "If you want people to remember what you said, slow down right before the most important word.",
+    "Confidence in public speaking usually has less to do with knowledge and more to do with rehearsed comfort.",
+    "The recipe called for precisely three quarters of a cup of finely chopped fresh coriander leaves.",
+    "Despite the forecast promising clear skies, the entire afternoon was interrupted by sudden, heavy rainfall.",
+    "Good communicators tend to pause deliberately rather than filling every silence with filler words like 'um' or 'like'.",
+    "When you're nervous, your speaking rate tends to speed up without you noticing, so it helps to consciously slow down and breathe between phrases.",
+    "The difference between a mediocre presentation and a memorable one often comes down to pacing, pauses, and how clearly the consonants land.",
+    "Even experienced speakers benefit from recording themselves occasionally, because the voice we hear in our own head rarely matches what a microphone actually captures.",
+    "A well-placed pause before a key point can do more for your credibility than any amount of extra volume or emphasis ever could.",
+    "Reading complex, unfamiliar vocabulary aloud is one of the fastest ways to expose weak spots in your everyday articulation.",
+    "Try to imagine you are explaining this sentence to someone standing at the back of a large room, without raising your voice.",
+    "The auditor's report highlighted several irregularities in the quarterly expenditure that warranted further scrutiny from senior management.",
+    "Toy boat, toy boat, toy boat — repeated quickly, this phrase reveals a lot about your tongue's coordination.",
+    "How much wood would a woodchuck chuck if a woodchuck could chuck wood?",
+    "Six slippery snails slid slowly seaward through the shallow, sunlit shore water.",
+    "The entrepreneur's presentation was thorough, articulate, and noticeably free of hesitation or filler words.",
+    "Betty Botter bought some butter, but she said the butter's bitter.",
+    "Vocal warm-ups before a big presentation can noticeably improve clarity, pacing, and overall breath control.",
+    "Fuzzy Wuzzy was a bear; Fuzzy Wuzzy had no hair, so Fuzzy Wuzzy wasn't very fuzzy, was he?",
+    "Could you send me the latest draft before lunch?",
+    "I'd like to add one thing before we move on.",
+    "Let's agree who is doing what, and by which day.",
+    "Thanks for waiting; I know your afternoon is tight.",
+    "The third floor kitchen closes early on Fridays.",
+    "We checked the figures twice and found one small gap.",
+    "That's a fair point, and here is where I see it differently.",
+    "Please keep the left-hand lift free for deliveries.",
+    "I can't promise Monday, but Wednesday is realistic.",
+    "Would you walk me through the last step once more?",
+    "Our new schedule starts on the thirteenth of the month.",
+    "The invoice and the receipt show two different amounts.",
+    "She quietly collected the cups while the discussion carried on.",
+    "If the train is late, I'll join the call from the platform.",
+    "Three of the six samples arrived without their labels.",
+    "I was wrong about the date, and I've already corrected it.",
+    "Before we decide, what would make this plan fail?",
+    "The window seat is lovely, though the heater beneath it is fierce.",
+    "He apologised plainly, offered a fix, and kept his word.",
+    "We usually water the plants on Thursday, just after the staff meeting.",
+    "Your question deserves more than a quick answer, so let's book twenty minutes.",
+    "The pharmacist explained the instructions slowly and asked me to repeat them.",
+    "Nobody expected the smallest suggestion to save the most time.",
+    "I'd rather give you an honest estimate than a cheerful guess.",
+    "The ferry leaves at a quarter to five from the northern pier.",
+    "Fresh bread, strong coffee and a quiet table are all I asked for.",
+    "Could the people at the back hear that, or shall I say it again?",
+    "A short list written the night before makes the morning noticeably calmer.",
+    "The mechanic recommended replacing both front tyres before the winter.",
+    "What I need from you today is a yes, a no, or a better idea.",
+    "Our neighbours lent us a ladder, a drill and an extraordinary amount of patience.",
+    "Although the first version worked, the second one was far easier to explain.",
+    "The museum's temporary exhibition features photographs from three different decades.",
+    "I'll summarise the main points, then you can tell me what I've missed.",
+    "When two people talk at once, the kindest move is to name who goes first.",
+    "The delivery driver asked whether the parcel should be left with the neighbour.",
+    "Please speak a little more slowly; the line keeps breaking up.",
+    "We moved the appointment from half past nine to a quarter to eleven.",
+    "It isn't the length of your answer that persuades people, it's the shape of it.",
+    "The children counted thirteen ducks and thirty geese along the canal.",
+    "If you can say the problem in one sentence, you are halfway to solving it.",
+    "Her suggestion was practical, inexpensive and, frankly, overdue.",
+    "Let me check the calendar so that I don't promise something twice.",
+    "The restaurant on the corner serves a particularly good vegetable soup.",
+    "They clapped politely at first and then with real enthusiasm.",
+    "Every Thursday the whole street smells of roasted garlic and rosemary.",
+    "I'm not ready to decide, but I can tell you what would convince me.",
+    "The instructions seemed straightforward until we reached the fourteenth step.",
+    "Our team's biggest improvement was simply writing things down.",
+    "Would it help if I drew it, or would an example be quicker?",
+    "The weather report promised sunshine, so naturally we packed extra jackets.",
+    "A thoughtful thank-you takes ten seconds and is remembered for years.",
+    "He rehearsed the opening line until it sounded as if he had just thought of it.",
+    "The library will extend its opening hours throughout the examination period.",
+    "Rather than defending the draft, she asked which part had been confusing.",
+    "We'll need clear labels, sturdy boxes and somebody who actually enjoys lists.",
+    "The negotiation went smoothly once both sides admitted what they really needed.",
+    "Take a breath at the comma, and another before the final word.",
+    "I mixed up the two meeting rooms and interrupted a very surprised accountant.",
+    "The gardener trimmed the hedge, swept the path and left a note about the roses.",
+    "Small, specific promises build trust faster than grand, vague ones.",
+    "Could we try your approach for two weeks and then compare the results honestly?",
+    "The recording sounded slower than it had felt, which was a pleasant surprise.",
+    "Please confirm the address, the floor number and the preferred time.",
+    "My grandmother's soup recipe never mentions a single precise measurement.",
+    "The engineer drew a simple diagram on a napkin and everybody finally understood."
+  ],
+
+  twisters: {
+    easy: [
+      "Red leather, yellow leather.","Toy boat, toy boat, toy boat.","Unique New York, you need unique New York.","Black background, brown background.",
+      "Pale blue paper plate.","Ten tidy teapots tipped today.","Big bags, bold badges.","Seven soft socks in a soft sack.","Greta grates green grapes.","Mum made me mash more mushrooms.",
+      "Lily likes yellow lemon lollies.","Fine fresh figs for Friday.","Cold coins in a coat pocket.","Neat knots, new nets.","Wet wool, warm wool, white wool.","Pat packed a pink picnic bag."
+    ],
+    medium: [
+      "She sells seashells by the seashore.","How can a clam cram in a clean cream can?","Peter Piper picked a peck of pickled peppers.","Betty Botter bought some butter, but she said the butter's bitter.",
+      "Fresh fried fish, fish fresh fried, fried fish fresh, fish fried fresh.","Which wristwatches are Swiss wristwatches?",
+      "Three thrifty thinkers thanked their thirsty friend.","Claire's clever clerk clipped the crimson clipboard.","Fred fetched four flat floral folders from the front floor.","The bright bride brought brown bread to breakfast.",
+      "Shy Sasha showed Sue six shiny silver shoes.","Glen's glass globe gleams in the green glow.","Cheerful chefs choose cheap chunky chutney.","We really value very rare red velvet.",
+      "Plain planes plan plenty of pleasant places.","Quentin quickly queued for quince quiche.","Dr Drew dragged the damp drum down the drive.","Kim's kitten quickly kicked the kitchen kettle."
+    ],
+    hard: [
+      "Six slippery snails slid slowly seaward.","The sixth sick sheikh's sixth sheep's sick.","A tutor who tooted the flute tried to tutor two tooters to toot.","Lesser leather never weathered wetter weather better.",
+      "Rubber baby buggy bumpers, rubber baby buggy bumpers, rubber baby buggy bumpers.","Pad kid poured curd pulled cod.",
+      "The thistle thatcher thoroughly threaded thirty-three thin throats of thatch.","Strict Stella strapped strong striped straps to the strangest stretcher.","Sixth-floor staff sift sixty-six stiff files swiftly.","Crisp scripts crisply crossed crowded desks.",
+      "Freshly flavoured French flans flop flatly off flimsy shelves.","Literally rural rulers rarely rule our rural roads.","Twelve twins twirled twelve twisted twigs at twilight.","She shall surely sort Sally's silk sashes this season.",
+      "The grumpy groom's group grew green gourds grudgingly.","Brisk Brenda's brother brushed both brass bathroom brackets.","Which witness wished the whistling waiter's wish was wiser?","Pre-printed price slips probably pleased the proper proprietor."
+    ]
+  },
+
+  /* [phrase, plain meaning, example at work, example elsewhere] */
+  phrases: [
+    ["call it a day","stop working for now","We've fixed the main fault, so let's call it a day.","It's getting dark; shall we call it a day with the painting?"],
+    ["touch base","make brief contact to check where things stand","Can we touch base on Thursday about the order?","I like to touch base with my cousins once a month."],
+    ["on the same page","sharing the same understanding","Before we start, let's make sure we're on the same page about the deadline.","We weren't on the same page about who was buying the tickets."],
+    ["get the ball rolling","start something so others can follow","I'll get the ball rolling with a rough draft.","Someone has to get the ball rolling on the holiday plans."],
+    ["in a nutshell","said very briefly","In a nutshell, we're late but still within budget.","In a nutshell, the trip was wet and wonderful."],
+    ["a rule of thumb","a rough guide that usually works","As a rule of thumb, I double my first time estimate.","My rule of thumb is to shop after eating, never before."],
+    ["learn the ropes","find out how things are done","Give her two weeks to learn the ropes.","I'm still learning the ropes at the allotment."],
+    ["back to square one","starting again from the beginning","The supplier pulled out, so we're back to square one.","The cake collapsed and it was back to square one."],
+    ["keep me posted","tell me how it develops","Keep me posted if the client replies.","Good luck at the appointment, and keep me posted."],
+    ["a quick win","a small improvement you can get soon","Fixing the form is a quick win for everyone.","Clearing the hallway was a quick win on Saturday."],
+    ["think outside the box","look for an unusual solution","The budget is tiny, so we'll have to think outside the box.","We thought outside the box and held the party in the car park."],
+    ["cut to the chase","go straight to the important part","I know you're busy, so I'll cut to the chase.","Cut to the chase: did you get the flat?"],
+    ["play it by ear","decide as things happen","We don't know the numbers yet, so let's play it by ear.","No plans for Sunday; we'll play it by ear."],
+    ["the bottom line","the most important fact or result","The bottom line is that we need one more person.","The bottom line is, I can't afford both."],
+    ["in the loop","included in the information","Please keep finance in the loop.","My sister keeps me in the loop about home."],
+    ["raise a red flag","point to a sign of trouble","Two late payments raised a red flag.","The strange link in that message raised a red flag."],
+    ["a safe pair of hands","someone you can rely on","Give it to Amir; he's a safe pair of hands.","With the children, our neighbour is a safe pair of hands."],
+    ["go the extra mile","do more than required","The night team went the extra mile on that repair.","The host went the extra mile and drove us to the station."],
+    ["bite off more than you can chew","take on too much","I bit off more than I could chew with three projects.","Hosting twenty people may be biting off more than we can chew."],
+    ["sleep on it","wait until tomorrow before deciding","It's a big offer; let me sleep on it.","Don't send that message yet. Sleep on it."],
+    ["up in the air","not yet decided","The venue is still up in the air.","Our summer plans are very much up in the air."],
+    ["a blessing in disguise","something bad that turns out well","Losing that contract was a blessing in disguise.","The cancelled flight was a blessing in disguise."],
+    ["pull your weight","do your fair share","Everyone needs to pull their weight this week.","In our flat, the one who doesn't pull their weight cooks Sunday dinner."],
+    ["see eye to eye","agree","We don't always see eye to eye, but we ship good work.","Dad and I finally see eye to eye about the garden."],
+    ["hit the ground running","start effectively straight away","She had read the notes and hit the ground running.","We hit the ground running on moving day."],
+    ["on the back burner","set aside for later","The redesign is on the back burner until spring.","My guitar lessons are on the back burner for now."],
+    ["iron out","solve the small remaining problems","We need to iron out two details before launch.","Let's iron out the timings before the guests arrive."],
+    ["a grey area","something with no clear rule","Expenses for home internet are a bit of a grey area.","Whether the balcony counts as shared space is a grey area."],
+    ["in hindsight","looking back, knowing what happened","In hindsight, we should have tested it earlier.","In hindsight, sandals were a poor choice."],
+    ["take it on board","accept and consider advice","That's useful; I'll take it on board.","She listened and really took it on board."],
+    ["circle back","return to a topic later","Let's circle back to pricing after lunch.","I'll circle back to you about the weekend."],
+    ["read between the lines","understand what is not said directly","Reading between the lines, they want a discount.","Reading between the lines, he'd love to be invited."],
+    ["a tall order","something very difficult to do","Finishing by Friday is a tall order.","Getting the whole family in one photo is a tall order."],
+    ["follow through","complete what you said you would","People trust her because she follows through.","I made the promise; now I need to follow through."],
+    ["nip it in the bud","stop a problem early","Let's nip that misunderstanding in the bud.","I heard a drip and wanted to nip it in the bud."],
+    ["the elephant in the room","an obvious issue nobody mentions","Shall we talk about the elephant in the room, the workload?","The elephant in the room was who would pay."],
+    ["off the top of my head","without checking or preparing","Off the top of my head, about forty orders.","Off the top of my head, I can think of three good cafés."],
+    ["make ends meet","have just enough money to live","Many students work evenings to make ends meet.","That winter we cooked simply to make ends meet."],
+    ["get cold feet","become nervous and want to pull out","The partner got cold feet before signing.","I nearly got cold feet before the dance class."],
+    ["under the weather","feeling slightly ill","I'm a bit under the weather, so I'll join by phone.","The dog seems under the weather today."],
+    ["on short notice","with little time to prepare","Thank you for coming in on short notice.","We threw a dinner together on short notice."],
+    ["spread yourself thin","try to do too many things at once","I've spread myself thin across five requests.","Don't spread yourself thin over the holidays."],
+    ["a fresh pair of eyes","someone new who can spot things","Could you look at this? I need a fresh pair of eyes.","A fresh pair of eyes found my keys in a second."],
+    ["draw the line","set a limit","I'm happy to help, but I draw the line at weekends.","We draw the line at shoes on the sofa."],
+    ["get to the bottom of","find the real cause","We need to get to the bottom of these returns.","I'll get to the bottom of that smell."],
+    ["keep an open mind","be willing to be convinced","Keep an open mind about the new layout.","I kept an open mind and enjoyed the opera."],
+    ["long story short","skipping the details","Long story short, the client is happy.","Long story short, we now own a second cat."],
+    ["meet someone halfway","compromise","If you can do Tuesday, I'll meet you halfway on price.","I met my flatmate halfway about the thermostat."],
+    ["miss the point","fail to see what matters","I think that comment misses the point.","Arguing over the colour misses the point of the party."],
+    ["no strings attached","without conditions","The trial month comes with no strings attached.","Take the chair, no strings attached."],
+    ["on top of things","organised and in control","She's really on top of things this quarter.","I'd like to feel on top of things before we travel."],
+    ["out of the blue","without any warning","The offer arrived out of the blue.","An old friend rang out of the blue."],
+    ["put it into perspective","show how big something really is","To put it into perspective, that's one order in a thousand.","The hospital visit put my bad week into perspective."],
+    ["rock the boat","disturb a settled situation","I don't want to rock the boat, but the process is slow.","He never rocks the boat at family dinners."],
+    ["step up","take responsibility when needed","Thanks for stepping up while I was away.","The older children really stepped up."],
+    ["take with a pinch of salt","not believe completely","Take that forecast with a pinch of salt.","I take his fishing stories with a pinch of salt."],
+    ["the tip of the iceberg","a small visible part of a bigger problem","Those two complaints are the tip of the iceberg.","The messy desk was just the tip of the iceberg."],
+    ["throw in the towel","give up","We nearly threw in the towel on that bug.","I won't throw in the towel on sourdough yet."],
+    ["win-win","good for both sides","Training the new starter is a win-win.","Sharing lifts is a win-win for us."],
+    ["a work in progress","not finished yet","The handbook is a work in progress.","My cooking is very much a work in progress."],
+    ["ahead of the curve","earlier or better prepared than others","Testing now keeps us ahead of the curve.","She bought winter boots in August, ahead of the curve."],
+    ["at a loose end","with nothing particular to do","If you're at a loose end, the archive needs sorting.","I was at a loose end, so I walked to the river."],
+    ["break the news","tell someone something important first","I'd like to break the news to the team myself.","Who's going to break the news about the broken vase?"],
+    ["by the book","following the rules exactly","Let's do the safety check by the book.","He assembled the shelf strictly by the book."],
+    ["come up short","fail to reach the amount needed","We came up short on volunteers.","I came up short by two euros at the till."],
+    ["do your homework","prepare well","It's clear you've done your homework on our company.","Do your homework before buying a used bike."],
+    ["easier said than done","hard to actually do","Cutting meetings is easier said than done.","Getting up at six is easier said than done."],
+    ["get a head start","begin early to gain an advantage","I got a head start on the report last night.","We chopped the vegetables to get a head start."],
+    ["give the benefit of the doubt","trust someone when you're unsure","I'll give them the benefit of the doubt this once.","He was late again, but I gave him the benefit of the doubt."],
+    ["go back to the drawing board","start the design again","The test failed, so it's back to the drawing board.","The seating plan has to go back to the drawing board."],
+    ["have a lot on your plate","be very busy","You've a lot on your plate; can I take one item?","She has a lot on her plate with the move."],
+    ["in the long run","over a long period","Good notes save time in the long run.","Repairing it is cheaper in the long run."],
+    ["it's a toss-up","both outcomes are equally likely","It's a toss-up between the two suppliers.","Pizza or curry? It's a toss-up."],
+    ["jump the gun","act too early","We jumped the gun by announcing it.","Don't jump the gun and buy the paint yet."],
+    ["lend a hand","help","Could you lend a hand with the stock count?","The whole street lent a hand after the storm."],
+    ["on the fence","undecided","I'm still on the fence about the new tool.","Are you coming, or still on the fence?"],
+    ["pass with flying colours","succeed very well","The new process passed with flying colours.","My niece passed her driving test with flying colours."],
+    ["pick someone's brain","ask for their knowledge","May I pick your brain about exports?","I picked my uncle's brain about roses."],
+    ["save the day","prevent failure at the last moment","Your backup file saved the day.","The neighbour's spare charger saved the day."],
+    ["set the record straight","correct a wrong idea","Let me set the record straight about the delay.","I'd like to set the record straight: I didn't eat the cake."],
+    ["short and sweet","brief and pleasant","I'll keep the update short and sweet.","The ceremony was short and sweet."],
+    ["start from scratch","begin with nothing","The file was lost, so we started from scratch.","I learned to cook from scratch last year."],
+    ["take a rain check","decline now but accept another time","Can I take a rain check on lunch? I'm swamped.","I'll take a rain check on the film tonight."],
+    ["the last straw","the final problem that makes you act","The third crash was the last straw.","Cold coffee was the last straw that morning."],
+    ["think on your feet","react well without preparation","Reception work teaches you to think on your feet.","She thought on her feet when the music stopped."],
+    ["wrap up","finish","Let's wrap up with the next steps.","We wrapped up the barbecue at ten."],
+    ["wear many hats","have several roles","In a small firm everyone wears many hats.","As a parent you wear many hats."],
+    ["water under the bridge","a past problem that no longer matters","That argument is water under the bridge now.","Don't worry about last year; it's water under the bridge."],
+    ["a ballpark figure","a rough estimate","Can you give me a ballpark figure for the repair?","As a ballpark figure, allow two hours."],
+    ["back someone up","support what they say or do","I'll back you up in the review.","My brother backed me up about the directions."],
+    ["bear with me","please be patient","Bear with me while I find the file.","Bear with me, the soup needs five more minutes."],
+    ["bring up to speed","give someone the latest information","Can you bring me up to speed after the holiday?","He brought us up to speed on the family news."],
+    ["cut corners","do something cheaply or badly to save effort","We won't cut corners on testing.","He cut corners on the paint and it peeled."],
+    ["fall through","fail to happen","The merger fell through in March.","Our camping weekend fell through."],
+    ["figure out","understand or solve","Give me an hour to figure out the cause.","I can't figure out this ticket machine."],
+    ["hold off","wait before doing something","Let's hold off on the order until Monday.","Hold off on dessert, there's a surprise."],
+    ["look into","investigate","I'll look into the missing invoice.","We're looking into evening classes."],
+    ["run something past someone","ask their opinion before acting","Can I run this wording past you?","I'll run the dates past my partner."],
+    ["sort out","arrange or fix","I'll sort out the access by noon.","We need to sort out who is driving."],
+    ["fill someone in","tell them what they missed","I'll fill you in after the call.","Fill me in, what happened at the party?"],
+    ["narrow down","reduce the choices","We've narrowed it down to two candidates.","Let's narrow down the holiday options."],
+    ["pencil in","book provisionally","Shall I pencil in Wednesday at three?","Pencil us in for Sunday lunch."],
+    ["follow up","contact again to continue","I'll follow up with an email.","The dentist followed up the next day."],
+    ["weigh up","consider carefully before choosing","We're weighing up cost against speed.","I'm weighing up whether to adopt a cat."],
+    ["rule out","decide something is not possible","We can rule out a server fault.","Don't rule out rain this afternoon."],
+    ["chip in","contribute a share","Everyone chipped in with ideas.","We all chipped in for the present."],
+    ["drag on","last longer than it should","The call dragged on past six.","Winter really dragged on this year."],
+    ["end up","finally be in a place or state","We ended up rewriting the whole page.","We ended up eating on the floor."],
+    ["hand over","pass responsibility to someone","I'll hand over my cases on Friday.","He handed over the keys to the new tenants."],
+    ["keep up with","stay level with","It's hard to keep up with all the messages.","I can't keep up with my running partner."],
+    ["come across as","give an impression of being","The email came across as sharper than you meant.","He comes across as shy at first."],
+    ["bring forward","move to an earlier time","Could we bring the review forward to Tuesday?","They brought the wedding forward."],
+    ["put off","delay","Let's not put off the hard conversation.","I've put off the tax forms again."],
+    ["turn down","refuse an offer","She turned down the transfer politely.","We turned down the second helping, barely."],
+    ["point out","draw attention to","Thanks for pointing out the typo.","A passer-by pointed out my flat tyre."],
+    ["check in","ask how someone is doing","I'm just checking in on the migration.","Check in on Dad after his appointment."],
+    ["work out","end successfully, or calculate","I'm glad the new rota worked out.","Let's work out the cost per person."],
+    ["back out","withdraw from an agreement","The sponsor backed out last week.","Please don't back out of the hike."],
+    ["catch up","exchange news, or recover lost time","Let's catch up over coffee after the audit.","We spent the evening catching up."],
+    ["step back","pause to see the whole picture","Let's step back and ask what the goal is.","Sometimes you need to step back from the puzzle."],
+    ["speak up","say something, or say it louder","If the plan worries you, speak up today.","Could you speak up? The café is noisy."],
+    ["tone down","make less strong","Can we tone down the second paragraph?","Tone down the spices for the children."],
+    ["stick to","continue with and not change","Let's stick to the agenda.","I'm sticking to my morning walk."],
+    ["open up","begin to talk freely","People open up when you stop interrupting.","He opened up on the long drive home."],
+    ["think through","consider every part carefully","We haven't thought through the weekend cover.","Think it through before you sell the car."],
+    ["cheer on","encourage loudly","The whole office cheered on the intern's first talk.","We cheered on the runners from the bridge."]
+  ]
+};
+/* @content-end */
+
+/* ============================================================================
+   FRESH CONTENT RULES: what is shown next, what has been seen, and how a
+   weekly Claude pack is checked. No screen code here, so it can be tested.
+   ========================================================================== */
+/* @fresh-pure-start */
+var FRESH = (function(CONTENT){
+  "use strict";
+  var C = CONTENT.cfg, DAY = 86400000;
+  var LEVELS = ["easy", "medium", "hard"];
+  var LIMIT = { ids:3000, skip:1500, reply:40000 };
+  /* shortest and longest accepted length of each text in a pack */
+  var LEN = { topic:[12, 170], sentence:[20, 220], scenario:[12, 170], twister:[10, 130], phrase:[3, 48], meaning:[4, 140], example:[8, 180], focus:[3, 70], note:[3, 200], target:[1, 140] };
+
+  function norm(s){ return String(s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function hash(s){ var h = 2166136261; for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function idOf(text){ return hash(norm(text)).toString(36); }
+  function seeded(text){
+    var a = hash(text);
+    return function(){
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function copy(o){ return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
+  function int(v){ v = Number(v); return isFinite(v) && v > 0 ? Math.floor(v) : 0; }
+  function isObj(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+  function withKey(map, key, value){ var out = {}, k; for (k in map) out[k] = map[k]; out[key] = value; return out; }
+  function assign(base, patch){ var out = {}, k; for (k in base) out[k] = base[k]; for (k in patch) out[k] = patch[k]; return out; }
+  /* the same data always gives the same text, whatever order it was built in */
+  function stable(v){
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    if (isObj(v)) return "{" + Object.keys(v).sort().filter(function(k){ return v[k] !== undefined; }).map(function(k){ return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+    return JSON.stringify(v === undefined ? null : v);
+  }
+
+  /* ---------- dates ---------- */
+  function dayNo(key){ var p = key.split("-"); return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / DAY); }
+  function keyOf(n){ return new Date(n * DAY).toISOString().slice(0, 10); }
+  function weekdayIndex(key){ return (((dayNo(key) + 3) % 7) + 7) % 7; }   /* Monday = 0 */
+  function weekKey(key){ return keyOf(dayNo(key) - weekdayIndex(key)); }
+  function weekDays(key){ var m = dayNo(weekKey(key)), out = []; for (var i = 0; i < 7; i++) out.push(keyOf(m + i)); return out; }
+
+  /* ---------- pools ---------- */
+  function words(s){ return s.trim().split(/\s+/).length; }
+  function sentenceValue(t){ var n = words(t); return { t:t, len: n <= 12 ? "short" : n <= 18 ? "medium" : "long" }; }
+  function phraseValue(p){ return { p:p[0], meaning:p[1], ex:[p[2], p[3]] }; }
+  function entry(pool, text, value){ return { pool:pool, id:idOf(text), text:text, value:value === undefined ? text : value, packId:null, target:"" }; }
+  var base = {};
+  (function(){
+    function put(name, list, textOf, valueOf){
+      base[name] = list.map(function(x){ var t = textOf ? textOf(x) : x; return entry(name, t, valueOf ? valueOf(x) : x); });
+    }
+    CONTENT.wheel.forEach(function(w){ put("wheel:" + w.id, w.topics); });
+    CONTENT.scenarios.forEach(function(s){ put("scn:" + s.id, s.prompts); });
+    put("elevator", CONTENT.elevator);
+    put("story", CONTENT.story);
+    put("subjects", CONTENT.subjects);
+    put("words", CONTENT.words);
+    put("sentences", CONTENT.sentences, null, sentenceValue);
+    var tw = [];
+    LEVELS.forEach(function(l){ CONTENT.twisters[l].forEach(function(t){ tw.push({ t:t, level:l }); }); });
+    put("twisters", tw, function(x){ return x.t; });
+    put("phrases", CONTENT.phrases, function(p){ return p[0]; }, phraseValue);
+    put("weeks", CONTENT.themes, function(t){ return t.name; });
+  })();
+
+  /* the lines of one stored pack, each as a pool entry */
+  function packEntries(pack){
+    var out = [];
+    function add(pool, text, value, target){ var e = entry(pool, text, value); e.packId = pack.id; e.target = target || ""; out.push(e); }
+    pack.topics.forEach(function(x){ add("wheel:" + x.cat, x.text, x.text, x.target); });
+    pack.sentences.forEach(function(x){ add("sentences", x.text, sentenceValue(x.text), x.target); });
+    pack.scenarios.forEach(function(x){ add("scn:" + x.scene, x.text, x.text, x.target); });
+    pack.twisters.forEach(function(x){ add("twisters", x.text, { t:x.text, level:x.level }, x.target); });
+    pack.phrases.forEach(function(x){ add("phrases", x.phrase, { p:x.phrase, meaning:x.meaning, ex:x.examples.slice(0, 2) }, x.target); });
+    return out;
+  }
+  function entries(state, pool){
+    var list = (base[pool] || []).slice(), have = {};
+    list.forEach(function(e){ have[e.id] = 1; });
+    state.packs.forEach(function(p){
+      packEntries(p).forEach(function(e){ if (e.pool === pool && !have[e.id]){ have[e.id] = 1; list.push(e); } });
+    });
+    return list;
+  }
+  function find(state, pool, id){ var l = entries(state, pool); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function isSkipped(state, id){ return !!(state.skip[id] && state.skip[id].on); }
+  function available(state, pool){ return entries(state, pool).filter(function(e){ return !isSkipped(state, e.id); }); }
+  function isNew(state, e, now){
+    var p = state.packs[0];
+    return !!(e && e.packId && p && p.id === e.packId && now - p.at < C.newDays * DAY);
+  }
+
+  /* ---------- state ---------- */
+  function blank(){ return { v:1, pools:{}, week:null, day:null, skip:{}, packs:[], auto:{ on:C.autoDefault, at:0 }, tryAt:0 }; }
+  function isBlank(s){ return stable(s) === stable(blank()); }
+  function withPool(state, name, pool){ return assign(state, { pools:withKey(state.pools, name, pool) }); }
+  function addIds(ids, more){
+    var set = {};
+    ids.concat(more).forEach(function(i){ set[i] = 1; });
+    return Object.keys(set).sort().slice(0, LIMIT.ids);
+  }
+  function poolOf(state, name){ return state.pools[name] || { c:0, at:0, last:"", ids:[] }; }
+  function markSeen(state, name, id, now){
+    var p = poolOf(state, name);
+    return withPool(state, name, { c:p.c, at:now, last:id, ids:addIds(p.ids, [id]) });
+  }
+  /* The next line from a pool. Nothing comes back until everything else in the pool has been shown;
+     lines from a new pack go first. Returns { item, state } and never changes the state given. */
+  function draw(state, name, now, rnd){
+    rnd = rnd || Math.random;
+    var list = available(state, name);
+    if (!list.length) return { item:null, state:state };
+    var p = poolOf(state, name), seen = {}, round = p.c, ids = p.ids;
+    ids.forEach(function(i){ seen[i] = 1; });
+    var from = list.filter(function(e){ return !seen[e.id]; });
+    if (!from.length){
+      round += 1; ids = [];
+      from = list.length > 1 ? list.filter(function(e){ return e.id !== p.last; }) : list;
+    }
+    var fresh = from.filter(function(e){ return isNew(state, e, now); });
+    if (fresh.length) from = fresh;
+    var item = from[Math.floor(rnd() * from.length) % from.length];
+    return { item:item, state:withPool(state, name, { c:round, at:now, last:item.id, ids:addIds(ids, [item.id]) }) };
+  }
+  function setSkip(state, id, on, now){ return assign(state, { skip:withKey(state.skip, id, { on:on ? 1 : 0, at:now }) }); }
+  function skippedCount(state){
+    var n = 0;
+    state.packs.forEach(function(p){ packEntries(p).forEach(function(e){ if (isSkipped(state, e.id)) n++; }); });
+    return n;
+  }
+  function restoreSkipped(state, now){
+    var s = state;
+    Object.keys(state.skip).forEach(function(id){ if (isSkipped(state, id)) s = setSkip(s, id, false, now); });
+    return s;
+  }
+
+  /* ---------- today ---------- */
+  var DAILY = [["word", "words"], ["twister", "twisters"], ["phrase", "phrases"]];
+  /* Today's theme, topic, word, twister and phrase. Once chosen they are stored, so a day never changes under you. */
+  function today(state, key, now){
+    var s = state, wk = weekKey(key);
+    var theme = s.week && s.week.key === wk ? find(s, "weeks", s.week.id) : null;
+    if (!theme){
+      var w = draw(s, "weeks", now, seeded("week " + wk));
+      theme = w.item;
+      s = assign(w.state, { week:{ key:wk, id:theme.id, at:now } });
+    }
+    var old = s.day && s.day.key === key ? s.day : null;
+    var day = { key:key, rev:old ? old.rev : 0, at:old ? old.at : now }, picked = {}, changed = !old;
+    DAILY.forEach(function(d){
+      var have = old ? find(s, d[1], old[d[0]]) : null;
+      if (!have || isSkipped(s, have.id)){
+        var r = draw(s, d[1], now, seeded(d[1] + " " + key));
+        s = r.state; have = r.item; changed = true;
+        if (old) day.rev = old.rev + 1;
+      }
+      day[d[0]] = have ? have.id : "";
+      picked[d[0]] = have;
+    });
+    if (changed) s = assign(s, { day:day });
+    var index = weekdayIndex(key), kind = CONTENT.dayKinds[index], t = theme.value;
+    return { state:s, today:{
+      key:key, weekKey:wk, theme:t, index:index, kind:kind, topic:t.days[index],
+      word:picked.word, twister:picked.twister, phrase:picked.phrase
+    } };
+  }
+  function nextPhrase(state, key, now){
+    var s = today(state, key, now).state;
+    var r = draw(s, "phrases", now);
+    if (!r.item) return s;
+    return assign(r.state, { day:assign(r.state.day, { phrase:r.item.id, rev:r.state.day.rev + 1 }) });
+  }
+
+  /* ---------- checking text that came from outside ---------- */
+  function clean(v, kind){
+    if (typeof v !== "string") return "";
+    var t = v.replace(/\s+/g, " ").trim();
+    if (t.length < LEN[kind][0] || t.length > LEN[kind][1]) return "";
+    if (/[<>`{}\u0000-\u001f]|https?:|www\./i.test(t)) return "";
+    return t;
+  }
+  /* Reads the lists of a pack. check(text) refuses repeats; target(v) decides which "works on" label to keep. */
+  function readLists(raw, check, target){
+    var scenes = CONTENT.scenarios.map(function(x){ return x.id; });
+    var cats = CONTENT.wheel.map(function(x){ return x.id; });
+    function list(name, build){
+      var out = [], src = Array.isArray(raw[name]) ? raw[name] : [];
+      for (var i = 0; i < src.length && i < 40 && out.length < C.max[name]; i++){
+        if (!isObj(src[i])) continue;
+        var item = build(src[i]);
+        if (!item || !check(item.text || item.phrase)) continue;
+        item.target = target(src[i].target);
+        out.push(item);
+      }
+      return out;
+    }
+    function lineOf(x, kind){ var t = clean(x.text, kind); return t ? { text:t } : null; }
+    return {
+      topics: list("topics", function(x){ var i = lineOf(x, "topic"); if (!i || cats.indexOf(x.cat) < 0) return null; i.cat = x.cat; return i; }),
+      sentences: list("sentences", function(x){ return lineOf(x, "sentence"); }),
+      scenarios: list("scenarios", function(x){ var i = lineOf(x, "scenario"); if (!i || scenes.indexOf(x.scene) < 0) return null; i.scene = x.scene; return i; }),
+      twisters: list("twisters", function(x){ var i = lineOf(x, "twister"); if (!i || LEVELS.indexOf(x.level) < 0) return null; i.level = x.level; return i; }),
+      phrases: list("phrases", function(x){
+        var p = clean(x.phrase, "phrase"), m = clean(x.meaning, "meaning");
+        var ex = (Array.isArray(x.examples) ? x.examples : []).map(function(e){ return clean(e, "example"); }).filter(Boolean).slice(0, 2);
+        return p && m && ex.length === 2 ? { phrase:p, meaning:m, examples:ex } : null;
+      })
+    };
+  }
+  function countItems(p){ return p.topics.length + p.sentences.length + p.scenarios.length + p.twisters.length + p.phrases.length; }
+  function packShell(id, at, raw, lists){
+    return assign({ id:id, at:at, focus:clean(raw.focus, "focus"), note:clean(raw.note, "note") }, lists);
+  }
+  function knownTexts(state){
+    var set = {};
+    Object.keys(base).forEach(function(name){ base[name].forEach(function(e){ set[norm(e.text)] = 1; }); });
+    CONTENT.themes.forEach(function(t){ t.days.forEach(function(d){ set[norm(d)] = 1; }); });
+    state.packs.forEach(function(p){ packEntries(p).forEach(function(e){ set[norm(e.text)] = 1; }); });
+    return set;
+  }
+  /* A reply from Claude becomes a pack, or null if it is not good enough. Repeats are dropped. */
+  function parsePack(raw, state, targets, now){
+    if (!isObj(raw)) return null;
+    var size;
+    try { size = JSON.stringify(raw).length; } catch (e){ return null; }
+    if (size > LIMIT.reply) return null;
+    var known = knownTexts(state), allowed = {};
+    (targets || []).forEach(function(t){ allowed[norm(t)] = t; });
+    var lists = readLists(raw, function(text){
+      var n = norm(text);
+      if (!n || known[n]) return false;
+      known[n] = 1;
+      return true;
+    }, function(v){ var n = norm(v); return n && allowed[n] ? String(allowed[n]).slice(0, LEN.target[1]) : ""; });
+    if (countItems(lists) < C.minItems) return null;
+    return packShell("pk" + now.toString(36), now, raw, lists);
+  }
+  /* a pack read back from storage or a backup: same checks, without the repeat and minimum rules */
+  function storedPack(raw){
+    if (!isObj(raw) || typeof raw.id !== "string" || !/^[a-z0-9]{3,24}$/.test(raw.id) || !int(raw.at)) return null;
+    var lists = readLists(raw, function(){ return true; }, function(v){ return clean(v, "target"); });
+    return countItems(lists) ? packShell(raw.id, int(raw.at), raw, lists) : null;
+  }
+  function sortPacks(list){
+    return list.slice().sort(function(a, b){ return (b.at - a.at) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }).slice(0, C.keepPacks);
+  }
+  function addPack(state, pack){ return assign(state, { packs:sortPacks([pack].concat(state.packs.filter(function(p){ return p.id !== pack.id; }))) }); }
+  function newestFirst(map, max){
+    var keys = Object.keys(map);
+    if (keys.length <= max) return map;
+    var out = {};
+    keys.sort(function(a, b){ return map[b].at - map[a].at; }).slice(0, max).forEach(function(k){ out[k] = map[k]; });
+    return out;
+  }
+
+  /* Accepts a saved copy or a backup section. Returns null if it is not this data. */
+  function sanitize(raw){
+    if (!isObj(raw) || raw.v !== 1 || !isObj(raw.pools)) return null;
+    var s = blank();
+    var str = function(v){ return typeof v === "string" && /^[a-z0-9]{1,16}$/.test(v) ? v : ""; };
+    var date = function(v){ return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; };
+    Object.keys(raw.pools).slice(0, 60).forEach(function(name){
+      var p = raw.pools[name];
+      if (!base[name] || !isObj(p) || !Array.isArray(p.ids)) return;
+      s.pools[name] = { c:int(p.c), at:int(p.at), last:str(p.last), ids:addIds([], p.ids.map(str).filter(Boolean)) };
+    });
+    var w = raw.week;
+    if (isObj(w) && date(w.key) && str(w.id)) s.week = { key:w.key, id:w.id, at:int(w.at) };
+    var d = raw.day;
+    if (isObj(d) && date(d.key)) s.day = { key:d.key, rev:int(d.rev), at:int(d.at), word:str(d.word), twister:str(d.twister), phrase:str(d.phrase) };
+    if (isObj(raw.skip)) Object.keys(raw.skip).forEach(function(id){
+      var k = raw.skip[id];
+      if (str(id) && isObj(k)) s.skip[id] = { on:k.on ? 1 : 0, at:int(k.at) };
+    });
+    s.skip = newestFirst(s.skip, LIMIT.skip);
+    s.packs = sortPacks((Array.isArray(raw.packs) ? raw.packs : []).map(storedPack).filter(Boolean));
+    if (isObj(raw.auto)) s.auto = { on:raw.auto.on !== false, at:int(raw.auto.at) };
+    s.tryAt = int(raw.tryAt);
+    return s;
+  }
+
+  /* ---------- two devices ---------- */
+  function tie(a, b){ return stable(a) <= stable(b) ? a : b; }
+  /* the later date wins; on the same date the one with more changes, then the one chosen first */
+  function mergeChoice(a, b){
+    if (!a || !b) return a || b || null;
+    if (a.key !== b.key) return a.key > b.key ? a : b;
+    if ((a.rev || 0) !== (b.rev || 0)) return (a.rev || 0) > (b.rev || 0) ? a : b;
+    if (a.at !== b.at) return a.at < b.at ? a : b;
+    return tie(a, b);
+  }
+  function mergePool(a, b){
+    if (!a || !b) return a || b;
+    if (a.c !== b.c) return a.c > b.c ? a : b;
+    var last = a.at > b.at ? a.last : b.at > a.at ? b.last : (a.last > b.last ? a.last : b.last);
+    return { c:a.c, at:Math.max(a.at, b.at), last:last, ids:addIds(a.ids, b.ids) };
+  }
+  function mergeMap(a, b, pickOne){
+    var out = {};
+    Object.keys(a).concat(Object.keys(b)).forEach(function(k){ out[k] = pickOne(a[k], b[k]); });
+    return out;
+  }
+  function merge(a, b){
+    var packs = {};
+    b.packs.concat(a.packs).forEach(function(p){ packs[p.id] = packs[p.id] ? tie(packs[p.id], p) : p; });
+    return copy({
+      v:1,
+      pools: mergeMap(a.pools, b.pools, mergePool),
+      week: mergeChoice(a.week, b.week),
+      day: mergeChoice(a.day, b.day),
+      skip: newestFirst(mergeMap(a.skip, b.skip, function(x, y){
+        if (!x || !y) return x || y;
+        if (x.at !== y.at) return x.at > y.at ? x : y;
+        return x.on ? x : y;
+      }), LIMIT.skip),
+      packs: sortPacks(Object.keys(packs).map(function(k){ return packs[k]; })),
+      auto: a.auto.at !== b.auto.at ? (a.auto.at > b.auto.at ? a.auto : b.auto) : (a.auto.on ? b.auto : a.auto),
+      tryAt: Math.max(a.tryAt, b.tryAt)
+    });
+  }
+
+  /* ---------- the weekly pack ---------- */
+  function setAuto(state, on, now){ return assign(state, { auto:{ on:!!on, at:now } }); }
+  function claim(state, now){ return assign(state, { tryAt:now }); }
+  function nextAutoAt(state){
+    var last = Math.max(state.packs[0] ? state.packs[0].at : 0, state.tryAt);
+    return last ? last + C.packDays * DAY : 0;
+  }
+  /* May the app ask Claude by itself? Only with a synced record of the last try, so reloading never asks twice. */
+  function autoDue(state, now, env){
+    return !!(state.auto.on && env.sample && env.synced && env.online && now >= nextAutoAt(state));
+  }
+  function line(v, max){ return String(v || "").replace(/\s+/g, " ").trim().slice(0, max); }
+  /* what is taken from the coach trackers, and nothing else */
+  function coachExtract(coach){
+    var c = isObj(coach) ? coach : {};
+    var pr = c.profile || {};
+    var rank = function(x){ return x.score === null || x.score === undefined ? 0 : x.score; };
+    var mistakes = (c.mistakes || []).slice().sort(function(a, b){ return (rank(b) - rank(a)) || ((b.count || 0) - (a.count || 0)); }).slice(0, C.send.mistakes)
+      .map(function(m){ return { title:line(m.title, 140), example:line(m.example, 140), score:m.score }; }).filter(function(m){ return m.title; });
+    var phrases = (c.phrases || []).filter(function(p){ return p.status === "practised"; }).sort(function(a, b){ return rank(b) - rank(a); }).slice(0, C.send.phrases)
+      .map(function(p){ return line(p.text, 80); }).filter(Boolean);
+    return {
+      level:line(pr.level, 80), goal:line(pr.goal, 300), about:line(pr.about, 400),
+      mistakes:mistakes, phrases:phrases,
+      targets:mistakes.map(function(m){ return m.title; }).concat(phrases)
+    };
+  }
+  function promptPack(state, ex, key){
+    var used = [];
+    state.packs.forEach(function(p){ packEntries(p).forEach(function(e){ used.push(e.text); }); });
+    used = used.slice(0, C.send.avoid);
+    var w = C.want;
+    var out = [
+      "You write short speaking exercises for an adult who practises spoken English out loud.",
+      "Write everything new, in your own words. Do not quote or adapt books, songs, films, websites or real people. Keep it practical for work and daily life, friendly and suitable for anyone.",
+      "This pack is for the week starting " + weekKey(key) + ".",
+      "Learner level: " + (ex.level || "not given"),
+      "Learner goal: " + (ex.goal || "not given"),
+      "About the learner: " + (ex.about || "not given")
+    ];
+    if (ex.mistakes.length){
+      out.push("Mistakes that keep coming back (score 1 to 10, higher needs more work):");
+      ex.mistakes.forEach(function(m){ out.push("- " + m.title + (m.score === null || m.score === undefined ? " (being watched)" : " (" + m.score + "/10)") + (m.example ? " | once said: " + m.example : "")); });
+    }
+    if (ex.phrases.length) out.push("Phrases the learner is still practising: " + ex.phrases.join("; "));
+    out.push(ex.targets.length
+      ? "Aim about half of the items at those mistakes and phrases: lines should model the correct form or invite its use. For such an item copy the exact mistake title or phrase into \"target\"; otherwise use \"\"."
+      : "There is no coach history yet, so keep it varied and use \"\" for every \"target\".");
+    out.push("New phrases must not be any of these: " + CONTENT.phrases.map(function(p){ return p[0]; }).join("; "));
+    if (used.length) out.push("Do not repeat or reword these earlier lines:\n" + used.map(function(t){ return "- " + t; }).join("\n"));
+    out.push("Write " + w.topics + " speaking topics, " + w.sentences + " sentences to read aloud, " + w.scenarios + " scenario prompts, " + w.twisters + " tongue twisters and " + w.phrases + " useful everyday phrases or idioms.");
+    out.push("Topic \"cat\" is one of: " + CONTENT.wheel.map(function(x){ return x.id; }).join(", ") + ".");
+    out.push("Scenario \"scene\" is one of: " + CONTENT.scenarios.map(function(x){ return x.id + " (" + x.name + ")"; }).join(", ") + ".");
+    out.push("Twister \"level\" is easy, medium or hard. Plain text only: no markup, links or line breaks. Topics, scenarios and sentences are one sentence each, under 160 characters.");
+    out.push("Reply with only a JSON object like:");
+    out.push('{"focus":"short title for the week","note":"one encouraging sentence on what this pack works on","topics":[{"cat":"opinion","text":"...","target":""}],"sentences":[{"text":"...","target":""}],"scenarios":[{"scene":"meeting","text":"...","target":""}],"twisters":[{"level":"easy","text":"...","target":""}],"phrases":[{"phrase":"...","meaning":"plain explanation","examples":["at work ...","elsewhere ..."],"target":""}]}');
+    return out.join("\n");
+  }
+
+  return {
+    norm:norm, idOf:idOf, seeded:seeded, stable:stable, weekKey:weekKey, weekdayIndex:weekdayIndex, weekDays:weekDays,
+    entries:entries, available:available, find:find, packEntries:packEntries, isNew:isNew, isSkipped:isSkipped,
+    blank:blank, isBlank:isBlank, sanitize:sanitize, merge:merge, draw:draw, markSeen:markSeen, setSkip:setSkip,
+    skippedCount:skippedCount, restoreSkipped:restoreSkipped, today:today, nextPhrase:nextPhrase,
+    parsePack:parsePack, addPack:addPack, setAuto:setAuto, claim:claim, nextAutoAt:nextAutoAt, autoDue:autoDue,
+    coachExtract:coachExtract, promptPack:promptPack
+  };
+})(SB_CONTENT);
+/* @fresh-pure-end */
+</script>
+<script>
 (function(){
   "use strict";
 
-  /* ================= Prompt banks ================= */
-  var WORDS = [
-    "articulate","vocabulary","statistics","particularly","entrepreneur","throughout",
-    "strengths","phenomenon","thoroughly","photography","pronunciation","colloquial",
-    "quintessential","irrelevant","temperature","comfortable","vulnerable","necessary",
-    "spontaneous","hierarchical","juxtaposition","onomatopoeia","linguistics","rural",
-    "specific","aluminum","sixth","anemone","rhythm","February","library","probably",
-    "asterisk","cinnamon","espresso","nuclear","jewelry","athlete","sophomore","prescription",
-    "specifically","comfortably","recognize","cardiovascular","paradigm","bureaucracy",
-    "chrysanthemum","worcestershire","anesthesiologist","statistically","idiosyncrasy",
-    "unequivocally","interoperability","disproportionately","circumnavigate","perpendicular",
-    "reciprocity","synecdoche","xylophone","squirrel","strengthened","sixths","twelfths",
-    "world","curl","girl","world-class","thrust","clothes","texts","strict","asked","tasked"
-  ];
-
-  var SENTENCES = [
-    {t:"She sells seashells by the seashore, and the shells she sells are surely seashells.", len:"short"},
-    {t:"Peter Piper picked a peck of pickled peppers.", len:"short"},
-    {t:"The quick brown fox jumps over the lazy dog near the riverbank.", len:"short"},
-    {t:"Red lorry, yellow lorry, red lorry, yellow lorry.", len:"short"},
-    {t:"Please could you clarify precisely which particular process you'd prefer we prioritize.", len:"short"},
-    {t:"Irish wristwatch, Swiss wristwatch — say that three times quickly without stumbling.", len:"short"},
-    {t:"Unique New York, unique New York, you know you need unique New York.", len:"short"},
-    {t:"A proper copper coffee pot is exactly what this particular kitchen currently lacks.", len:"medium"},
-    {t:"Whenever I try to explain the quarterly figures, I inevitably lose track of my own argument halfway through.", len:"medium"},
-    {t:"The committee spent nearly an hour arguing about a decision that, in hindsight, barely mattered at all.", len:"medium"},
-    {t:"Articulation is less about speaking loudly and more about shaping each consonant with real intention.", len:"medium"},
-    {t:"If you want people to remember what you said, slow down right before the most important word.", len:"medium"},
-    {t:"Confidence in public speaking usually has less to do with knowledge and more to do with rehearsed comfort.", len:"medium"},
-    {t:"The recipe called for precisely three quarters of a cup of finely chopped fresh coriander leaves.", len:"medium"},
-    {t:"Despite the forecast promising clear skies, the entire afternoon was interrupted by sudden, heavy rainfall.", len:"medium"},
-    {t:"Good communicators tend to pause deliberately rather than filling every silence with filler words like 'um' or 'like'.", len:"long"},
-    {t:"When you're nervous, your speaking rate tends to speed up without you noticing, so it helps to consciously slow down and breathe between phrases.", len:"long"},
-    {t:"The difference between a mediocre presentation and a memorable one often comes down to pacing, pauses, and how clearly the consonants land.", len:"long"},
-    {t:"Even experienced speakers benefit from recording themselves occasionally, because the voice we hear in our own head rarely matches what a microphone actually captures.", len:"long"},
-    {t:"A well-placed pause before a key point can do more for your credibility than any amount of extra volume or emphasis ever could.", len:"long"},
-    {t:"Reading complex, unfamiliar vocabulary aloud is one of the fastest ways to expose weak spots in your everyday articulation.", len:"long"},
-    {t:"Try to imagine you are explaining this sentence to someone standing at the back of a large room, without raising your voice.", len:"long"},
-    {t:"The auditor's report highlighted several irregularities in the quarterly expenditure that warranted further scrutiny from senior management.", len:"long"},
-    {t:"Toy boat, toy boat, toy boat — repeated quickly, this phrase reveals a lot about your tongue's coordination.", len:"short"},
-    {t:"How much wood would a woodchuck chuck if a woodchuck could chuck wood?", len:"short"},
-    {t:"Six slippery snails slid slowly seaward through the shallow, sunlit shore water.", len:"medium"},
-    {t:"The entrepreneur's presentation was thorough, articulate, and noticeably free of hesitation or filler words.", len:"medium"},
-    {t:"Betty Botter bought some butter, but she said the butter's bitter.", len:"short"},
-    {t:"Vocal warm-ups before a big presentation can noticeably improve clarity, pacing, and overall breath control.", len:"medium"},
-    {t:"Fuzzy Wuzzy was a bear; Fuzzy Wuzzy had no hair, so Fuzzy Wuzzy wasn't very fuzzy, was he?", len:"long"}
-  ];
-
-  var TWISTERS = [
-    {t:"Red leather, yellow leather.", level:"easy"},
-    {t:"Toy boat, toy boat, toy boat.", level:"easy"},
-    {t:"Unique New York, you need unique New York.", level:"easy"},
-    {t:"Black background, brown background.", level:"easy"},
-    {t:"She sells seashells by the seashore.", level:"medium"},
-    {t:"How can a clam cram in a clean cream can?", level:"medium"},
-    {t:"Peter Piper picked a peck of pickled peppers.", level:"medium"},
-    {t:"Betty Botter bought some butter, but she said the butter's bitter.", level:"medium"},
-    {t:"Fresh fried fish, fish fresh fried, fried fish fresh, fish fried fresh.", level:"medium"},
-    {t:"Which wristwatches are Swiss wristwatches?", level:"medium"},
-    {t:"Six slippery snails slid slowly seaward.", level:"hard"},
-    {t:"The sixth sick sheikh's sixth sheep's sick.", level:"hard"},
-    {t:"A tutor who tooted the flute tried to tutor two tooters to toot.", level:"hard"},
-    {t:"Lesser leather never weathered wetter weather better.", level:"hard"},
-    {t:"Rubber baby buggy bumpers, rubber baby buggy bumpers, rubber baby buggy bumpers.", level:"hard"},
-    {t:"Pad kid poured curd pulled cod.", level:"hard"}
-  ];
+  /* ================= Exercises live in the content block above ================= */
+  var WHEEL = SB_CONTENT.wheel, SCENARIOS = SB_CONTENT.scenarios, HOOKS = SB_CONTENT.hooks;
 
   /* ================= Basics: storage, dates, toast ================= */
   var HISTORY_KEY = "speechbooth_history_v1";
@@ -2245,136 +3854,6 @@ function sbPaint(choice){
     SBR: "Signpost → body → recap — \"Two things on this… so, bottom line…\""
   };
 
-  var WHEEL = [
-    { id:"opinion", name:"Opinion", fw:"PREP", limit:60, topics:[
-      "Should every workplace move to a four-day week?",
-      "Is working from home better than working in an office?",
-      "Do social media platforms do more good than harm?",
-      "Should homework be abolished?",
-      "Is it better to specialize or to be a generalist?",
-      "Are big cities better places to live than small towns?",
-      "Should tipping be replaced by higher wages?",
-      "Is failure the best teacher?",
-      "Should school start later in the morning?",
-      "Is it ever okay to read the last page of a book first?" ]},
-    { id:"story", name:"Story", fw:"STAR", limit:90, topics:[
-      "Tell about a time you changed your mind.",
-      "Describe a small mistake that taught you something big.",
-      "Tell about the best advice you ever received.",
-      "Share a moment when you felt completely out of your depth.",
-      "Tell about a time someone surprised you with kindness.",
-      "Describe the first time you were truly proud of yourself.",
-      "Tell about a trip that did not go as planned.",
-      "Share a challenge you thought you couldn't handle.",
-      "Describe a teacher or mentor who stuck with you.",
-      "Tell about a time you had to start something from scratch." ]},
-    { id:"explain", name:"Explain", fw:"SBR", limit:60, topics:[
-      "Explain how a web page gets from the internet to your screen.",
-      "Explain your job to a ten-year-old.",
-      "Explain why the sky is blue.",
-      "Explain how to cook your favorite meal.",
-      "Explain what makes a good teammate.",
-      "Explain how compound interest works.",
-      "Explain a hobby to someone who has never tried it.",
-      "Explain why sleep matters.",
-      "Explain how to get to the nearest airport without using a map.",
-      "Explain the rules of a game you love." ]},
-    { id:"persuade", name:"Persuade", fw:"PSB", limit:60, topics:[
-      "Convince a friend to try a new hobby.",
-      "Persuade your team to adopt one new habit.",
-      "Sell a glass of tap water to someone holding a bottle of water.",
-      "Convince a stranger to visit your hometown.",
-      "Persuade a manager to fund a small idea of yours.",
-      "Convince a friend to read your favorite book.",
-      "Persuade your neighbors to start a community garden.",
-      "Convince someone to take a walk every day.",
-      "Persuade a skeptic that learning a second language is worth it.",
-      "Pitch a brand-new holiday everyone should celebrate." ]},
-    { id:"describe", name:"Describe", fw:"R3", limit:45, topics:[
-      "Describe your ideal Saturday from start to finish.",
-      "Describe the room you're in for someone who cannot see it.",
-      "Describe a place that feels like home.",
-      "Describe the taste of your favorite food without naming it.",
-      "Describe a person you admire.",
-      "Describe the sounds of your morning.",
-      "Describe a city you'd love to visit, and why.",
-      "Describe a perfect meal.",
-      "Describe the most useful object you own.",
-      "Describe a season to someone who has never experienced it." ]},
-    { id:"whatif", name:"What if", fw:"PREP", limit:60, topics:[
-      "What if you could speak any language fluently tomorrow?",
-      "What if every day had one extra hour?",
-      "What if your city banned cars for a month?",
-      "What if you were invited to give a talk on anything you like?",
-      "What if you could meet your future self for five minutes?",
-      "What if you had to live without your phone for a year?",
-      "What if you could master any skill instantly?",
-      "What if every meeting had to end in ten minutes?",
-      "What if you could redesign school from scratch?",
-      "What if you woke up as the boss for a day?" ]}
-  ];
-
-  var ELEVATOR = [
-    "Introduce yourself to a stranger at a conference.",
-    "Pitch your dream project in one breath.",
-    "Explain what you do and why it matters.",
-    "Pitch an app that fixes an everyday annoyance.",
-    "Describe your biggest strength, with one example.",
-    "Sell your favorite local business to a tourist.",
-    "Pitch yourself for a role you want.",
-    "Explain your hobby so well someone wants to try it.",
-    "Pitch a product you couldn't live without.",
-    "Present your team's mission in thirty seconds."
-  ];
-
-  var STORY_EXTRA = [
-    "Tell the story of how you ended up where you are today.",
-    "Tell about the best day you've had in the past year.",
-    "Describe a moment that made you laugh until you couldn't stop.",
-    "Tell about a person who changed your direction.",
-    "Share a time you were nervous and did it anyway."
-  ];
-  var STORY = WHEEL[1].topics.concat(STORY_EXTRA);
-
-  var SCENARIOS = [
-    { id:"interview", name:"Job interview", blurb:"Answer the questions you'll actually be asked.", limit:90, fw:"STAR",
-      tips:["Lead with the headline, then back it up.","Use one concrete result with a number if you can.","Finish by tying it to the role you want."],
-      prompts:["Tell me about yourself.","Why do you want this role?","Describe a time you handled a conflict at work.","What's your biggest weakness, and what are you doing about it?","Tell me about a project you're proud of.","Where do you see yourself in five years?"] },
-    { id:"toast", name:"Toast or tribute", blurb:"Raise a glass and say it well.", limit:60, fw:"R3",
-      tips:["Keep it short — under a minute lands best.","One specific story beats five compliments.","End by clearly inviting everyone to raise a glass."],
-      prompts:["Give a toast for your best friend's wedding.","Toast a colleague who is retiring.","Raise a glass for a parent's birthday.","Congratulate a sibling who just graduated.","Thank the host at a dinner party."] },
-    { id:"pitch", name:"Sales pitch", blurb:"Make the case for an idea or product.", limit:60, fw:"PSB",
-      tips:["Start with the customer's pain, not your product.","Make the benefit concrete and measurable.","Finish with one clear next step."],
-      prompts:["Pitch a subscription service for fresh herbs.","Pitch an app that finds you a quiet place to work.","Pitch a four-day trial of a new team habit.","Pitch a product you use every day to someone who doesn't know it.","Pitch a community event that brings neighbors together."] },
-    { id:"intro", name:"Self-introduction", blurb:"A confident 30-second hello.", limit:30, fw:"PPF",
-      tips:["Say your name and one memorable thing.","Keep it to three beats: past, present, future.","Smile with your voice — and slow down."],
-      prompts:["Introduce yourself at a networking event.","Introduce yourself to a brand-new team.","Open a class presentation by saying who you are.","Introduce yourself on a video call with new clients.","Introduce the guest speaker to the audience."] },
-    { id:"update", name:"Team update", blurb:"Status, wins and blockers — briefly.", limit:90, fw:"WSN",
-      tips:["Lead with the conclusion: on track, at risk or blocked.","Name the one thing you need from the group.","Stop when you're done — don't pad."],
-      prompts:["Give a project status update (real or imagined).","Share one win and one blocker from this week.","Update leadership on a delayed deliverable.","Report the results of last week's experiment.","Explain next week's priorities."] },
-    { id:"hard", name:"Difficult conversation", blurb:"Say the hard thing clearly and kindly.", limit:60, fw:"PREP",
-      tips:["Start with the facts, not accusations.","Name the impact on you or the team.","Offer a path forward — end with a question."],
-      prompts:["Tell a colleague their missed deadlines are affecting you.","Decline a request without damaging the relationship.","Give constructive feedback to a teammate.","Ask your manager for a raise.","Apologize for a mistake that cost others time."] }
-  ];
-
-  var SUBJECTS = ["why sleep matters","learning to cook","the future of cities","teamwork","saving money","kindness at work","your hometown","volunteering","curiosity","public speaking itself"];
-
-  var HOOKS = [
-    { type:"open", name:"The question", how:"Ask something your audience can't help answering in their head.", ex:"When did you last say something out loud and truly mean every word?" },
-    { type:"open", name:"The bold claim", how:"Open with a slightly provocative statement, then earn it.", ex:"Most meetings are decided in the first ninety seconds." },
-    { type:"open", name:"Straight into a scene", how:"One sentence, one specific detail — drop into the middle of a moment.", ex:"Last Tuesday at 6:40 a.m., my train left without me." },
-    { type:"open", name:"The contrast", how:"Set two things side by side so the gap is obvious.", ex:"We spend hours polishing slides and seconds planning our first sentence." },
-    { type:"open", name:"Imagine…", how:"Invite people to picture something vivid and slightly unusual.", ex:"Imagine every email you send this week being read aloud to the whole office." },
-    { type:"open", name:"The promise", how:"Tell them exactly what they'll get and how long it takes.", ex:"Three minutes from now, you'll have one trick for never losing your place." },
-    { type:"open", name:"The pause", how:"Walk to the center, say nothing for three seconds, then begin.", ex:"(three seconds of silence) …Now that I have your attention." },
-    { type:"open", name:"The confession", how:"Admit a flaw — it builds trust fast.", ex:"I used to be so afraid of microphones that I once hid in a coat closet." },
-    { type:"close", name:"The call-back", how:"Return to your opening line, now with new meaning.", ex:"So, that train I missed? I'm glad it left — it taught me to be early." },
-    { type:"close", name:"The call to action", how:"Ask for one specific, small next step.", ex:"This week, before your next meeting, write down your first sentence." },
-    { type:"close", name:"The three-point recap", how:"Repeat your three ideas in a single breath.", ex:"Clarity, courage and a pause — that's the whole recipe." },
-    { type:"close", name:"The quiet line", how:"Slow down, drop your volume and end on your shortest sentence.", ex:"Say less. Mean it." },
-    { type:"close", name:"Full circle", how:"Finish the story you started at the beginning.", ex:"And when the door finally opened, I walked in — on time." }
-  ];
-
   var WARMUP = [
     { name:"Breathe", sec:30, text:"Breathe in through your nose for 4, hold for 4, then out slowly through pursed lips for 6. Keep your shoulders low." },
     { name:"Hum & siren", sec:20, text:"Hum on “mmm”, then glide from low to high and back, like a quiet siren. Feel it buzz in your lips." },
@@ -2384,20 +3863,19 @@ function sbPaint(choice){
   ];
 
   /* ================= Daily challenge ================= */
-  function dailyFor(key){
-    var dn = dayNumber(key);
-    var all = [];
-    WHEEL.forEach(function(w){ w.topics.forEach(function(t){ all.push({ w:w, topic:t }); }); });
-    var item = all[(dn * 7) % all.length];
-    return {
-      key: key,
-      cat: item.w.name,
-      fw: item.w.fw,
-      limit: item.w.limit,
-      topic: item.topic,
-      word: WORDS[(dn * 11) % WORDS.length],
-      twister: TWISTERS[(dn * 5) % TWISTERS.length].t
-    };
+  function dailyDates(){
+    var out = {};
+    loadSessions().forEach(function(s){ if (s.kind === "daily") out[s.date] = true; });
+    return out;
+  }
+  function startDaily(){
+    var d = FR.today(), k = d.kind;
+    startExternal({
+      kind: "daily", title: "Daily challenge · " + k.name, cue: d.topic,
+      meta: "Daily challenge · " + d.theme.name + (d.word ? " · bonus: work in the word “" + d.word.value + "”" : ""),
+      hint: FW[k.fw], source: "daily",
+      explain: "Today’s challenge stays the same all day. Completing it keeps your streak alive."
+    }, k.limit, 10);
   }
 
   /* ================= Prompt modes ================= */
@@ -2418,7 +3896,6 @@ function sbPaint(choice){
 
   var mode = "read";           // read | elevator | impromptu | story | null (external: daily/scenario/opener)
   var readSub = "words";       // words | sentences | twisters
-  var lastPrompt = "";
   var cur = { kind:"read", title:"Read aloud", cue:"", hint:"", source:"mode" };
 
   var cueText = $("cue-text");
@@ -2434,13 +3911,60 @@ function sbPaint(choice){
   var readSubButtons = { words:$("mode-words"), sentences:$("mode-sentences"), twisters:$("mode-twisters") };
 
   function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
-  function pickFresh(arr, getText){
-    var g = getText || function(v){ return v; };
-    var x = pick(arr), tries = 0;
-    while (g(x) === lastPrompt && arr.length > 1 && tries++ < 20) x = pick(arr);
-    lastPrompt = g(x);
-    return x;
+
+  /* ---- one cue for one line of a pool ---- */
+  function byId(list, id){ return list.filter(function(x){ return x.id === id; })[0]; }
+  function limitFor(item){
+    if (item.pool.indexOf("wheel:") === 0) return byId(WHEEL, item.pool.slice(6)).limit;
+    if (item.pool.indexOf("scn:") === 0) return byId(SCENARIOS, item.pool.slice(4)).limit;
+    return { elevator:30, story:120, phrases:30 }[item.pool] || 0;
   }
+  function prepFor(item){
+    if (item.pool.indexOf("wheel:") === 0 || item.pool === "phrases") return 10;
+    if (item.pool.indexOf("scn:") === 0 || item.pool === "story") return 5;
+    return 0;
+  }
+  function nextCue(item, outside){ var n = FR.draw(item.pool); return n ? cueFor(n, outside) : null; }
+  /* outside = opened from another tab, so Practice shows it without a mode selected */
+  function cueFor(item, outside){
+    var v = item.value, pool = item.pool, c;
+    if (pool.indexOf("scn:") === 0) return scenarioCue(byId(SCENARIOS, pool.slice(4)), item);
+    if (pool === "words") c = { kind:"read", title:"Read aloud · word", cue:v, meta:v.length + " characters", hint:"" };
+    else if (pool === "sentences") c = { kind:"read", title:"Read aloud · sentence", cue:v.t, meta:v.t.trim().split(/\s+/).length + " words · " + v.len + " length", hint:"" };
+    else if (pool === "twisters") c = { kind:"twister", title:"Tongue twister", cue:v.t, meta:v.level + " twister — slow first, then faster", hint:"" };
+    else if (pool === "elevator") c = { kind:"elevator", title:"Elevator pitch", cue:v, meta:"elevator pitch", hint:FW.PPF };
+    else if (pool === "story") c = { kind:"story", title:"Story", cue:v, meta:"tell it as a story", hint:FW.STAR };
+    else if (pool === "phrases") c = { kind:"phrase", title:"Phrase · " + v.p, cue:"Tell a short, true moment where you could say “" + v.p + "”. Use the phrase once.",
+      meta:"means: " + v.meaning, hintLabel:"Example — ", hint:"“" + v.ex[0] + "”" };
+    else {
+      var w = byId(WHEEL, pool.slice(6));
+      c = { kind:"impromptu", title:"Impromptu · " + w.name, cue:v, meta:w.name + " topic", hint:FW[w.fw] };
+    }
+    c.item = item;
+    c.again = function(){ return nextCue(item, outside); };
+    c.source = outside ? "pool" : "mode";
+    if (outside){
+      c.explain = "“Another prompt” gives a different one.";
+      c.regen = c.again;
+    }
+    return c;
+  }
+  /* the tag and Skip button under a prompt that came from a weekly pack */
+  function paintCueTag(){
+    var it = cur && cur.item;
+    $("cue-tag").hidden = !(it && it.packId);
+    if (!it || !it.packId) return;
+    $("cue-tag-label").textContent = FR.tagText(it);
+    $("cue-tag-label").classList.toggle("new", FR.isNew(it));
+    $("cue-tag-for").textContent = it.target ? SB_CONTENT.cfg.text.packFor + it.target : "";
+  }
+  $("cue-skip").addEventListener("click", function(){
+    if (spinning || guardBusy() || !cur.item) return;
+    var item = cur.item, again = cur.again;
+    FR.skip(item.id);
+    var next = again();
+    if (next) showCue(next); else if (mode) resetCue();
+  });
 
   function setSelectValue(sel, val){ sel.value = String(val); }
   function getLimitSec(){ return parseInt(limitSelect.value, 10) || 0; }
@@ -2480,6 +4004,7 @@ function sbPaint(choice){
     cueText.textContent = MODES[mode].placeholder;
     cueMeta.textContent = "";
     cueHint.textContent = "";
+    paintCueTag();
     syncRecordUI();
   }
 
@@ -2497,6 +4022,7 @@ function sbPaint(choice){
     cueText.textContent = c.cue;
     cueMeta.textContent = c.meta || "";
     cueHint.textContent = c.hint ? (c.hintLabel !== undefined ? c.hintLabel : "Try: ") + c.hint : "";
+    paintCueTag();
     syncRecordUI();
   }
 
@@ -2528,29 +4054,14 @@ function sbPaint(choice){
   function generatePrompt(){
     if (spinning || guardBusy()) return;
     if (mode === null){
-      if (cur.regen) showCue(cur.regen());
+      var other = cur.regen && cur.regen();
+      if (other) showCue(other);
       return;
     }
-    if (mode === "read"){
-      if (readSub === "words"){
-        var w = pickFresh(WORDS);
-        showCue({ kind:"read", title:"Read aloud · word", cue:w, meta:w.length + " characters", hint:"", source:"mode" });
-      } else if (readSub === "sentences"){
-        var s = pickFresh(SENTENCES, function(v){ return v.t; });
-        showCue({ kind:"read", title:"Read aloud · sentence", cue:s.t, meta:s.t.trim().split(/\s+/).length + " words · " + s.len + " length", hint:"", source:"mode" });
-      } else {
-        var tw = pickFresh(TWISTERS, function(v){ return v.t; });
-        showCue({ kind:"twister", title:"Tongue twister", cue:tw.t, meta:tw.level + " twister — slow first, then faster", hint:"", source:"mode" });
-      }
-    } else if (mode === "elevator"){
-      var e = pickFresh(ELEVATOR);
-      showCue({ kind:"elevator", title:"Elevator pitch", cue:e, meta:"elevator pitch", hint:FW.PPF, source:"mode" });
-    } else if (mode === "impromptu"){
-      spinWheel();
-    } else if (mode === "story"){
-      var st = pickFresh(STORY);
-      showCue({ kind:"story", title:"Story", cue:st, meta:"tell it as a story", hint:FW.STAR, source:"mode" });
-    }
+    if (mode === "impromptu"){ spinWheel(); return; }
+    var item = FR.draw(mode === "read" ? readSub : mode);
+    if (item) showCue(cueFor(item, false));
+    else toast("You have skipped everything in this list. Bring items back under Today → This week.");
   }
   generateBtn.addEventListener("click", generatePrompt);
 
@@ -2600,9 +4111,8 @@ function sbPaint(choice){
   }
 
   function landWheel(idx){
-    var w = WHEEL[idx];
-    var topic = pickFresh(w.topics);
-    showCue({ kind:"impromptu", title:"Impromptu · " + w.name, cue:topic, meta:w.name + " topic", hint:FW[w.fw], source:"mode" });
+    var item = FR.draw("wheel:" + WHEEL[idx].id);
+    if (item) showCue(cueFor(item, false));
   }
 
   function spinWheel(){
@@ -4148,16 +5658,17 @@ function sbPaint(choice){
         ? "Practice today to keep your " + streak + "-day streak alive."
         : "Record one take today to start your streak.";
 
-    var d = dailyFor(t);
+    var d = FR.today();
     var done = sessions.some(function(s){ return s.kind === "daily" && s.date === t; });
     $("daily-date").textContent = fmtDate(t);
-    $("daily-cat").textContent = d.cat + " · " + fmtLimit(d.limit);
+    $("daily-cat").textContent = d.kind.name + " · " + fmtLimit(d.kind.limit);
     $("daily-topic").textContent = d.topic;
-    $("daily-meta").textContent = "Suggested structure: " + FW[d.fw];
-    $("daily-twister").textContent = "“" + d.twister + "” — say it three times, fast.";
-    $("daily-word").textContent = d.word + " — work it into your answer.";
+    $("daily-meta").textContent = "Suggested structure: " + FW[d.kind.fw];
+    $("daily-twister").textContent = d.twister ? "“" + d.twister.value.t + "” — say it three times, fast." : "All twisters skipped.";
+    $("daily-word").textContent = d.word ? d.word.value + " — work it into your answer." : "All words skipped.";
     $("daily-start").textContent = done ? "Practice it again" : "Start challenge";
     $("daily-done").textContent = done ? "✓ Completed today" : "";
+    FR.renderToday();
 
     $("week-line").textContent = weekLine(thisWeek(), lastWeek());
     var st = computeStats(), earned = lsGet(BADGES_KEY, {}) || {};
@@ -4712,10 +6223,10 @@ function sbPaint(choice){
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   $("export-btn").addEventListener("click", function(){
     var data = {
-      app: "speech-booth", version: 5, exportedAt: new Date().toISOString(),
+      app: "speech-booth", version: 6, exportedAt: new Date().toISOString(),
       sessions: loadSessions(), history: loadHistory(),
       badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings,
-      program: loadProgram(), coach: COACH.exportData()
+      program: loadProgram(), coach: COACH.exportData(), fresh: FR.exportData()
     };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "speech-booth-backup-" + todayKey() + ".json", $("backup-note"));
   });
@@ -4738,13 +6249,17 @@ function sbPaint(choice){
           : ". This backup has no 28-day program, so the one here is kept";
         var coach = d.coach ? CO.sanitize(d.coach) : null;
         var coachText = coach ? " Coach trackers in the file replace yours (mistakes: " + coach.mistakes.length + ", phrases: " + coach.phrases.length + ")." : "";
-        askConfirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?" + coachText, function(){
+        /* Older backups have no prompt memory; the one here is then left alone. */
+        var fresh = d.fresh ? FRESH.sanitize(d.fresh) : null;
+        var freshText = fresh ? " The file’s memory of seen prompts replaces yours (weekly packs in it: " + fresh.packs.length + ")." : "";
+        askConfirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?" + coachText + freshText, function(){
           if (program) saveProgram(program);
           saveSessions(sessions);
           lsSet(HISTORY_KEY, hist);
           lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
           lsSet(MISC_KEY, d.misc && typeof d.misc === "object" ? d.misc : {});
           if (coach) COACH.importData(coach);
+          if (fresh) FR.importData(fresh);
           var look = SB_UI.importedLook(d.settings);
           if (look.sections) settings.sections = look.sections;
           if (look.themeId) setTheme(look.themeId); else saveSettings();
@@ -4788,31 +6303,27 @@ function sbPaint(choice){
 
   $("erase-btn").addEventListener("click", function(){
     var kept = COACH.synced() ? " Coach trackers synced to your Claude account are kept; delete those under Coach, Settings." : " Coach trackers on this device are erased too.";
+    if (FR.synced()) kept += " Seen prompts and weekly packs synced there are kept too.";
     askConfirm("Erase ALL Speech Booth data on this device — streak, badges, history and saved takes? This can't be undone." + kept, function(){
       [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY, PROGRAM_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
       COACH.eraseLocal();
+      FR.eraseLocal();
       idbClear().catch(function(){}).then(function(){ window.location.reload(); });
     });
   });
 
   /* ================= Scenarios ================= */
   var scnSel = null;
-  var scnPrompt = "";
+  var scnItem = null;
 
-  function scenarioCue(s, prompt){
+  function scenarioCue(s, item){
     return {
-      kind: "scenario", scenarioId: s.id, title: "Scenario · " + s.name, cue: prompt,
+      kind: "scenario", scenarioId: s.id, title: "Scenario · " + s.name, cue: item.value,
       meta: "Scenario · " + s.name, hint: FW[s.fw] + " · " + s.tips[0], source: "scenario",
       explain: "Scenario practice. “Another prompt” gives a different question in the same scenario.",
-      regen: function(){ return scenarioCue(s, otherThan(s.prompts, prompt)); }
+      item: item, again: function(){ return nextCue(item, true); }, regen: function(){ return nextCue(item, true); }
     };
   }
-  function otherThan(arr, current){
-    var x = pick(arr), tries = 0;
-    while (x === current && arr.length > 1 && tries++ < 20) x = pick(arr);
-    return x;
-  }
-
   function renderScenarios(){
     var grid = $("scn-grid");
     grid.innerHTML = "";
@@ -4830,7 +6341,13 @@ function sbPaint(choice){
   }
 
   function showScenarioPrompt(){
-    $("scn-prompt").textContent = scnPrompt;
+    $("scn-prompt").textContent = scnItem ? scnItem.value : "You have skipped every prompt in this scene. Bring them back under Today → This week.";
+    $("scn-practice").disabled = !scnItem;
+    $("scn-tag").hidden = !(scnItem && scnItem.packId);
+    if (!scnItem || !scnItem.packId) return;
+    $("scn-tag-label").textContent = FR.tagText(scnItem);
+    $("scn-tag-label").classList.toggle("new", FR.isNew(scnItem));
+    $("scn-tag-for").textContent = scnItem.target ? SB_CONTENT.cfg.text.packFor + scnItem.target : "";
   }
 
   function selectScenario(id){
@@ -4838,7 +6355,7 @@ function sbPaint(choice){
     SCENARIOS.forEach(function(x){ if (x.id === id) s = x; });
     if (!s) return;
     scnSel = s;
-    scnPrompt = pick(s.prompts);
+    scnItem = FR.draw("scn:" + s.id);
     Array.prototype.forEach.call(document.querySelectorAll(".scn-btn"), function(b){ b.setAttribute("aria-pressed", String(b.dataset.id === id)); });
     $("module-scn-detail").hidden = false;
     $("module-scn-empty").hidden = true;
@@ -4855,24 +6372,22 @@ function sbPaint(choice){
   $("scn-random").addEventListener("click", function(){ selectScenario(pick(SCENARIOS).id); });
   $("scn-another").addEventListener("click", function(){
     if (!scnSel) return;
-    scnPrompt = otherThan(scnSel.prompts, scnPrompt);
+    scnItem = FR.draw("scn:" + scnSel.id);
+    showScenarioPrompt();
+  });
+  $("scn-skip").addEventListener("click", function(){
+    if (!scnItem) return;
+    FR.skip(scnItem.id);
+    scnItem = FR.draw("scn:" + scnSel.id);
     showScenarioPrompt();
   });
   $("scn-practice").addEventListener("click", function(){
-    if (!scnSel) return;
-    startExternal(scenarioCue(scnSel, scnPrompt), scnSel.limit, 5);
+    if (!scnSel || !scnItem) return;
+    startExternal(scenarioCue(scnSel, scnItem), scnSel.limit, 5);
   });
 
   /* ================= Daily challenge ================= */
-  $("daily-start").addEventListener("click", function(){
-    var d = dailyFor(todayKey());
-    startExternal({
-      kind: "daily", title: "Daily challenge · " + d.cat, cue: d.topic,
-      meta: "Daily challenge · bonus: work in the word “" + d.word + "”",
-      hint: FW[d.fw], source: "daily",
-      explain: "Today's challenge — the same for everyone. Completing it keeps your streak alive."
-    }, d.limit, 10);
-  });
+  $("daily-start").addEventListener("click", startDaily);
 
   /* ================= Quick start ================= */
   Array.prototype.forEach.call(document.querySelectorAll(".quick-btn"), function(b){
@@ -4888,6 +6403,7 @@ function sbPaint(choice){
 
   /* ================= Openers & closers, twisters, warm-up ================= */
   var hookFilter = "all";
+  function drillSubject(fallback){ var s = FR.draw("subjects"); return s ? s.value : fallback || "your day"; }
   function hookCue(h, subject){
     return {
       kind: "opener", title: (h.type === "open" ? "Opener" : "Closer") + " drill · " + h.name,
@@ -4896,7 +6412,7 @@ function sbPaint(choice){
       hintLabel: "Example — ", hint: "“" + h.ex + "”",
       source: "opener",
       explain: "A 20-second drill: say only your " + (h.type === "open" ? "opening" : "closing") + " lines. “Another prompt” changes the subject.",
-      regen: function(){ return hookCue(h, otherThan(SUBJECTS, subject)); }
+      regen: function(){ return hookCue(h, drillSubject(subject)); }
     };
   }
 
@@ -4920,7 +6436,7 @@ function sbPaint(choice){
       body.appendChild(node("div", "h-how", h.how));
       body.appendChild(node("div", "h-ex", "“" + h.ex + "”"));
       var btn = node("button", "btn", "Drill it (20s)"); btn.type = "button";
-      btn.addEventListener("click", function(){ startExternal(hookCue(h, pick(SUBJECTS)), 20, 10); });
+      btn.addEventListener("click", function(){ startExternal(hookCue(h, drillSubject()), 20, 10); });
       body.appendChild(btn);
       item.appendChild(top); item.appendChild(body);
       list.appendChild(item);
@@ -4934,31 +6450,37 @@ function sbPaint(choice){
     });
   });
 
-  function twisterCue(tw){
+  function twisterCue(item){
+    var tw = item.value;
+    var again = function(){ var n = FR.draw("twisters"); return n ? twisterCue(n) : null; };
     return {
       kind: "twister", title: "Tongue twister", cue: tw.t, meta: tw.level + " twister — slow first, then faster",
-      source: "twister",
-      explain: "Say it slowly first, then speed up without losing the consonants. “Another prompt” loads a different twister.",
-      regen: function(){ return twisterCue(otherThan(TWISTERS, tw)); }
+      source: "twister", item: item, again: again, regen: again,
+      explain: "Say it slowly first, then speed up without losing the consonants. “Another prompt” loads a different twister."
     };
   }
   function renderTwisterList(){
     var list = $("twister-list");
+    var openNow = Array.prototype.map.call(list.querySelectorAll("details"), function(d){ return d.open; });
+    var items = FR.list("twisters");
     list.innerHTML = "";
-    var levels = TWISTERS.map(function(t){ return t.level; }).filter(function(l, i, a){ return a.indexOf(l) === i; });
-    levels.forEach(function(level, i){
-      var all = TWISTERS.filter(function(t){ return t.level === level; });
+    ["easy", "medium", "hard"].forEach(function(level, i){
+      var all = items.filter(function(t){ return t.value.level === level; });
+      /* lines from a weekly pack sit on top */
+      all.sort(function(a, b){ return (b.packId ? 1 : 0) - (a.packId ? 1 : 0); });
       var group = node("details", "fold");
-      group.open = i === 0 || window.matchMedia(SB_UI.CFG.wideQuery).matches;
+      group.open = openNow.length ? openNow[i] : i === 0 || window.matchMedia(SB_UI.CFG.wideQuery).matches;
       var top = node("summary");
       top.appendChild(node("span", "h-name", level.charAt(0).toUpperCase() + level.slice(1)));
       top.appendChild(node("span", "h-tag", all.length + " twisters"));
       var body = node("div", "fold-body tw-list");
-      all.forEach(function(tw){
+      all.forEach(function(it){
         var item = node("div", "tw-item");
-        item.appendChild(node("span", "h-ex", tw.t));
+        var text = node("span", "h-ex", it.value.t);
+        if (it.packId) text.appendChild(node("span", "fx-tag" + (FR.isNew(it) ? " new" : ""), FR.tagText(it)));
+        item.appendChild(text);
         var btn = node("button", "btn", "Say it"); btn.type = "button";
-        btn.addEventListener("click", function(){ startExternal(twisterCue(tw), 0, 0); });
+        btn.addEventListener("click", function(){ FR.seen(it); startExternal(twisterCue(it), 0, 0); });
         item.appendChild(btn);
         body.appendChild(item);
       });
@@ -4978,8 +6500,9 @@ function sbPaint(choice){
     if (wuIdx >= WARMUP.length){ wuFinish(); return; }
     var s = WARMUP[wuIdx];
     $("wu-name").textContent = "Step " + (wuIdx + 1) + " of " + WARMUP.length + " · " + s.name;
+    var tw = s.twister ? FR.draw("twisters") : null;
     $("wu-text").textContent = s.twister
-      ? "Say it slow, then normal, then fast: “" + pick(TWISTERS).t + "”"
+      ? "Say it slow, then normal, then fast: “" + (tw ? tw.value.t : "Red leather, yellow leather.") + "”"
       : s.text;
     wuTotal = s.sec * 1000;
     wuEnd = Date.now() + wuTotal;
@@ -8140,6 +9663,316 @@ function sbPaint(choice){
     };
   })();
 
+  /* ================= Fresh content: memory, today’s picks and the weekly pack ================= */
+  var FRESH_KEY = "speechbooth_fresh_v1";
+  var FR = (function(){
+    var cfg = SB_CONTENT.cfg, words = cfg.text, DAY = 86400000;
+    var inClaude = !!(window.claude && typeof window.claude.use === "function");
+    var state = FRESH.sanitize(lsGet(FRESH_KEY, null)) || FRESH.blank();
+    var db = null, userId = null, ref = null, definitive = false, timer = null, chain = Promise.resolve();
+    var syncState = inClaude ? "connecting" : "local";
+    var sample = inClaude ? undefined : null;     /* undefined = still checking */
+    var denied = false, busy = null, note = "", autoChecked = false, waiting = false;
+
+    var ERRORS = {
+      rate_limited: "Too many requests, or your Claude plan limit is reached. Try again later.",
+      refused: "Claude declined this time, so nothing was added.",
+      invalid_json: "The reply came back garbled, so nothing was added.",
+      empty_completion: "Claude sent an empty reply, so nothing was added.",
+      session_expired: "Please sign in to Claude again.",
+      prompt_too_large: "The coach trackers have grown too long to send.",
+      not_granted: "This page isn’t allowed to ask Claude.",
+      no_record: "Your saved data couldn’t be reached, so no pack was requested.",
+      other: "Couldn’t reach Claude this time."
+    };
+    var PERMANENT = { not_granted:1, sampling_disabled:1, not_declared:1, capability_disabled:1, capability_removed:1 };
+    var CARRY_ON = " The built-in library carries on as usual.";
+
+    function now(){ return Date.now(); }
+    function copy(o){ return JSON.parse(JSON.stringify(o)); }
+    function fill(text){ return text.replace(/\{days\}/g, String(cfg.packDays)); }
+
+    /* ---------- saving and sync ---------- */
+    function write(){
+      if (!ref || !definitive) return Promise.reject({ code:"no_record" });
+      var p = chain.then(function(){ return ref.set(copy(state)); });
+      chain = p.then(function(){ setSync("synced"); }, function(){ setSync("error"); });
+      return p;
+    }
+    function push(){
+      if (!ref || !definitive) return;
+      clearTimeout(timer);
+      timer = setTimeout(function(){ write().catch(function(){}); }, 800);
+    }
+    function save(next){
+      if (next === state) return;
+      state = next;
+      lsSet(FRESH_KEY, state);
+      push();
+    }
+    function setSync(s){ syncState = s; renderPackStatus(); }
+    function startSync(){
+      Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function(r){
+        db = r[0]; var user = r[1];
+        if (!db || !user) return setSync("local");
+        return user.id().then(function(id){
+          if (!id) return setSync("local");
+          userId = id;
+          ref = db.doc("data/users/" + id + "/fresh");
+          ref.onSnapshot(function(snap){
+            if (snap.metadata.hasPendingWrites) return;
+            var remote = snap.exists ? FRESH.sanitize(snap.data()) : null;
+            var merged = remote ? FRESH.merge(state, remote) : state;
+            var changed = FRESH.stable(merged) !== FRESH.stable(state);
+            if (changed){ state = merged; lsSet(FRESH_KEY, state); }
+            if (!snap.metadata.fromCache){
+              definitive = true;
+              syncState = "synced";
+              if (remote ? FRESH.stable(state) !== FRESH.stable(remote) : !FRESH.isBlank(state)) push();
+            }
+            if (changed) redraw(); else renderPack();
+            maybeAuto();
+          }, function(){ definitive = false; setSync("error"); });
+        });
+      }).catch(function(){ setSync("local"); });
+    }
+
+    /* ---------- picking ---------- */
+    function draw(pool){ var r = FRESH.draw(state, pool, now()); save(r.state); return r.item; }
+    function today(){ var r = FRESH.today(state, todayKey(), now()); save(r.state); return r.today; }
+    function seen(item){ save(FRESH.markSeen(state, item.pool, item.id, now())); }
+    function skip(id){ save(FRESH.setSkip(state, id, true, now())); redraw(); }
+    function isNew(item){ return FRESH.isNew(state, item, now()); }
+    function tagText(item){ return isNew(item) ? words.isNew : "From your pack"; }
+
+    /* ---------- the weekly pack ---------- */
+    function maybeAuto(){
+      if (autoChecked || !definitive || sample === undefined) return;
+      if (document.visibilityState === "hidden"){
+        if (!waiting){ waiting = true; document.addEventListener("visibilitychange", function(){ waiting = false; maybeAuto(); }, { once:true }); }
+        return;
+      }
+      autoChecked = true;   /* one look per visit: nothing here ever repeats by itself */
+      if (FRESH.autoDue(state, now(), { sample:!!sample && !denied, synced:definitive, online:navigator.onLine !== false })) generate(true);
+    }
+    function readCoach(){
+      var local = COACH.exportData() || null;
+      if (!db || !userId) return Promise.resolve(local);
+      return db.doc("data/users/" + userId + "/coach").get().then(function(snap){
+        var remote = snap && snap.exists ? CO.sanitize(snap.data()) : null;
+        return remote && CO.newer(local || CO.blank(), remote) === "remote" ? remote : local || remote;
+      }).catch(function(){ return local; });
+    }
+    function generate(automatic){
+      if (busy || !sample || denied) return;
+      var ctl = new AbortController(), mine = { ctl:ctl };
+      busy = mine; note = ""; renderPack();
+      /* the try is recorded before anything is asked; an automatic one only goes ahead once that record is saved */
+      save(FRESH.claim(state, now()));
+      var recorded = Promise.resolve();
+      if (automatic){ clearTimeout(timer); recorded = write().catch(function(){ throw { code:"no_record" }; }); }
+      recorded.then(readCoach).then(function(coach){
+        if (busy !== mine) return null;
+        var extract = FRESH.coachExtract(coach);
+        var options = { modelTier:cfg.modelTier, cache: automatic ? { gcTime:DAY } : false, signal:ctl.signal };
+        return sample.json(FRESH.promptPack(state, extract, todayKey()), options).then(function(raw){
+          if (busy !== mine) return;
+          busy = null;
+          var pack = FRESH.parsePack(raw, state, extract.targets, now());
+          if (!pack){ note = "The reply didn’t pass the checks, so nothing was added." + CARRY_ON; renderPack(); return; }
+          save(FRESH.addPack(state, pack));
+          redraw();
+          toast("✦ Your new pack is ready on Today → This week");
+        });
+      }).catch(function(e){
+        if (busy !== mine) return;
+        busy = null;
+        var code = (e && e.code) || "other";
+        if (PERMANENT[code]) denied = true;
+        if (automatic && code === "not_granted") save(FRESH.setAuto(state, false, now()));
+        if (code !== "cancelled") note = (ERRORS[PERMANENT[code] ? "not_granted" : code] || ERRORS.other) + CARRY_ON;
+        renderPack();
+      });
+    }
+    function stop(){
+      if (!busy) return;
+      busy.ctl.abort(); busy = null;
+      note = "Stopped." + CARRY_ON;
+      renderPack();
+    }
+
+    /* ---------- screens ---------- */
+    function itemTags(item){
+      var line = node("div", "fx-tags");
+      if (item.packId) line.appendChild(node("span", "fx-tag" + (isNew(item) ? " new" : ""), tagText(item)));
+      if (item.target) line.appendChild(node("span", "fx-for", words.packFor + item.target));
+      return line;
+    }
+    function smallBtn(label, title, onClick, cls){
+      var b = node("button", "btn fx-btn" + (cls ? " " + cls : ""), label);
+      b.type = "button"; b.title = title;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+    function renderDailyWeek(d){
+      var done = dailyDates(), days = FRESH.weekDays(d.key), pips = $("daily-pips");
+      $("daily-theme").textContent = d.theme.name;
+      $("daily-week").setAttribute("aria-label", "This week’s theme: " + d.theme.name + ", day " + (d.index + 1) + " of 7. See the whole week.");
+      pips.innerHTML = "";
+      days.forEach(function(key, i){
+        pips.appendChild(node("i", (done[key] ? "done" : "") + (i === d.index ? " now" : "")));
+      });
+    }
+    function renderPhrase(){
+      var d = today(), item = d.phrase;
+      $("module-phrase").hidden = !item;
+      if (!item) return;
+      var v = item.value;
+      $("ph-tag").textContent = item.packId ? tagText(item) : "";
+      $("ph-tag").hidden = !item.packId;
+      $("ph-phrase").textContent = v.p;
+      $("ph-meaning").textContent = "Meaning: " + v.meaning + ".";
+      if (/[.!?]$/.test(v.meaning)) $("ph-meaning").textContent = "Meaning: " + v.meaning;
+      $("ph-ex1").textContent = v.ex[0];
+      $("ph-ex2").textContent = v.ex[1];
+      $("ph-for").textContent = item.target ? words.packFor + item.target : "";
+      $("ph-skip").hidden = !item.packId;
+    }
+    function renderTheme(){
+      var d = today(), done = dailyDates(), days = FRESH.weekDays(d.key), list = $("th-days"), count = 0;
+      $("th-name").textContent = d.theme.name;
+      $("th-blurb").textContent = d.theme.blurb;
+      list.innerHTML = "";
+      days.forEach(function(key, i){
+        var kind = SB_CONTENT.dayKinds[i], date = parseKey(key);
+        var weekday = date.toLocaleDateString(undefined, { weekday:"short" });
+        var state_ = done[key] ? "done" : i === d.index ? "now" : i < d.index ? "past" : "next";
+        if (done[key]) count++;
+        var li = node("li", "th-day " + state_ + (i === d.index ? " today" : ""));
+        var badge = node("span", "th-badge", done[key] ? "✓" : weekday.slice(0, 2));
+        badge.setAttribute("aria-hidden", "true");
+        var body = node("div", "th-body");
+        body.appendChild(node("span", "th-kind", weekday + " · " + kind.name + (i === d.index ? " · today" : done[key] ? " · done" : "")));
+        body.appendChild(node("span", "th-topic", i <= d.index ? d.theme.days[i] : kind.name + " topic " + words.locked + " " + date.toLocaleDateString(undefined, { weekday:"long" }) + "."));
+        li.appendChild(badge); li.appendChild(body);
+        if (i === d.index) li.appendChild(smallBtn("Start", "Today’s daily challenge", startDaily, "btn-primary"));
+        else if (i < d.index) li.appendChild(smallBtn(words.practise, "Practise this earlier topic. It does not count as today’s challenge.", function(){
+          startExternal({ kind:"theme", title:d.theme.name + " · " + kind.name, cue:d.theme.days[i], meta:"Weekly theme · " + kind.name, hint:FW[kind.fw], source:"daily",
+            explain:"An earlier topic from this week’s theme." }, kind.limit, 10);
+        }));
+        list.appendChild(li);
+      });
+      $("th-count").textContent = count + " of 7 days done";
+    }
+    function renderPackStatus(){
+      var n = $("pk-sync");
+      n.textContent = ({ connecting:"connecting…", synced:"✓ synced in your Claude account", local:"saved on this device only", error:"sync problem" })[syncState];
+    }
+    function packGroup(out, title, items){
+      var shown = items.filter(function(e){ return !FRESH.isSkipped(state, e.id); });
+      if (!shown.length) return;
+      out.appendChild(node("h3", "pk-group", title));
+      shown.forEach(function(item){
+        var row = node("div", "fx-item"), body = node("div", "fx-body"), v = item.value;
+        body.appendChild(node("span", "fx-text", item.pool === "phrases" ? v.p : item.text));
+        if (item.pool === "phrases") body.appendChild(node("span", "fx-sub", v.meaning));
+        var foot = node("div", "fx-foot");
+        foot.appendChild(itemTags(item));
+        var actions = node("div", "fx-actions");
+        actions.appendChild(smallBtn(words.practise, "Open this in Practice", function(){ if (!guardBusy()){ seen(item); startExternal(cueFor(item, true), limitFor(item), prepFor(item)); } }));
+        actions.appendChild(smallBtn(words.skip, words.skipHelp.replace(" and show another", ""), function(){ skip(item.id); }, "btn-ghost"));
+        foot.appendChild(actions);
+        row.appendChild(body); row.appendChild(foot);
+        out.appendChild(row);
+      });
+    }
+    function renderPack(){
+      var box = $("module-pack");
+      box.hidden = !inClaude;
+      if (!inClaude) return;
+      renderPackStatus();
+      var usable = !!sample && !denied, pack = state.packs[0], out = $("pk-body");
+      out.innerHTML = "";
+      if (busy) out.appendChild(node("p", "pk-busy", words.packBusy));
+      if (pack){
+        var head = node("div", "pk-head");
+        head.appendChild(node("strong", "pk-focus", pack.focus || "Fresh exercises"));
+        if (pack.note) head.appendChild(node("p", "pk-note", pack.note));
+        head.appendChild(node("p", "note", "Written " + fmtDate(todayKey(new Date(pack.at))) + ". These also turn up first in Practice and Scenarios." + (state.packs.length > 1 ? " Earlier packs stay in the rotation." : "")));
+        out.appendChild(head);
+        var all = FRESH.packEntries(pack);
+        var of = function(test){ return all.filter(test); };
+        packGroup(out, "Speaking topics", of(function(e){ return e.pool.indexOf("wheel:") === 0; }));
+        packGroup(out, "Read aloud", of(function(e){ return e.pool === "sentences"; }));
+        packGroup(out, "Scenarios", of(function(e){ return e.pool.indexOf("scn:") === 0; }));
+        packGroup(out, "Tongue twisters", of(function(e){ return e.pool === "twisters"; }));
+        packGroup(out, "Phrases", of(function(e){ return e.pool === "phrases"; }));
+      } else if (!busy) out.appendChild(node("p", "pk-empty", words.packEmpty));
+      var get = $("pk-get");
+      get.textContent = words.packGet; get.title = words.packGetHelp;
+      get.hidden = !usable || !!busy;
+      $("pk-stop").hidden = !busy;
+      var gone = FRESH.skippedCount(state);
+      $("pk-restore").hidden = !gone;
+      $("pk-restore").textContent = words.packRestore + " (" + gone + ")";
+      $("pk-auto").checked = state.auto.on;
+      $("pk-auto-label").textContent = fill(words.packAuto);
+      var next = FRESH.nextAutoAt(state);
+      $("pk-auto-help").textContent = fill(words.packAutoHelp) + (state.auto.on && next > now() ? " Next automatic pack: from " + fmtDate(todayKey(new Date(next))) + "." : "");
+      $("pk-msg").textContent = sample === null ? "Claude isn’t available to this page in this view." + CARRY_ON : note;
+    }
+    function redraw(){
+      if (!$("tab-today").hidden) renderToday();
+      renderPack();
+      renderTwisterList();
+      paintCueTag();
+    }
+
+    function init(){
+      $("th-title").textContent = words.themeTitle;
+      $("th-note").textContent = words.themeNote;
+      $("ph-title").textContent = words.phraseTitle;
+      var label = function(id, text, title){ $(id).textContent = text; $(id).title = title; };
+      label("ph-use", words.phraseUse, words.phraseUseHelp);
+      label("ph-next", words.phraseNext, words.phraseNextHelp);
+      label("ph-skip", words.skip, words.skipHelp);
+      label("cue-skip", words.skip, words.skipHelp);
+      label("scn-skip", words.skip, words.skipHelp);
+      $("pk-title").textContent = words.packTitle;
+      $("pk-stop").textContent = words.packStop;
+      $("daily-week").addEventListener("click", function(){ goTo("module-theme"); });
+      $("ph-use").addEventListener("click", function(){
+        var item = today().phrase;
+        if (item) startExternal(cueFor(item, true), limitFor(item), prepFor(item));
+      });
+      $("ph-next").addEventListener("click", function(){ save(FRESH.nextPhrase(state, todayKey(), now())); renderPhrase(); });
+      $("ph-skip").addEventListener("click", function(){ var item = today().phrase; if (item) skip(item.id); });
+      $("pk-get").addEventListener("click", function(){ generate(false); });
+      $("pk-stop").addEventListener("click", stop);
+      $("pk-restore").addEventListener("click", function(){ save(FRESH.restoreSkipped(state, now())); redraw(); });
+      $("pk-auto").addEventListener("change", function(){ save(FRESH.setAuto(state, this.checked, now())); renderPack(); });
+      renderPack();
+      if (!inClaude) return;
+      window.claude.use("sample").catch(function(){ return null; }).then(function(s){ sample = s || null; renderPack(); maybeAuto(); });
+      startSync();
+    }
+
+    return {
+      init:init, draw:draw, today:today, seen:seen, skip:skip, isNew:isNew, tagText:tagText,
+      list:function(pool){ return FRESH.available(state, pool); },
+      renderToday:function(){ renderDailyWeek(today()); renderPhrase(); renderTheme(); },
+      exportData:function(){ return FRESH.isBlank(state) ? undefined : state; },
+      importData:function(data){
+        var next = copy(data);
+        next.tryAt = Math.max(next.tryAt, state.tryAt);   /* an old backup can never bring on a new request */
+        save(next);
+        redraw();
+      },
+      synced:function(){ return !!ref; },
+      eraseLocal:function(){ clearTimeout(timer); ref = null; try { localStorage.removeItem(FRESH_KEY); } catch (e){} }
+    };
+  })();
+
   /* ================= Tabs and sub-sections ================= */
   var TABS = SB_UI.CFG.tabs.map(function(t){ return t.id; });
   var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
@@ -8341,7 +10174,7 @@ function sbPaint(choice){
     tip.appendChild(head);
     SB_UI.CFG.info.forEach(function(item){
       tip.appendChild(node("h3", "", item.title));
-      tip.appendChild(node("p", "", item.text));
+      tip.appendChild(node("p", "", item.text.replace(/\{days\}/g, String(SB_CONTENT.cfg.packDays))));
     });
     btn.addEventListener("click", function(){
       var open = tip.hidden;
@@ -8365,6 +10198,7 @@ function sbPaint(choice){
   $("theme-btn").querySelector(".theme-btn-label").textContent = SB_UI.CFG.text.themeButton;
   document.querySelector(".nameplate h1").textContent = SB_UI.CFG.name;
   COACH.init();
+  FR.init();
   chkCountdown.checked = settings.countdown !== false;
   renderScenarios();
   renderHooks();
