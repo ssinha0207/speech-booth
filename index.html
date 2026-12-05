@@ -36,8 +36,19 @@ var SB_UI = (function(){
       autoNow: "now: ",
       dark: "dark",
       light: "light",
+      infoButton: "Privacy",
+      infoHelp: "Where your data goes and how far to trust the scores",
+      infoTitle: "Privacy & accuracy",
       done: "Done"
     },
+    /* the one place for privacy and accuracy notes, shown from the header button */
+    info: [
+      { title:"Your recordings", text:"Speech Booth does not upload your recordings. Saved recordings, streaks, badges and history stay on this device." },
+      { title:"Speech recognition", text:"Where your browser offers it (such as Chrome and Edge), it may send audio to the browser maker’s servers (for example Google or Microsoft) to produce the transcript." },
+      { title:"Scores", text:"Metrics are estimates from simple rules, not a clinical or certified assessment." },
+      { title:"Coach (Claude version only)", text:"Sentences you submit go to Claude on your own Claude plan, with your coach profile and tracker items. Coach data is saved in that page’s private storage in your Claude account. Page dictation is turned into text by Anthropic’s speech-to-text, and replies are read in a Claude voice." },
+      { title:"Fonts", text:"Fonts are loaded from Google Fonts." }
+    ],
     /* line = r,g,b of the hairline borders. wheel = impromptu topic wheel segments. */
     themes: [
       { id:"walnut", name:"Walnut & brass", kind:"dark",
@@ -706,15 +717,6 @@ function sbPaint(choice){
   .fw-list li{ margin-bottom:.4rem; }
   table.swap-table td:first-child{ color:var(--text-dim); }
 
-  .foot-note{
-    margin-top:var(--sp-5);
-    padding-top:var(--sp-3);
-    border-top:1px solid var(--border);
-    font-size:.76rem;
-    color:var(--text-dim);
-    text-align:center;
-  }
-
   .sr-only{
     position:absolute; width:1px; height:1px;
     padding:0; margin:-1px; overflow:hidden;
@@ -763,7 +765,16 @@ function sbPaint(choice){
   .page{ padding-bottom:calc(var(--sp-5) + 76px + env(safe-area-inset-bottom)); }
 
   /* header */
-  .np-right{ display:flex; align-items:center; gap:var(--sp-2); }
+  .np-right{ display:flex; align-items:center; gap:var(--sp-2); position:relative; }
+  .info-btn{ display:inline-flex; align-items:center; justify-content:center; gap:.35rem; min-width:36px; min-height:36px; padding:.3rem .7rem .3rem .45rem; border-radius:999px; border:1px solid var(--border-strong); background:var(--well); color:var(--text); font:inherit; font-size:.78rem; font-weight:600; cursor:pointer; }
+  .info-btn:hover, .info-btn[aria-expanded="true"]{ border-color:var(--accent-strong); }
+  .info-i{ display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; border:1.5px solid var(--accent-text); color:var(--accent-text); font-family:var(--font-display); font-style:italic; font-weight:700; line-height:1; }
+  .info-tip{ position:absolute; top:calc(100% + 10px); right:0; z-index:30; width:min(340px, calc(100vw - 1.5rem)); max-height:70vh; max-height:70dvh; overflow-y:auto; padding:var(--sp-3); text-align:left; background:var(--panel); border:1px solid var(--border-strong); border-radius:14px; box-shadow:0 14px 40px var(--shadow); }
+  .info-tip::before{ content:""; display:block; width:34px; height:3px; border-radius:2px; background:var(--accent-fill); margin-bottom:var(--sp-2); }
+  .info-tip h2{ margin:0 0 var(--sp-2); font-family:var(--font-display); font-style:italic; font-size:1.15rem; }
+  .info-tip h3{ margin:var(--sp-2) 0 .15rem; font-family:var(--font-mono); font-size:.66rem; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:var(--accent-text); }
+  .info-tip p{ margin:0; font-size:.82rem; line-height:1.5; color:var(--text-dim); }
+  @media (max-width:520px){ .info-btn{ padding:.3rem .4rem; } .info-btn-label{ display:none; } }
   .streak-chip{
     font-family:var(--font-mono);
     font-size:var(--fs-mono-sm);
@@ -1300,6 +1311,13 @@ function sbPaint(choice){
     .framework-grid{ grid-template-columns:1fr; }
     .subnav-btn{ font-size:.72rem; }
   }
+  /* narrow phones: title, streak and both header buttons share one row */
+  @media (max-width:400px){
+    .nameplate{ gap:.4rem; }
+    .nameplate h1{ font-size:clamp(1.05rem, 5vw, 1.25rem); white-space:nowrap; }
+    .np-right{ gap:.25rem; min-width:0; }
+    .streak-chip{ min-width:0; white-space:normal; font-size:.6rem; padding:.22rem .4rem; line-height:1.25; text-align:center; }
+  }
 
   /* iPad and computer: navigation moves to a side rail */
   @media (min-width:760px){
@@ -1374,6 +1392,8 @@ function sbPaint(choice){
     <div class="np-right">
       <span class="streak-chip" id="np-streak" title="Your current practice streak"></span>
       <button type="button" class="theme-btn" id="theme-btn" aria-haspopup="dialog" aria-label="Choose a theme" title="Choose the colours of the app"><span class="theme-dot" aria-hidden="true"></span><span class="theme-btn-label">Theme</span></button>
+      <button type="button" class="info-btn" id="info-btn" aria-expanded="false" aria-controls="info-tip"><span class="info-i" aria-hidden="true">i</span><span class="info-btn-label"></span></button>
+      <div class="info-tip" id="info-tip" role="dialog" aria-labelledby="info-title" tabindex="-1" hidden></div>
     </div>
   </header>
 
@@ -1541,7 +1561,6 @@ function sbPaint(choice){
         <li>Reading the same passage again makes it familiar, so part of a reading gain can be practice with that text.</li>
         <li>The point in time and sentence count are your own tap and correction.</li>
         <li>The app's older &ldquo;articulation clarity&rdquo; estimate is not used here or on the certificate.</li>
-        <li>In Chrome and Edge the browser's built-in speech recognition may send audio to the browser maker's servers to produce the transcript. Saved recordings stay on this device.</li>
       </ul>
       <details class="pg-words"><summary>Which words are counted as fillers and hedges</summary><p class="note" id="pg-word-list"></p></details>
       <button type="button" class="btn btn-ghost" id="pg-restart-btn" hidden>Restart the program from day 0</button>
@@ -2007,10 +2026,6 @@ function sbPaint(choice){
       <div class="hook-list tw-groups" id="twister-list"></div>
     </section>
   </main>
-
-  <footer class="foot-note">
-    Speech Booth does not upload your recordings: saved recordings, streaks, badges and history stay on this device. Where your browser offers speech recognition (such as Chrome and Edge), it may send audio to the browser maker&rsquo;s servers (for example Google or Microsoft) to produce the transcript. Fonts are loaded from Google Fonts. Metrics are heuristic estimates, not a clinical or certified assessment. In the Claude version only, the Coach tab sends the sentences you submit, with your coach profile and tracker items, to Claude on your own Claude plan; coach data is saved in that page&rsquo;s private storage in your Claude account; page dictation is turned into text by Anthropic&rsquo;s speech-to-text, and replies are read in a Claude voice.
-  </footer>
 </div>
 
 <nav class="tabbar" aria-label="Sections">
@@ -8312,7 +8327,40 @@ function sbPaint(choice){
   else darkQuery.addListener(deviceLookChanged);
   new MutationObserver(deviceLookChanged).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
 
+  /* ================= Privacy and accuracy tooltip ================= */
+  function setInfo(open){
+    $("info-tip").hidden = !open;
+    $("info-btn").setAttribute("aria-expanded", String(open));
+  }
+  function buildInfo(){
+    var words = SB_UI.CFG.text, btn = $("info-btn"), tip = $("info-tip");
+    btn.querySelector(".info-btn-label").textContent = words.infoButton;
+    btn.setAttribute("aria-label", words.infoTitle);
+    btn.title = words.infoHelp;
+    var head = node("h2", "", words.infoTitle); head.id = "info-title";
+    tip.appendChild(head);
+    SB_UI.CFG.info.forEach(function(item){
+      tip.appendChild(node("h3", "", item.title));
+      tip.appendChild(node("p", "", item.text));
+    });
+    btn.addEventListener("click", function(){
+      var open = tip.hidden;
+      setInfo(open);
+      if (open) tip.focus();
+    });
+    document.addEventListener("click", function(e){
+      if (!tip.hidden && !tip.contains(e.target) && !btn.contains(e.target)) setInfo(false);
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key !== "Escape" || tip.hidden) return;
+      e.preventDefault();
+      setInfo(false);
+      btn.focus();
+    });
+  }
+
   /* ================= Init ================= */
+  buildInfo();
   buildSubnavs();
   $("theme-btn").querySelector(".theme-btn-label").textContent = SB_UI.CFG.text.themeButton;
   document.querySelector(".nameplate h1").textContent = SB_UI.CFG.name;

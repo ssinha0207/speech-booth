@@ -271,8 +271,16 @@ test("no screen claims that nothing is uploaded", () => {
   const manifest = readFileSync(new URL("../manifest.json", import.meta.url), "utf8");
   assert.doesNotMatch(html, /nothing is uploaded|happen locally/i);
   assert.doesNotMatch(manifest, /\blocal/i);
-  const footer = html.split('<footer class="foot-note">')[1].split("</footer>")[0];
-  assert.match(footer, /speech recognition/i);
-  assert.match(footer, /Google/);
-  assert.match(footer, /Microsoft/);
+  const info = html.split("    info: [")[1].split("\n    ],")[0];
+  assert.match(info, /speech recognition/i);
+  assert.match(info, /Google/);
+  assert.match(info, /Microsoft/);
+  assert.match(info, /Anthropic/);
+  assert.match(info, /Google Fonts/);
+});
+
+test("privacy notes sit behind one header button, not in a page footer", () => {
+  assert.doesNotMatch(html, /foot-note|<footer/);
+  assert.equal(html.split('id="info-btn"').length, 2);
+  assert.equal(html.split("may send audio").length, 2);
 });
