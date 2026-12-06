@@ -47,6 +47,7 @@ var SB_UI = (function(){
       { title:"Speech recognition", text:"Where your browser offers it (such as Chrome and Edge), it may send audio to the browser maker’s servers (for example Google or Microsoft) to produce the transcript." },
       { title:"Scores", text:"Metrics are estimates from simple rules, not a clinical or certified assessment." },
       { title:"Coach (Claude version only)", text:"Sentences you submit go to Claude on your own Claude plan, with your coach profile and tracker items. Coach data is saved in that page’s private storage in your Claude account. Page dictation is turned into text by Anthropic’s speech-to-text, and replies are read in a Claude voice." },
+      { title:"Coach Lite (every other copy)", text:"Coach Lite runs on this device and sends nothing. Your sentences are checked by rules inside the page (the phrase, common grammar patterns, repeated words, length) and your progress is saved only in this browser. If you tap Speak, your browser’s own speech recognition turns your voice into text and may send the audio to its maker, the same as for the transcript when you practise." },
       { title:"Weekly pack (Claude version only)", text:"When you open the app and the last pack is more than {days} days old, or you press Get new pack, one request goes to Claude on your own plan. It holds your coach level, goal and “about you”, up to 8 tracked mistakes (with an example of each) and 12 phrases, lines from earlier packs and the week’s date. No recordings or practice history. Packs, and which prompts you have seen or skipped, are saved with the page’s private storage in your Claude account. Switch it off under Today → This week." },
       { title:"Fonts", text:"Fonts are loaded from Google Fonts." }
     ],
@@ -1194,6 +1195,20 @@ function sbPaint(choice){
   .co-field{ display:block; margin-bottom:var(--sp-3); }
   .co-field .note{ display:block; margin-top:.25rem; font-size:.76rem; }
   .co-field .pg-input{ width:100%; resize:vertical; }
+  .co-lite-line{ margin:var(--sp-3) 0 0; }
+  .co-lite-line[hidden]{ display:none; }
+  .co-course{ display:flex; align-items:center; gap:.7rem; margin:.5rem 0 var(--sp-2); }
+  .co-course-bar{ flex:1; height:8px; border-radius:4px; background:var(--well); border:1px solid var(--border); overflow:hidden; }
+  .co-course-bar i{ display:block; height:100%; background:linear-gradient(90deg, var(--teal), var(--accent-fill)); }
+  .co-course-text{ font-family:var(--font-mono); font-size:.72rem; color:var(--text-dim); white-space:nowrap; }
+  .co-next{ margin-top:.8rem; }
+  .co-lite .co-story{ flex-direction:column; gap:var(--sp-2); }
+  .co-lite .co-picture{ max-width:none; text-align:left; letter-spacing:.2em; }
+  .co-slip{ margin-top:var(--sp-3); padding:.7rem .8rem; border-radius:10px; background:var(--well); border:1px solid var(--border); border-left:4px solid var(--danger); }
+  .co-slip p{ margin:0; font-size:.95rem; }
+  .co-forms{ font-size:.76rem; }
+  .co-options{ display:flex; flex-direction:column; gap:var(--sp-2); margin:var(--sp-2) 0; }
+  .co-option{ text-align:left; justify-content:flex-start; white-space:normal; min-height:48px; line-height:1.4; font-size:1rem; }
 
   /* in-page confirm box (the Claude version cannot use the browser's own) */
   .confirm{ position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; padding:var(--sp-3); background:var(--shadow); }
@@ -1489,6 +1504,7 @@ function sbPaint(choice){
         <h2>English coach</h2>
         <span class="module-sub" id="co-sync" role="status"></span>
       </div>
+      <p class="co-honest co-lite-line" id="co-lite-line" hidden></p>
       <div class="co-bar" id="co-bar" hidden>
         <button type="button" class="btn co-small" id="co-mute" title="Turn automatic read-aloud of replies on or off" hidden></button>
         <button type="button" class="btn co-small" id="co-stopvoice" hidden>■ Stop voice</button>
@@ -3353,6 +3369,533 @@ var SB_CONTENT = {
 /* @content-end */
 
 /* ============================================================================
+   COACH LITE COURSE: the one place to add, reorder or rename phrases and
+   labels for the free coach that runs without Claude. All text here was
+   written for Speech Booth. Phrases are taught in this order (number = place).
+   How to add a phrase: append one object to `phrases` with these keys:
+     t      the phrase as it is shown and tracked (keep it unique, never rename a
+            phrase people already learned: progress is saved under this text)
+     cat    everyday | work | friends | family (picks the task wording)
+     kind   idiom | phrasal | polite | opener | closer | soften (a label only)
+     pic    2-3 emoji for the little story
+     mean   one plain line saying what it means
+     kid    the meaning explained like to a three-year-old (short sentences)
+     story  a tiny story of two or three short sentences
+     ex     [work, friend, family] example sentences; each MUST contain one of `forms`
+     slip   the one common mistake, in one or two sentences
+     wrong  a sentence that makes that mistake (shown as the wrong choice in reviews)
+     forms  every wording that counts as using the phrase (lower case). A "*" stands
+            for one to three words, so "let * know" accepts "let me know"
+     bad    optional: wordings that are the common mistake (named in the feedback)
+     like   optional: other phrases here that are easy to mix up with this one
+   ========================================================================== */
+/* @course-start */
+var SB_COURSE = {
+  cfg: {
+    minWords: 5,                 // a sentence shorter than this is "too short"
+    shortCap: 6,                 // highest rating a too-short sentence can get
+    maxRating: 9,                // rules cannot see meaning, so 10/10 is never given
+    startRating: 6,              // a clean sentence of exactly minWords words
+    wordsPerPoint: 3,            // each extra this-many words adds one point
+    issuePenalty: 2,             // points taken for each slip found
+    unusedBase: 4,               // rating before caps when the phrase is missing
+    repeatLimit: 3,              // a word used this often in one sentence is flagged
+    reviewRating: { pick:7, meaning:7, blank:9 },   // honest ratings for recall questions
+    choices: 3,                  // options in a pick-the-phrase question
+    fixesMin: 2, fixesMax: 3,    // "What to fix:" always lists this many points
+    maxChars: 400,
+    creditWords: 8,              // a tracked pattern is only credited as "got it right" in sentences at least this long (when it has no sentence-shape test below)
+    chance: {                    // for grammar patterns: a test that the sentence had a real chance to get it wrong
+      "Subject-verb agreement": "\\b(he|she|it|they|we|you|there)\\s+(is|are|was|were|has|have|do|does|don't|doesn't)\\b",
+      "Past tense": "\\bI\\s+(saw|did|went|ate|took|came|got|made|said|knew|wrote|have seen|have done|'ve seen)\\b",
+      "Pronoun case": "\\b\\w+\\s+and\\s+(I|me|him|her)\\b|\\b(me|him|her)\\s+and\\s+\\w+",
+      "Double negative": "\\b(don't|doesn't|didn't|can't|won't|isn't|aren't|wasn't|weren't)\\b",
+      "Countable noun": "\\b(fewer|less)\\s+\\w+",
+      "\"of\" instead of \"have\"": "\\b(should|could|would|might|must)\\s+have\\b",
+      "Double comparative": "\\b(better|faster|easier|bigger|smaller|worse|higher|lower|stronger|simpler|harder|smarter)\\b",
+      "Double superlative": "\\b(best|worst|easiest|fastest|biggest|smallest|highest|lowest|strongest|simplest|hardest|smartest)\\b"
+    },
+    repeatOk: ["had", "that", "very", "bye", "no", "so", "ha", "now"],
+    stopwords: ["the","a","an","and","or","but","to","of","in","on","at","for","with","is","are","was","were","be","been","i","you","he","she","it","we","they","my","your","our","this","that","do","did","does","have","has","had","not","so","if","as","by","me","us","them","can","will","would","could"]
+  },
+  names: {
+    title: "Coach Lite",
+    honest: "No AI in this copy: it checks the phrase and common grammar patterns, not meaning or pronunciation.",
+    settingsHelp: "Review rounds and your data",
+    separate: "Coach Lite progress is kept apart from the Claude coach's data: they do not share scores or lists.",
+    mistakeTitles: { redundancy: "Redundant word pair", hedge: "Hedging or filler phrase" },
+    ownTitles: { repeat: "Repeated word", short: "Sentence too short", wording: "Phrase wording" },
+    kinds: { idiom: "idiom", phrasal: "phrasal verb", polite: "polite request", opener: "opening line", closer: "closing line", soften: "softener" },
+    cats: { everyday: "Everyday", work: "Work", friends: "Friends", family: "Family" },
+    tasks: {
+      everyday: "Say one sentence about your own day with “{p}”.",
+      work: "Say a sentence you could use at work with “{p}”.",
+      friends: "Say a sentence you could say to a friend with “{p}”.",
+      family: "Say a sentence you could say at home with “{p}”."
+    },
+    types: { situation:"Pick the right sentence", meaning:"Pick the phrase", blank:"Fill in the blank", explain:"Make your own sentence" }
+  },
+  phrases: [
+    { t:"thank you for waiting", cat:"everyday", kind:"polite", pic:"⏳🙏",
+      mean:"You thank someone who had to wait for you.",
+      kid:"Someone stood still and waited for you. Waiting is hard. So you say thank you.",
+      story:"Dev made Mia wait at the door. He ran in, out of breath. “Thank you for waiting,” he said, and Mia smiled.",
+      ex:["Thank you for waiting, the doctor will see you now.","Thank you for waiting, I know the bus was very late.","Thank you for waiting, dinner is ready at last."],
+      slip:"After “for”, use the -ing word: “thank you for waiting”, not “thank you to wait”.",
+      wrong:"Thank you to wait for me this long.", forms:["thank you for waiting","thanks for waiting","thank you for waiting"], bad:["thank you to wait","thanks to wait","thank you for wait"] },
+    { t:"could you please", cat:"everyday", kind:"polite", pic:"🙋🪑",
+      mean:"A polite way to ask someone to do something.",
+      kid:"When you want help, you ask nicely. “Could you please” is a nice way to ask.",
+      story:"Tia could not reach the cup. “Could you please pass the cup?” she asked. Dad passed it and she said thank you.",
+      ex:["Could you please send me the file before lunch?","Could you please save me a seat on the train?","Could you please turn the music down a little?"],
+      slip:"After “could you please”, use the plain verb: “could you please help”, not “could you please to help”.",
+      wrong:"Could you please to open the window?", forms:["could you please","could you possibly please"], bad:["could you please to","can you please to"] },
+    { t:"no worries", cat:"friends", kind:"closer", pic:"😌👍",
+      mean:"It is fine; there is nothing to be upset about.",
+      kid:"Someone says sorry. You say “no worries”, which means “it is okay, do not feel bad”.",
+      story:"Sam dropped his juice by mistake and said sorry. “No worries,” said Lena, and she got a cloth.",
+      ex:["No worries about the late report, I can still use it today.","No worries, I was only a few minutes early myself.","No worries, we can wash the spoon again."],
+      slip:"It is one fixed phrase: “no worries”, not “no worry” or “not worries”.",
+      wrong:"Not worries, I am not angry at all.", forms:["no worries"], bad:["no worry","not worries","no worries to"] },
+    { t:"by the way", cat:"everyday", kind:"opener", pic:"➡️💬",
+      mean:"You use it to add one more thing you just thought of.",
+      kid:"You are talking about one thing. Then you remember another small thing. “By the way” says: here comes the other thing.",
+      story:"Ravi and Noor talked about dinner. “By the way,” said Ravi, “it is your turn to wash the dishes.”",
+      ex:["By the way, the meeting moved to three o'clock.","By the way, I loved the film you told me about.","By the way, grandma phoned while you were out."],
+      slip:"Say “by the way” with “the”. Not “by way” or “by the ways”.",
+      wrong:"By way, we need milk from the shop.", forms:["by the way"], bad:["by way","by the ways","in the way,"] },
+    { t:"take your time", cat:"everyday", kind:"polite", pic:"🐢🕰️",
+      mean:"There is no hurry; do it at your own speed.",
+      kid:"Someone is slow and that is okay. You say “take your time”, which means “go slowly, I can wait”.",
+      story:"Oli was tying his new shoes. They had long laces. “Take your time,” said Mum. “We are not late.”",
+      ex:["Take your time with the report, it is not due until Friday.","Take your time choosing, I am in no rush.","Take your time with breakfast, the bus is later today."],
+      slip:"Keep “your” in the phrase: “take your time”, not “take the time” when you mean “no hurry”.",
+      wrong:"Take a time, we are not in a hurry.", forms:["take your time","take my time","take his time","take her time","take their time","taking your time","took your time","took my time","taking my time","take our time"], bad:["take a time","take the time and hurry"] },
+    { t:"make yourself at home", cat:"family", kind:"polite", pic:"🏠🛋️",
+      mean:"You tell a guest to relax and feel comfortable.",
+      kid:"A visitor comes to your house. You say: sit down, it is your place today too.",
+      story:"Grandpa opened the door for Jo. “Come in and make yourself at home,” he said. Jo kicked off her shoes and sat on the sofa.",
+      ex:["Make yourself at home in the meeting room while I find the papers.","Please make yourself at home, the kettle is on.","Make yourself at home, kids, and take your coats off."],
+      slip:"The word is “yourself” (one word): “make yourself at home”. Not “make you at home”.",
+      wrong:"Please make you at home while I cook.", forms:["make yourself at home","make myself at home","make themselves at home","made yourself at home","made himself at home","made herself at home","make * at home"], bad:["make you at home","make your self at home"] },
+    { t:"give it a try", cat:"everyday", kind:"idiom", pic:"🎯🙂",
+      mean:"Test something new to see if you like it or can do it.",
+      kid:"Something is new. You are not sure. So you do it a little bit, to see what happens.",
+      story:"Kai had never eaten mango. “Give it a try,” said his aunt. He took one bite and asked for more.",
+      ex:["Why don't you give it a try on the new software this week?","I was scared of climbing, but I gave it a try.","Give it a try, you might love my soup."],
+      slip:"Say “give it a try”, with “it”. Not “give a try it” or “give it try”.",
+      wrong:"You should give a try this new game.", forms:["give it a try","gave it a try","giving it a try","gives it a try","give * a try","gave * a try","giving * a try"], bad:["give it try","give a try it","give try"] },
+    { t:"keep in touch", cat:"friends", kind:"closer", pic:"📱💌",
+      mean:"Stay in contact by sending messages or calling now and then.",
+      kid:"When a friend goes far away, you do not want to forget them. So you send little messages.",
+      story:"Rosa was moving to another town. “Keep in touch,” said Ana. Every week they sent each other a picture.",
+      ex:["It was great to meet you, let's keep in touch by email.","We promised to keep in touch after school ended.","Keep in touch while you are away, and send photos."],
+      slip:"Use “in touch” with “in”: “keep in touch”. Not “keep touch” or “keep on touch”.",
+      wrong:"We should keep on touch after you move.", forms:["keep in touch","kept in touch","keeping in touch","keeps in touch"], bad:["keep touch","keep on touch","keep in contact with touch"], like:["touch base"] },
+    { t:"sorry to bother you", cat:"work", kind:"opener", pic:"🚪🙇",
+      mean:"A polite start when you interrupt someone to ask for something.",
+      kid:"You need to talk to someone who is busy. You say sorry first, because you are interrupting.",
+      story:"Ben knocked on Ms Kay's door. “Sorry to bother you,” he said, “where do I find the stapler?”",
+      ex:["Sorry to bother you, do you have a minute for a question?","Sorry to bother you, but can I borrow your charger?","Sorry to bother you, Dad, where is the torch?"],
+      slip:"Use “to” and the plain verb: “sorry to bother you”. Not “sorry for bother you”.",
+      wrong:"Sorry for bother you, I need your help.", forms:["sorry to bother you","sorry to bother","sorry for bothering you","sorry for bothering","sorry to trouble you"], bad:["sorry for bother","sorry to bothering"] },
+    { t:"catch up", cat:"friends", kind:"phrasal", pic:"☕🗣️",
+      mean:"Talk to someone you have not seen for a while about what is new.",
+      kid:"You have not seen a friend for a long time. You sit together and tell each other all the new things.",
+      story:"Mo and Ellie had not met for months. They sat in a cafe for two hours to catch up.",
+      ex:["Let's catch up after the project ends and swap news.","We caught up over coffee on Sunday.","I want to catch up with grandma this weekend."],
+      slip:"You catch up “with” a person: “catch up with Tom”. Not “catch up Tom”.",
+      wrong:"I will catch up Tom tomorrow at lunch.", forms:["catch up","caught up","catching up","catches up"], bad:["catch up him","catch up her","catch up them","catch up tom"] },
+    { t:"figure out", cat:"everyday", kind:"phrasal", pic:"🧩💡",
+      mean:"Understand something or find the answer after thinking about it.",
+      kid:"A puzzle is hard. You look and look, and then you see how it works. That is figuring it out.",
+      story:"Nina could not open the box. She turned it, pressed a button, and the lid popped up. “I figured it out!” she shouted.",
+      ex:["We need to figure out why the numbers do not match.","I could not figure out the bus times, so I asked.","Let's figure out who does the dishes tonight."],
+      slip:"A short object goes in the middle: “figure it out”, not “figure out it”.",
+      wrong:"I cannot figure out it without help.", forms:["figure out","figured out","figuring out","figures out","figure * out","figured * out","figuring * out"], bad:["figure out it","figured out it","figure out them"] },
+    { t:"run out of", cat:"everyday", kind:"phrasal", pic:"🥛😮",
+      mean:"Use up all of something so there is none left.",
+      kid:"You had milk in the cup. You drank it. Now the cup is empty. You ran out of milk.",
+      story:"Pia was painting a sky. She used all the blue paint, and then there was no blue left. She had run out of blue.",
+      ex:["We are running out of time, so let's start the demo.","I ran out of battery on the way to the party.","We have run out of eggs again, so I will go to the shop."],
+      slip:"Keep all three words: “run out of”. Not “run out from” or “run out”, when you name what is gone.",
+      wrong:"We ran out from milk this morning.", forms:["run out of","ran out of","running out of","runs out of"], bad:["run out from","ran out from","run out with","ran out with"] },
+    { t:"hold on", cat:"everyday", kind:"phrasal", pic:"✋⏱️",
+      mean:"Wait a little; stop for a moment.",
+      kid:"“Hold on” means: wait, please, only for a tiny moment.",
+      story:"Sana was on the phone when the pot began to boil. “Hold on a second,” she said, and turned off the stove.",
+      ex:["Hold on, let me check the calendar before I answer.","Hold on, I forgot my keys.","Hold on, kids, we must put our shoes on first."],
+      slip:"It is “hold on”, with “on”. Not “hold up on” or “wait on” when you mean “wait a moment”.",
+      wrong:"Hold in a moment, I am almost ready.", forms:["hold on","hang on","held on","hanging on","holding on"], bad:["hold in a moment","hold up a moment","hold at"] },
+    { t:"sounds good to me", cat:"friends", kind:"closer", pic:"👍🎶",
+      mean:"You agree with a plan someone has made.",
+      kid:"Someone says an idea. You like it. You say “sounds good to me”, which means yes.",
+      story:"Leo said, “Pizza on Friday?” Maya clapped. “Sounds good to me!”",
+      ex:["Sounds good to me, let's meet at nine.","That sounds good to me, I'll bring the drinks.","Sounds good to me, we can eat at six."],
+      slip:"After “sounds”, use “good”, not “well”: “sounds good”. Say “sounds good to me”, not “sound good to me” for one plan.",
+      wrong:"That sounds well to me, let's go.", forms:["sounds good","sound good","sounded good"], bad:["sounds well","sounds goods","sound well"] },
+    { t:"look forward to", cat:"work", kind:"closer", pic:"🌅📅",
+      mean:"Feel happy about something that will happen soon.",
+      kid:"Something nice is coming, like a birthday. You feel happy waiting for it. That is looking forward to it.",
+      story:"Hana counted the days to the zoo trip. “I am looking forward to the lions,” she told her teacher.",
+      ex:["I look forward to meeting your team on Monday.","We are looking forward to seeing you at the party.","I'm looking forward to the holiday with grandma."],
+      slip:"After “to”, use the -ing form: “looking forward to seeing”, not “looking forward to see”.",
+      wrong:"I look forward to see you next week.", forms:["look forward to","looks forward to","looked forward to","looking forward to"], bad:["look forward to see ","looking forward to see ","look forward to meet ","looking forward to meet "] },
+    { t:"call it a day", cat:"work", kind:"idiom", pic:"🌇🛠️",
+      mean:"Stop working because you have done enough for now.",
+      kid:"You worked and worked. Now you are tired. You say: that is enough today, we stop now.",
+      story:"Tom and Raj fixed the fence all afternoon. When the sun went low, Tom put down the hammer. “Let's call it a day.”",
+      ex:["We have done enough on the slides, so let's call it a day.","After three hours on the bike, we called it a day.","Let's call it a day and watch a film with the family."],
+      slip:"Keep “a day”: “call it a day”. Not “call the day” or “call it day”.",
+      wrong:"We are tired, so let's call it day.", forms:["call it a day","called it a day","calling it a day","calls it a day"], bad:["call it day","call the day","call it one day"], like:["hit the road"] },
+    { t:"break the ice", cat:"friends", kind:"idiom", pic:"🧊🔨",
+      mean:"Do or say something so people feel less shy with each other.",
+      kid:"When people do not know each other, it feels cold and quiet, like ice. A small joke makes the ice go away.",
+      story:"At the new school nobody spoke. Ali smiled and asked, “Who likes dogs?” Everybody laughed, and the ice was broken.",
+      ex:["A quick joke helped break the ice at the start of the workshop.","She broke the ice by asking about my dog.","The card game broke the ice at the family party."],
+      slip:"Say “break the ice”. “Break” is not “broke” after “to”, and the word is “ice”, not “eyes”.",
+      wrong:"A joke can broke the ice quickly.", forms:["break the ice","broke the ice","breaking the ice","breaks the ice"], bad:["to broke the ice","break ice","break the eyes"] },
+    { t:"in a nutshell", cat:"work", kind:"opener", pic:"🌰📝",
+      mean:"In very few words; the short version.",
+      kid:"A nut is small, and it has a shell. “In a nutshell” means we are saying it very small and short.",
+      story:"Dad's story was very long. Pri asked, “What happened?” “In a nutshell,” said Dad, “we got lost and then found a good cafe.”",
+      ex:["In a nutshell, sales went up and costs went down.","In a nutshell, the trip was tiring but fun.","In a nutshell, grandma says we must come on Sunday."],
+      slip:"It is one word, “nutshell”, with “in a”: “in a nutshell”. Not “in the nutshell” or “in nuts shell”.",
+      wrong:"In the nut shell, we need more time.", forms:["in a nutshell"], bad:["in the nutshell","in a nut shell","in nut shell"] },
+    { t:"on the same page", cat:"work", kind:"idiom", pic:"📄🤝",
+      mean:"Understanding something the same way as other people.",
+      kid:"Everyone is reading the same page of the same book, so everyone knows the same thing.",
+      story:"Two kids built a tower. One wanted red, one wanted blue. They talked until they were on the same page: red on the bottom, blue on top.",
+      ex:["Let's make sure we are all on the same page before the launch.","I think we're on the same page about the trip plan.","Mum and Dad are on the same page about bedtime."],
+      slip:"Say “on the same page”, with “the same”. Not “in the same page” or “on same page”.",
+      wrong:"Are we in the same page about Friday?", forms:["on the same page"], bad:["in the same page","on same page","on a same page"] },
+    { t:"heads up", cat:"work", kind:"opener", pic:"🔔👀",
+      mean:"A short warning or notice about something that will happen.",
+      kid:"A friend tells you: look, something is coming. Now you can get ready.",
+      story:"Zed saw rain clouds. “Heads up,” he told Ola, “bring your umbrella.” Ola was glad.",
+      ex:["Just a heads up, the system will be down tonight.","Thanks for the heads up about the exam.","Here is a heads up: grandpa is coming for lunch."],
+      slip:"Say “a heads up” or “heads up”. Not “a head up” or “heads-ups”.",
+      wrong:"Here is a head up about the party.", forms:["a heads up","heads up","the heads up"], bad:["a head up","head up about"] },
+    { t:"get back to you", cat:"work", kind:"closer", pic:"📞🔙",
+      mean:"Answer someone later, after you have found out or thought about it.",
+      kid:"Someone asks a question. You do not know yet. You say: I will tell you the answer a bit later.",
+      story:"Kim asked Ravi if he could come on Friday. “Let me check, and I will get back to you tonight,” said Ravi.",
+      ex:["I will check the numbers and get back to you by noon.","I'll get back to you once I ask my sister.","I'll get back to you about dinner in an hour."],
+      slip:"Use “to”: “get back to you”. Not “get back you” or “get back at you”, which means taking revenge.",
+      wrong:"I will get back you tomorrow with the answer.", forms:["get back to","got back to","getting back to","gets back to"], bad:["get back you","get back at you","get back with you"] },
+    { t:"no hard feelings", cat:"friends", kind:"closer", pic:"🤝💛",
+      mean:"You are not angry; the problem is finished.",
+      kid:"Two friends had a small fight. After, they say: I am not mad. We are friends again.",
+      story:"Ivo won the race and Sid lost. Sid held out his hand. “No hard feelings,” he said, and they ate ice cream together.",
+      ex:["I chose the other offer, I hope there are no hard feelings.","No hard feelings about the game, you played well.","No hard feelings, sis, we both said silly things."],
+      slip:"Use the plural: “no hard feelings”, not “no hard feeling”.",
+      wrong:"I hope there is no hard feeling between us.", forms:["no hard feelings"], bad:["no hard feeling ","no hard feelings between"] },
+    { t:"I'd appreciate it if", cat:"work", kind:"polite", pic:"🙏📩",
+      mean:"A polite, firm way to ask someone to do something.",
+      kid:"You want a thing, and you ask in a very kind way, so the other person feels good to do it.",
+      story:"Mr Lee's neighbour played loud music. “I'd appreciate it if you could turn it down after ten,” he said kindly. The music went quiet.",
+      ex:["I'd appreciate it if you could send the invoice today.","I'd appreciate it if you didn't tell her yet.","I'd appreciate it if you would help me carry this."],
+      slip:"After “if”, use a past form: “I'd appreciate it if you could”, not “if you can”.",
+      wrong:"I'd appreciate it if you can help me.", forms:["i'd appreciate it if","i would appreciate it if","would appreciate it if","we'd appreciate it if","we would appreciate it if"], bad:["appreciate it if you can","appreciate if you","appreciate it when you could"] },
+    { t:"would you mind", cat:"everyday", kind:"polite", pic:"🙂🪟",
+      mean:"A very polite way to ask someone to do something.",
+      kid:"You ask: is it okay for you to do this? It sounds extra kind.",
+      story:"The bus was hot. Ella asked the man next to her, “Would you mind opening the window?” He smiled and opened it.",
+      ex:["Would you mind checking my draft before the meeting?","Would you mind waiting a minute while I park?","Would you mind passing the salt, please?"],
+      slip:"After “mind”, use the -ing word: “would you mind opening”, not “would you mind to open”.",
+      wrong:"Would you mind to close the door?", forms:["would you mind","do you mind","would you mind if","would you mind"], bad:["would you mind to","do you mind to"] },
+    { t:"just checking in", cat:"work", kind:"opener", pic:"🔍👋",
+      mean:"A friendly way to start when you want to know how things are going.",
+      kid:"You are not asking for a big thing. You only want to know: are you okay? How is it going?",
+      story:"Lara had not heard from Omar for a week. She wrote, “Just checking in, how is the move going?”",
+      ex:["Just checking in to see how the report is going.","Just checking in, are you still coming on Saturday?","Just checking in, Gran, did you get home safely?"],
+      slip:"Say “checking in”, with “in”. Not “checking on” when you only ask how someone is, and not “check on in”.",
+      wrong:"Just checking up in how you are doing.", forms:["checking in","check in","checked in","checks in"], bad:["checking up in","checking on in"] },
+    { t:"let me know", cat:"work", kind:"closer", pic:"📣🙋",
+      mean:"Tell me, when you know or when you decide.",
+      kid:"You ask the other person to tell you the answer when they have it.",
+      story:"Ada asked Kofi about the picnic. “If it rains, let me know,” she said. At noon, Kofi sent a message: “It is raining.”",
+      ex:["Let me know if the deadline changes.","Let me know what time you land, and I'll pick you up.","Let us know when dinner is nearly ready."],
+      slip:"After “let me”, use the plain verb “know”: “let me know”, not “let me to know” or “let me knowing”.",
+      wrong:"Please let me to know your answer.", forms:["let * know","letting * know"], bad:["let me to know","let me knowing","let me knew"] },
+    { t:"bring up", cat:"work", kind:"phrasal", pic:"🗣️📌",
+      mean:"Start to talk about a subject.",
+      kid:"A topic is like a toy in a box. When you bring it up, you take it out so everyone can see.",
+      story:"Max did not want to talk about money at dinner. But Dani brought it up, and everyone listened.",
+      ex:["I will bring up the budget at tomorrow's meeting.","She brought up a great idea during lunch.","Please don't bring up the surprise in front of Dad."],
+      slip:"If the object is a short word, it goes in the middle: “bring it up”, not “bring up it”.",
+      wrong:"Please do not bring up it again.", forms:["bring up","brought up","bringing up","brings up","bring * up","brought * up","bringing * up"], bad:["bring up it","brought up it","bring up them"] },
+    { t:"look into", cat:"work", kind:"phrasal", pic:"🔎📋",
+      mean:"Study a problem carefully to find out the facts.",
+      kid:"Something is wrong and you do not know why. So you look closely, like a small detective.",
+      story:"The lights kept blinking. Mum said, “I will look into it.” She checked the wires and found a loose one.",
+      ex:["I will look into the delay and report back tomorrow.","I'll look into train tickets for the weekend.","We are looking into a new school for Sam."],
+      slip:"The words stay together: “look into it”, not “look it into”.",
+      wrong:"I will look it into tomorrow morning.", forms:["look into","looked into","looking into","looks into"], bad:["look it into","looked it into"] },
+    { t:"come across", cat:"everyday", kind:"phrasal", pic:"📚😲",
+      mean:"Find or meet something by chance.",
+      kid:"You were not looking for it. But there it was! You found it by surprise.",
+      story:"While cleaning, Joe came across an old photo of his school. He sat down and smiled for ten minutes.",
+      ex:["I came across a useful article while I was researching.","I came across my old toys in the attic.","Did you come across my blue scarf anywhere?"],
+      slip:"Use “across” with “come”: “come across”. Not “come cross” or “come over” for finding.",
+      wrong:"I came cross an old photo in the drawer.", forms:["come across","came across","coming across","comes across"], bad:["came cross","come cross","came over a"] },
+    { t:"put off", cat:"work", kind:"phrasal", pic:"📆⏭️",
+      mean:"Move something to a later time.",
+      kid:"You were going to do it today. Now you will do it another day. You moved it.",
+      story:"Rina had to clean her room. She put it off until Sunday, then Sunday became Monday.",
+      ex:["We have to put off the launch until next month.","I put off calling the dentist for weeks.","Don't put off your homework until the night before."],
+      slip:"After “put off”, use the -ing form: “put off calling”, not “put off to call”.",
+      wrong:"I put off to call him for days.", forms:["put off","put * off","putting off","putting * off","puts off"], bad:["put off to call","put off to do","put off to go"] },
+    { t:"under the weather", cat:"friends", kind:"idiom", pic:"🤧☁️",
+      mean:"A little bit ill; not feeling well.",
+      kid:"Under a grey cloud, you feel sad and slow. That is how you feel when you are a bit sick.",
+      story:"Yara had a sore throat and a cold nose. “I'm under the weather today,” she told her class, and went home to sleep.",
+      ex:["I am a bit under the weather, so I will work from home.","I'm feeling under the weather, so I can't come tonight.","Dad is under the weather, so we will be quiet."],
+      slip:"Say “under the weather”. Not “over the weather” or “under weather”.",
+      wrong:"I am feeling over the weather today.", forms:["under the weather"], bad:["over the weather","under weather","below the weather"] },
+    { t:"a piece of cake", cat:"friends", kind:"idiom", pic:"🍰😎",
+      mean:"Something that is very easy to do.",
+      kid:"Eating cake is easy and nice. So when something is very easy, we say it is a piece of cake.",
+      story:"Ben was scared of the maths test. He opened it and the questions were small. “It was a piece of cake!” he said.",
+      ex:["Setting up the printer was a piece of cake.","The quiz was a piece of cake, I finished early.","Making pancakes is a piece of cake for me."],
+      slip:"Use “piece” with “a”: “a piece of cake”. Not “a peace of cake” or “a pice”.",
+      wrong:"The test was a peace of cake.", forms:["a piece of cake","piece of cake"], bad:["peace of cake","a pice of cake","a part of cake"] },
+    { t:"hit the road", cat:"friends", kind:"idiom", pic:"🚗🛣️",
+      mean:"Start a trip; leave a place.",
+      kid:"The car is ready. Everybody is inside. Time to go! That is hitting the road.",
+      story:"Dad checked the bags, Mum counted the kids. “Okay, let's hit the road,” said Dad, and the car rolled away.",
+      ex:["We need to hit the road by seven to avoid traffic.","It is late, so I should hit the road.","Let's hit the road, kids, grandma is waiting."],
+      slip:"Say “hit the road”. “Hit” stays “hit” in all tenses. Not “hitted” and not “hit road”.",
+      wrong:"We hitted the road at dawn.", forms:["hit the road","hitting the road","hits the road"], bad:["hitted the road","hit road","hit the roads"], like:["call it a day"] },
+    { t:"once in a blue moon", cat:"everyday", kind:"idiom", pic:"🌙🔵",
+      mean:"Very rarely; almost never.",
+      kid:"A blue moon almost never comes. So “once in a blue moon” means a thing happens very, very rarely.",
+      story:"Nan hates the cold, but once in a blue moon she goes swimming in winter. The family takes photos because it is so rare.",
+      ex:["I only work late once in a blue moon.","He calls me once in a blue moon.","We eat out once in a blue moon, mostly on birthdays."],
+      slip:"Keep the words in order: “once in a blue moon”. Not “one time in a blue moon” or “once a blue moon”.",
+      wrong:"We go to the cinema one time in a blue moon.", forms:["once in a blue moon"], bad:["one time in a blue moon","once a blue moon","once in the blue moon"] },
+    { t:"the ball is in your court", cat:"work", kind:"idiom", pic:"🎾👉",
+      mean:"It is now your turn to decide or act.",
+      kid:"In a game, the ball comes to you. Now you must hit it. It is your turn.",
+      story:"Hugo gave Pam two choices for the trip. “The ball is in your court,” he said. “Tell me which one.”",
+      ex:["I sent the offer, so the ball is in your court now.","I said sorry first, so the ball is in your court.","The ball is in your court, honey, you pick the film."],
+      slip:"Say “court”, the tennis place, not “corner”: “the ball is in your court”.",
+      wrong:"Now the ball is in your corner.", forms:["the ball is in your court","ball is in your court","the ball is in my court","the ball is in his court","the ball is in her court","the ball is in their court"], bad:["in your corner","on your court","in the court"] },
+    { t:"take it easy", cat:"family", kind:"closer", pic:"🛋️😌",
+      mean:"Relax, do not work hard; or a friendly way to say goodbye.",
+      kid:"Slow down, it is okay. Rest and be calm.",
+      story:"Grandpa had been in the garden all day. “Take it easy,” said Mum. “Sit and drink some tea.”",
+      ex:["You have worked hard, so take it easy this afternoon.","Take it easy, mate, and see you on Monday.","Take it easy on the stairs, Gran."],
+      slip:"Say “take it easy”, with “it”. Not “take easy” or “take it easily”.",
+      wrong:"Please take easy and rest today.", forms:["take it easy","took it easy","taking it easy","takes it easy"], bad:["take easy","take it easily","take it easier"] },
+    { t:"I see your point", cat:"work", kind:"soften", pic:"🤔👂",
+      mean:"You understand what the other person means, even if you may not agree.",
+      kid:"A friend explains. You listen. You say: I understand what you mean.",
+      story:"Lia wanted to walk, Jon wanted to drive. Lia said why walking was cheaper. “I see your point,” said Jon, “but it is raining.”",
+      ex:["I see your point, but let's check the numbers first.","I see your point, though I still love the blue one.","I see your point, Mum, but I am not tired."],
+      slip:"Say “see your point”, with “point”. Not “see your opinion” or “see you point”.",
+      wrong:"I see you point, but I disagree.", forms:["see your point","saw your point","see what you mean","take your point","see his point","see her point","see their point"], bad:["see you point","see your points of"] },
+    { t:"with all due respect", cat:"work", kind:"soften", pic:"🎩🗨️",
+      mean:"A polite start before you disagree with someone.",
+      kid:"You want to say “I do not agree”. First you show you are being kind and polite.",
+      story:"The coach picked a plan. Nia, the captain, said, “With all due respect, I think the other plan is better.” The coach listened.",
+      ex:["With all due respect, I think the deadline is too early.","With all due respect, I don't think that will work.","With all due respect, Grandpa, the map is upside down."],
+      slip:"It is “with all due respect”. Not “with all the respect” or “with due respects”.",
+      wrong:"With all the respect, I disagree with you.", forms:["with all due respect","with due respect"], bad:["with all the respect","with all due respects","with all respect"] },
+    { t:"I was wondering if", cat:"everyday", kind:"polite", pic:"💭🙋",
+      mean:"A gentle way to ask for something.",
+      kid:"You do not ask hard and fast. You ask softly, like a whisper.",
+      story:"Sue needed a ride to the station. She asked softly, “I was wondering if you could drive me?” Her brother said yes.",
+      ex:["I was wondering if you could review my slides.","I was wondering if you wanted to see a film.","I was wondering if I could stay up a bit longer."],
+      slip:"After “wondering”, use “if”, not “that”: “I was wondering if”. Not “I was wondering that”.",
+      wrong:"I was wondering that you could help me.", forms:["was wondering if","wondered if","wonder if","am wondering if","were wondering if"], bad:["wondering that you","wondering whether that"] },
+    { t:"it might be worth", cat:"work", kind:"soften", pic:"💡🧐",
+      mean:"A soft way to suggest something may be a good idea.",
+      kid:"You think something is a good thing to do. But you say it softly, so nobody feels pushed.",
+      story:"Fay saw her friend's tiny umbrella. “It might be worth taking a bigger one,” she said. The sky was very grey.",
+      ex:["It might be worth adding a short summary to the page.","It might be worth leaving early, there is a lot of traffic.","It might be worth asking Mum before we decide."],
+      slip:"After “worth”, use the -ing word: “worth trying”, not “worth to try”.",
+      wrong:"It might be worth to ask first.", forms:["might be worth","may be worth","could be worth","would be worth","might be worthwhile"], bad:["worth to ","worth for trying"] },
+    { t:"go over", cat:"work", kind:"phrasal", pic:"📑🔍",
+      mean:"Look at or talk about something again, carefully.",
+      kid:"You look again at every part, slowly, to make sure all is right.",
+      story:"Before the quiz, Aya and Pablo went over the list of words. They checked each one twice.",
+      ex:["Let's go over the plan once more before we send it.","We went over the lyrics before the show.","Can you go over my homework with me?"],
+      slip:"Use “over” for checking: “go over it”. Not “go on it” or “go through over”.",
+      wrong:"Let's go on the list once more.", forms:["go over","went over","going over","goes over","go * over","went * over"], bad:["go on the list","go through over"] },
+    { t:"work out", cat:"everyday", kind:"phrasal", pic:"🔧🌤️",
+      mean:"Find a way to solve something, or end in a good way.",
+      kid:"A problem is knotted. You pull a bit here, a bit there, and it comes loose. Now it works.",
+      story:"The picnic plan had too many problems. They talked, they moved a day, and it all worked out.",
+      ex:["We will work out the schedule together.","I hope your trip works out well.","Let's work out how to share the car this week."],
+      slip:"Use “out”: “work out”. Not “work it out it” or “work away”.",
+      wrong:"I will work away the plan tonight.", forms:["work out","worked out","working out","works out","work * out","worked * out"], bad:["work away the","worked away the"] },
+    { t:"cut corners", cat:"work", kind:"idiom", pic:"✂️📐",
+      mean:"Do something in a quick, careless way to save time or money.",
+      kid:"When you draw a square and skip the hard parts, the picture looks wrong. That is cutting corners.",
+      story:"Otto painted the fence in ten minutes. He skipped the back and the bottom. The next rain showed it: he had cut corners.",
+      ex:["We should not cut corners on safety checks.","He cut corners on the cake and it fell apart.","Don't cut corners when you tie your shoes."],
+      slip:"The word is plural: “cut corners”. Not “cut a corner” for this idea, and not “cut the angles”.",
+      wrong:"They always cut the angles on small jobs.", forms:["cut corners","cutting corners","cuts corners"], bad:["cut the angles","cut a corners","cut corner "] },
+    { t:"on the back burner", cat:"work", kind:"idiom", pic:"🍳⏸️",
+      mean:"Left for later because it is not urgent.",
+      kid:"On a stove, the front pot is cooking now. The back pot waits. That idea waits too.",
+      story:"Sia wanted to learn guitar, but exams came. She put the guitar on the back burner until summer.",
+      ex:["We put the new website on the back burner until June.","I put my diet on the back burner during the holidays.","The garden is on the back burner until the baby sleeps better."],
+      slip:"Say “back burner” with “on the”: “on the back burner”. Not “in the back burner”.",
+      wrong:"We left the plan in the back burner.", forms:["on the back burner","on a back burner"], bad:["in the back burner","on back burner","on the backburner "] },
+    { t:"touch base", cat:"work", kind:"idiom", pic:"⚾🤝",
+      mean:"Contact someone briefly, to update or check in.",
+      kid:"In a game you run and touch a spot to stay safe. At work you touch base by a quick message.",
+      story:"Jin was away on a trip. Each Monday he sent a short message to touch base with his boss.",
+      ex:["Let's touch base on Friday to see how it went.","I touched base with Maria about the draft.","I will touch base with Dad when I land."],
+      slip:"It is “touch base”, one base. Not “touch bases” unless you mean several people, and not “touch the base”.",
+      wrong:"Let's touch the base next week.", forms:["touch base","touched base","touching base","touches base","touch bases","touched bases"], bad:["touch the base","touch a base"], like:["keep in touch","just checking in"] },
+    { t:"bite the bullet", cat:"everyday", kind:"idiom", pic:"😬💪",
+      mean:"Do something hard or unpleasant because you must.",
+      kid:"Something is scary, like a doctor's needle. You take a big breath and just do it.",
+      story:"Kai hated the dentist. He bit the bullet, went in, and it was over in ten minutes.",
+      ex:["I decided to bite the bullet and ask for a meeting.","He bit the bullet and called his old friend.","You'll have to bite the bullet and tidy your room."],
+      slip:"Use the whole phrase: “bite the bullet”. Not “bite a bullet” or “bit the bullets”.",
+      wrong:"She finally bit a bullet and apologised.", forms:["bite the bullet","bit the bullet","biting the bullet","bites the bullet"], bad:["bite a bullet","bit a bullet","bite the bullets"] },
+    { t:"get the ball rolling", cat:"work", kind:"idiom", pic:"⚽➡️",
+      mean:"Begin something so that others can follow.",
+      kid:"A ball sits still. You give it one push, and now it rolls by itself.",
+      story:"Nobody wanted to speak first at the meeting. Sol said, “Let me get the ball rolling,” and shared one small idea.",
+      ex:["Let's get the ball rolling with a short introduction.","Tess got the ball rolling by cleaning the first shelf.","Let's get the ball rolling and start packing."],
+      slip:"Use “rolling” (the -ing word): “get the ball rolling”, not “get the ball roll”.",
+      wrong:"Let me get the ball roll with a question.", forms:["get the ball rolling","got the ball rolling","getting the ball rolling","gets the ball rolling","set the ball rolling","start the ball rolling"], bad:["get the ball roll ","get the balls rolling"] },
+    { t:"burn the midnight oil", cat:"work", kind:"idiom", pic:"🕛🕯️",
+      mean:"Work very late into the night.",
+      kid:"Long ago, people used a lamp with oil for light. If you used it past midnight, you were working very late.",
+      story:"Before the exam, Ira burned the midnight oil. At two in the morning the lamp was still on.",
+      ex:["The team burned the midnight oil to finish the launch.","I burned the midnight oil to finish my essay.","Don't burn the midnight oil tonight, you need sleep."],
+      slip:"Say “midnight oil”. Not “midday oil” and not “burn the night oil”.",
+      wrong:"We burned the night oil to finish.", forms:["burn the midnight oil","burned the midnight oil","burnt the midnight oil","burning the midnight oil","burns the midnight oil"], bad:["burn the night oil","burn midnight oil","burn the midday oil"] },
+    { t:"keep you posted", cat:"friends", kind:"closer", pic:"📬🔄",
+      mean:"Tell you the news as it comes.",
+      kid:"You will send little messages to tell the other person what is happening.",
+      story:"Lena went to the hospital for her aunt. “I will keep you posted,” she texted. Every hour she sent one line.",
+      ex:["I will keep you posted as the test results come in.","I'll keep you posted about the flight.","We'll keep you posted about the baby."],
+      slip:"Say “keep you posted”, with “posted”. Not “keep you post” or “keep you posting”.",
+      wrong:"I will keep you post about the news.", forms:["keep you posted","kept you posted","keeping you posted","keep me posted","keep us posted","keep * posted","kept * posted"], bad:["keep you post ","keep you posting"] },
+    { t:"get along with", cat:"friends", kind:"phrasal", pic:"🧑‍🤝‍🧑😊",
+      mean:"Have a friendly, easy relationship with someone.",
+      kid:"Two kids play together and nobody cries. They get along.",
+      story:"Maya and her new neighbour liked the same games. They got along well from the first day.",
+      ex:["I get along with everyone in the new team.","She gets along with her cousins really well.","Do you get along with your new roommate?"],
+      slip:"Use “with” after it: “get along with”. Not “get along to” or “get along together with”.",
+      wrong:"I get along to my neighbours.", forms:["get along with","got along with","getting along with","gets along with","get along well","got along well","getting along well"], bad:["get along to","get along together with","get along each other"] },
+    { t:"fall behind", cat:"work", kind:"phrasal", pic:"🏃‍♂️⬅️",
+      mean:"Go slower than others or than your plan.",
+      kid:"Everybody runs fast. You run slowly, so you are at the back. You fall behind.",
+      story:"Vik was sick for a week. When he came back, his class had learned new things. He had fallen behind.",
+      ex:["If we don't hurry, we will fall behind schedule.","I fell behind in my reading this month.","The little ones fell behind on the hike."],
+      slip:"Use “behind”: “fall behind”. Not “fall back” when you mean slower than the plan, and not “fall behinds”.",
+      wrong:"We are falling back the schedule.", forms:["fall behind","fell behind","falling behind","falls behind","fallen behind"], bad:["fall behinds","falling back the schedule"] },
+    { t:"cheer up", cat:"friends", kind:"phrasal", pic:"😢➡️😊",
+      mean:"Feel happier, or make someone feel happier.",
+      kid:"A friend is sad. You do something nice, and soon they smile.",
+      story:"Ela dropped her ice cream. Her brother made a silly face. She laughed and cheered up.",
+      ex:["A small gift can cheer up the whole team.","Let's cheer up Jo with a surprise.","Cheer up, little one, the rain will stop soon."],
+      slip:"The words go together: “cheer up”. Not “cheer on” (which means to support loudly).",
+      wrong:"Let's cheer on Mia, she is sad today.", forms:["cheer up","cheered up","cheering up","cheers up","cheer * up","cheered * up"], bad:["cheer on mia","cheer on him when sad"] },
+    { t:"make up your mind", cat:"everyday", kind:"idiom", pic:"🤷➡️✅",
+      mean:"Decide.",
+      kid:"You cannot choose: red or blue? Then one day you pick. You made up your mind.",
+      story:"Teo stood in front of the ice cream shop for ten minutes. Finally he made up his mind: strawberry.",
+      ex:["We need to make up our minds before Friday.","I can't make up my mind about the menu.","Make up your mind, darling, the bus is here."],
+      slip:"The mind belongs to the person: “make up my mind”, “make up your mind”. Not “make up the mind”.",
+      wrong:"I cannot make up the mind about dinner.", forms:["make up * mind","made up * mind","making up * mind","makes up * mind","make up * minds","made up * minds"], bad:["make up the mind","make up a mind"] },
+    { t:"look after", cat:"family", kind:"phrasal", pic:"👶🤲",
+      mean:"Take care of a person, animal or thing.",
+      kid:"Someone small needs help. You watch them, feed them and keep them safe.",
+      story:"Dad went out, so Sam looked after his little sister. He read her a book and made her toast.",
+      ex:["Can you look after the front desk while I am away?","I'll look after your cat this weekend.","Please look after your little brother at the park."],
+      slip:"Use “after”: “look after”. Not “look at” (see) and not “look for” (search).",
+      wrong:"Can you look at my dog this weekend?", forms:["look after","looked after","looking after","looks after","look * after"], bad:["look at my dog","look for my kids"] },
+    { t:"get over", cat:"friends", kind:"phrasal", pic:"🌧️🌈",
+      mean:"Feel better after something sad, hard or after an illness.",
+      kid:"You were sad or sick. After a while, you are okay again. You got over it.",
+      story:"Elio lost his game, and he cried. After a night of sleep, he had got over it.",
+      ex:["It took a week to get over the news.","She got over her cold by Friday.","He will get over his fear of dogs one day."],
+      slip:"Use “over”: “get over it”. Not “get over to it” and not “get above”.",
+      wrong:"It took long to get above the bad news.", forms:["get over","got over","getting over","gets over","get * over","got * over"], bad:["get above","get over to it"] },
+    { t:"feel free to", cat:"work", kind:"polite", pic:"🚪🙂",
+      mean:"You are welcome to; you have my permission.",
+      kid:"You say to someone: go ahead, it is fine, do not be shy.",
+      story:"Mrs Cole showed a new boy the library. “Feel free to take any book,” she said. He took three.",
+      ex:["Feel free to ask me questions after the talk.","Feel free to take a cookie, there are plenty.","Feel free to use my room while I am out."],
+      slip:"After “to”, use the plain verb: “feel free to ask”, not “feel free asking”.",
+      wrong:"Feel free asking me anything.", forms:["feel free to","feels free to","felt free to"], bad:["feel free asking","feel free for ask","feel free of"] },
+    { t:"I'd be happy to", cat:"work", kind:"polite", pic:"😊🤲",
+      mean:"A warm, polite way to say yes to a request.",
+      kid:"Someone asks for help. You say yes with a smile, because you want to.",
+      story:"Dina asked Yusuf to carry the boxes. “I'd be happy to,” he said, and he lifted two at once.",
+      ex:["I'd be happy to present the results on Monday.","I'd be happy to help you move.","I'd be happy to read you a story, little one."],
+      slip:"After “happy”, use “to” and the plain verb: “happy to help”. Not “happy for help”.",
+      wrong:"I'd be happy for help you tomorrow.", forms:["be happy to","be glad to","be pleased to","am happy to","was happy to"], bad:["happy for help","happy to helping"] },
+    { t:"speak up", cat:"work", kind:"phrasal", pic:"📢🙋",
+      mean:"Talk more loudly, or say what you think.",
+      kid:"Someone cannot hear you. Make your voice bigger so everybody can hear.",
+      story:"In class, Rosa had a good idea but a quiet voice. Her teacher said, “Speak up, we want to hear it.”",
+      ex:["Please speak up if you have a concern about the plan.","Speak up, I can't hear you over the music.","Speak up when something hurts, my dear."],
+      slip:"Use “up”: “speak up”. Not “speak high” or “talk up”.",
+      wrong:"Please speak high, we can not hear you.", forms:["speak up","spoke up","speaking up","speaks up"], bad:["speak high","speak louder up"] },
+    { t:"back me up", cat:"work", kind:"phrasal", pic:"🛡️🤝",
+      mean:"Support someone by saying or showing they are right.",
+      kid:"A friend stands next to you and says: yes, she is telling the truth.",
+      story:"Lou said the dog ate the cake. His sister backed him up: “It is true, I saw it.”",
+      ex:["Can you back me up when I explain the delay?","She always backs me up in an argument.","Back me up, Dad, we said we'd go at six."],
+      slip:"A short object goes in the middle: “back me up”, not “back up me”.",
+      wrong:"Please back up me in the meeting.", forms:["back * up","backed * up","backing * up","backs * up"], bad:["back up me","backed up him","back up her"] },
+    { t:"hear me out", cat:"friends", kind:"idiom", pic:"👂🗣️",
+      mean:"Listen to all I have to say before you decide.",
+      kid:"You want a friend to listen to all of your words, even if it takes a minute.",
+      story:"Noa had a strange plan. “Hear me out,” she said, and told the whole story. Then Ben said yes.",
+      ex:["Hear me out before you say no to the idea.","Hear me out, I think we can do it cheaper.","Hear me out, Mum, and then decide."],
+      slip:"Use “out”: “hear me out”. Not “hear me up” or “listen me out”.",
+      wrong:"Please listen me out before you say no.", forms:["hear me out","hear * out","heard me out","hearing me out","hear them out","heard them out"], bad:["listen me out","hear me up","hear me over"] },
+    { t:"it slipped my mind", cat:"everyday", kind:"idiom", pic:"🧠💨",
+      mean:"I forgot about it, by accident.",
+      kid:"A thought was in your head. It slid out like soap in a bath. You forgot.",
+      story:"Nico promised to buy bread. At the shop he looked at the apples, and the bread slipped his mind.",
+      ex:["Sorry, it slipped my mind to send the invite.","It slipped my mind that you were coming today.","It slipped my mind that today is Dad's birthday."],
+      slip:"Say “slipped my mind”, not “slipped from my mind”.",
+      wrong:"Sorry, it slipped from my mind.", forms:["slipped my mind","slip my mind","slips my mind","slipped * mind","slipped his mind","slipped her mind"], bad:["slipped from my mind","slipped out my mind","slipped of my mind"] },
+    { t:"talk to you soon", cat:"friends", kind:"closer", pic:"👋📞",
+      mean:"A friendly way to end a call or message.",
+      kid:"You say goodbye and promise to talk again very soon.",
+      story:"Ira ended the call with her cousin. “Talk to you soon!” she said, and waved at the phone.",
+      ex:["Thanks for the update, talk to you soon.","Great to hear your voice, talk to you soon.","Love you, talk to you soon, Gran."],
+      slip:"Say “talk to you soon”, with “to”. Not “talk with you soon” and not “talk you soon”.",
+      wrong:"Okay, bye, talk you soon.", forms:["talk to you soon","speak to you soon","talk soon","speak soon","talk to you later"], bad:["talk you soon","talk with you soon","talks to you soon"] },
+    { t:"take care of", cat:"family", kind:"phrasal", pic:"🌱🤲",
+      mean:"Look after something, or deal with a task.",
+      kid:"A little plant needs water. You give it water. You take care of it.",
+      story:"Ada took care of the fish while her cousin was away. She fed it twice a day and never forgot.",
+      ex:["I'll take care of the booking this afternoon.","Can you take care of my cat while I'm away?","Kids, take care of your things at the beach."],
+      slip:"Keep “of”: “take care of”. Not “take care for” or “take cares of”.",
+      wrong:"I will take care for the tickets.", forms:["take care of","took care of","taking care of","takes care of","taken care of"], bad:["take care for","take cares of","took care for"] },
+    { t:"at your earliest convenience", cat:"work", kind:"closer", pic:"✉️⏰",
+      mean:"As soon as it is easy for you; a polite, formal way to ask.",
+      kid:"You ask someone to do something when they can, but not later than they must.",
+      story:"Mr Hall wrote an email to the bank. “Please reply at your earliest convenience,” he finished. They answered the next day.",
+      ex:["Please send me the signed form at your earliest convenience.","Call me at your earliest convenience, no rush.","Please read the letter at your earliest convenience, Dad."],
+      slip:"The words are “earliest convenience”. Not “earliest convenient” or “at your early convenience”.",
+      wrong:"Please reply at your earliest convenient.", forms:["at your earliest convenience","at your earliest opportunity"], bad:["earliest convenient","at your early convenience","at your first convenience"] },
+    { t:"all the best", cat:"friends", kind:"closer", pic:"🍀✨",
+      mean:"A warm wish for good luck or good things.",
+      kid:"You wish good things for someone who is going away or trying something new.",
+      story:"Rafa was starting a new job. His friend wrote on a card, “All the best!” and drew a star.",
+      ex:["Thank you for everything, and all the best in your new role.","All the best with your exam tomorrow.","All the best for your trip, we'll miss you."],
+      slip:"Use “the”: “all the best”. Not “all best” or “all the bests”.",
+      wrong:"All best for your new house.", forms:["all the best"], bad:["all best","all the bests","all of the best"] }
+  ]
+};
+/* @course-end */
+
+/* ============================================================================
    FRESH CONTENT RULES: what is shown next, what has been seen, and how a
    weekly Claude pack is checked. No screen code here, so it can be tested.
    ========================================================================== */
@@ -4744,6 +5287,7 @@ var FRESH = (function(CONTENT){
   var FILLERS = ["um","umm","uh","uhh","erm","er","hmm","like","you know","kind of","sort of","i mean"];
 
   /* ================= Grammar & phrasing (local, rule-based) ================= */
+  /* @rules-start */
   var GRAMMAR_RULES = [
     { re: /\b(he|she|it)\s+don't\b/gi, type: "grammar", fix: "$1 doesn't", note: "subject-verb agreement" },
     { re: /\b(we|they|you)\s+was\b/gi, type: "grammar", fix: "$1 were", note: "subject-verb agreement" },
@@ -4828,6 +5372,7 @@ var FRESH = (function(CONTENT){
     });
     return found;
   }
+  /* @rules-end */
 
   function renderGrammar(fullText){
     if (!fullText || !fullText.trim()){
@@ -6223,10 +6768,10 @@ var FRESH = (function(CONTENT){
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   $("export-btn").addEventListener("click", function(){
     var data = {
-      app: "speech-booth", version: 6, exportedAt: new Date().toISOString(),
+      app: "speech-booth", version: 7, exportedAt: new Date().toISOString(),
       sessions: loadSessions(), history: loadHistory(),
       badges: lsGet(BADGES_KEY, {}), misc: lsGet(MISC_KEY, {}), settings: settings,
-      program: loadProgram(), coach: COACH.exportData(), fresh: FR.exportData()
+      program: loadProgram(), coach: COACH.exportData(), coachLite: LITE.exportData(), fresh: FR.exportData()
     };
     saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "speech-booth-backup-" + todayKey() + ".json", $("backup-note"));
   });
@@ -6249,16 +6794,20 @@ var FRESH = (function(CONTENT){
           : ". This backup has no 28-day program, so the one here is kept";
         var coach = d.coach ? CO.sanitize(d.coach) : null;
         var coachText = coach ? " Coach trackers in the file replace yours (mistakes: " + coach.mistakes.length + ", phrases: " + coach.phrases.length + ")." : "";
+        /* Backups from before Coach Lite have none; the one here is then left alone. */
+        var lite = d.coachLite ? CO.sanitize(d.coachLite) : null;
+        var liteText = lite ? " Coach Lite progress in the file replaces yours (phrases: " + lite.phrases.length + ")." : "";
         /* Older backups have no prompt memory; the one here is then left alone. */
         var fresh = d.fresh ? FRESH.sanitize(d.fresh) : null;
         var freshText = fresh ? " The file’s memory of seen prompts replaces yours (weekly packs in it: " + fresh.packs.length + ")." : "";
-        askConfirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?" + coachText + freshText, function(){
+        askConfirm("Replace the progress on this device with this backup (" + sessions.length + " takes, " + hist.length + " analyses" + programText + ")?" + coachText + liteText + freshText, function(){
           if (program) saveProgram(program);
           saveSessions(sessions);
           lsSet(HISTORY_KEY, hist);
           lsSet(BADGES_KEY, d.badges && typeof d.badges === "object" ? d.badges : {});
           lsSet(MISC_KEY, d.misc && typeof d.misc === "object" ? d.misc : {});
           if (coach) COACH.importData(coach);
+          if (lite) LITE.importData(lite);
           if (fresh) FR.importData(fresh);
           var look = SB_UI.importedLook(d.settings);
           if (look.sections) settings.sections = look.sections;
@@ -6266,7 +6815,7 @@ var FRESH = (function(CONTENT){
           applySections("progress");
           checkBadges(true);
           refreshAll();
-          note.textContent = "Imported " + sessions.length + " takes and " + hist.length + " analyses" + (coach ? ", plus the coach trackers" : "") + ".";
+          note.textContent = "Imported " + sessions.length + " takes and " + hist.length + " analyses" + (coach ? ", plus the coach trackers" : "") + (lite ? ", plus Coach Lite progress" : "") + ".";
         }, function(){ note.textContent = "Import cancelled."; });
       } catch (e){
         note.textContent = "Couldn't import that file (" + (e && e.message ? e.message : "unreadable") + ").";
@@ -6303,10 +6852,12 @@ var FRESH = (function(CONTENT){
 
   $("erase-btn").addEventListener("click", function(){
     var kept = COACH.synced() ? " Coach trackers synced to your Claude account are kept; delete those under Coach, Settings." : " Coach trackers on this device are erased too.";
+    kept += " Coach Lite progress on this device is erased too.";
     if (FR.synced()) kept += " Seen prompts and weekly packs synced there are kept too.";
     askConfirm("Erase ALL Speech Booth data on this device — streak, badges, history and saved takes? This can't be undone." + kept, function(){
       [HISTORY_KEY, SESSIONS_KEY, BADGES_KEY, SETTINGS_KEY, MISC_KEY, PROGRAM_KEY].forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
       COACH.eraseLocal();
+      LITE.eraseLocal();
       FR.eraseLocal();
       idbClear().catch(function(){}).then(function(){ window.location.reload(); });
     });
@@ -9663,6 +10214,732 @@ var FRESH = (function(CONTENT){
     };
   })();
 
+  /* ================= Coach Lite: pure logic (no AI, no network) ================= */
+  /* Reuses the Claude coach's tracker rules (CO) and takes its grammar rules as an argument. */
+  /* @lite-pure-start */
+  var CL = (function(){
+    var K = SB_COURSE, CFG = K.cfg, N = K.names, ENTRIES = K.phrases, norm = CO.norm;
+    var W = "[A-Za-z0-9'’]", SEP = "[^A-Za-z0-9'’]+";
+
+    function esc(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function dayText(s){ return String(s || "").replace(/\s+/g, " ").trim().slice(0, CFG.maxChars); }
+    function words(text){ return norm(text).split(" ").filter(Boolean); }
+
+    /* ---- matching a wording against what was typed ---- */
+    var cache = {};
+    function formRe(form){
+      if (cache[form] !== undefined) return cache[form];
+      var tokens = String(form).trim().split(/\s+/).filter(Boolean), src = "";
+      tokens.forEach(function(t, i){
+        if (t === "*") src += "(?:" + W + "+" + SEP + "){1,3}";
+        else { src += esc(t).replace(/'/g, "['’]"); if (i < tokens.length - 1) src += SEP; }
+      });
+      cache[form] = src ? new RegExp("(?<!" + W + ")" + src + "(?!" + W + ")", "i") : null;
+      return cache[form];
+    }
+    function firstMatch(text, forms){
+      var best = null;
+      (forms || []).forEach(function(f){
+        var re = formRe(f), m = re ? re.exec(text) : null;
+        if (m && (!best || m.index < best.index || (m.index === best.index && m[0].length > best.text.length))) best = { text:m[0], index:m.index, form:f };
+      });
+      return best;
+    }
+    function usedForms(entry){ var seen = {}, out = []; (entry.forms || [entry.t]).forEach(function(f){ if (!seen[f]){ seen[f] = 1; out.push(f); } }); return out; }
+    function matchPhrase(text, entry){ return firstMatch(text, usedForms(entry)); }
+    function matchBad(text, entry){ return firstMatch(text, entry.bad || []); }
+
+    /* ---- the course ---- */
+    function entryFor(text){
+      var n = norm(text);
+      for (var i = 0; i < ENTRIES.length; i++) if (norm(ENTRIES[i].t) === n) return ENTRIES[i];
+      return null;
+    }
+    function numberOf(entry){ return ENTRIES.indexOf(entry) + 1; }
+    function nextCourse(state){
+      for (var i = 0; i < ENTRIES.length; i++) if (!CO.phraseByText(state, ENTRIES[i].t)) return ENTRIES[i];
+      return null;
+    }
+    function taskFor(entry){ return (N.tasks[entry.cat] || N.tasks.everyday).replace("{p}", entry.t); }
+    function lessonFor(entry){
+      return {
+        phrase:entry.t, meaning:entry.mean, simple:entry.kid, picture:entry.pic || "",
+        examples:{ work:entry.ex[0], friend:entry.ex[1], family:entry.ex[2] },
+        task:taskFor(entry), pairs:(entry.like || []).slice()
+      };
+    }
+    /* a stand-in for a phrase in the list that the course does not know (for example after an import) */
+    function plainEntry(text){ return { t:text, cat:"everyday", kind:"idiom", forms:[text], ex:[], like:[], mean:"", slip:"", plain:true }; }
+    function entryOrPlain(text){ return entryFor(text) || plainEntry(text); }
+
+    /* ---- the local sentence check ---- */
+    function repeats(text){
+      var out = [], seen = {}, list = words(text), counts = {}, i;
+      for (i = 1; i < list.length; i++){
+        var w = list[i];
+        if (w === list[i - 1] && CFG.repeatOk.indexOf(w) < 0 && !/^\d+$/.test(w) && !seen[w]){ seen[w] = 1; out.push({ said:w + " " + w, point:"You wrote “" + w + " " + w + "”. Say it once." }); }
+      }
+      list.forEach(function(w){ if (w.length > 2 && CFG.stopwords.indexOf(w) < 0) counts[w] = (counts[w] || 0) + 1; });
+      Object.keys(counts).forEach(function(w){
+        if (counts[w] >= CFG.repeatLimit && !seen[w]){ seen[w] = 1; out.push({ said:w, point:"“" + w + "” appears " + counts[w] + " times in one sentence. Swap some for another word or “it”." }); }
+      });
+      return out;
+    }
+    function titleFor(hit){
+      if (hit.type === "grammar"){ var n = String(hit.note || "Grammar"); return n.charAt(0).toUpperCase() + n.slice(1); }
+      return N.mistakeTitles[hit.type] || "Wording";
+    }
+    function catFor(type){ return type === "grammar" ? "grammar" : type === "hedge" ? "clarity" : "word choice"; }
+    function byTitle(state, title){ var n = norm(title); for (var i = 0; i < state.mistakes.length; i++) if (norm(state.mistakes[i].title) === n) return state.mistakes[i]; return null; }
+    /* applies plain one-word fixes; slashes and brackets mean the fix is only advice */
+    function mend(text, hits, dups, issueCount){
+      var out = text, applied = 0;
+      hits.forEach(function(h){
+        if (/[\/()…]/.test(h.fix) || !h.fixPlain) return;
+        var re = new RegExp(esc(h.found), "i");
+        if (re.test(out)){ out = out.replace(re, h.fix); applied++; }
+      });
+      dups.forEach(function(d){
+        var re = new RegExp("(?<!" + W + ")(" + esc(d) + ")" + SEP + "\\1(?!" + W + ")", "i");
+        if (re.test(out)){ out = out.replace(re, "$1"); applied++; }
+      });
+      /* a corrected sentence is only offered when every slip found was mended */
+      return applied > 0 && applied === issueCount ? out : "";
+    }
+
+    /* The check. finder(text) is the app's grammar-rule search. Returns what CO.applySentence expects. */
+    function check(state, entry, text, finder){
+      var clean = dayText(text), n = words(clean).length;
+      var hit = matchPhrase(clean, entry), bad = matchBad(clean, entry);
+      var issues = [];
+      function add(title, cat, point, said, better, plain){ if (!issues.some(function(i){ return i.title === title; })) issues.push({ title:title, cat:cat, point:point, said:said, better:better || "", plain:!!plain }); }
+      var rules = finder ? finder(clean) : [];
+      rules.forEach(function(h){
+        var inner = /^\(/.test(h.fix);
+        var point = inner ? "Cut “" + h.found + "”: " + h.fix.replace(/^\(|\)$/g, "") + " (" + h.note + ")." : "Change “" + h.found + "” to “" + h.fix + "” (" + h.note + ").";
+        h.fixPlain = !inner && h.count === 1;
+        add(titleFor(h), catFor(h.type), point, h.found, inner ? "" : h.fix);
+      });
+      if (bad && entry.slip) add(N.ownTitles.wording, "word choice", "Check the wording of “" + entry.t + "”: " + entry.slip, bad.text, entry.t);
+      var dupWords = [];
+      repeats(clean).forEach(function(r){
+        if (/^(\S+) \1$/.test(r.said)) dupWords.push(r.said.split(" ")[0]);
+        add(N.ownTitles.repeat, "clarity", r.point, r.said, "");
+      });
+      var short = n < CFG.minWords;
+      if (short) add(N.ownTitles.short, "clarity", "This is only " + n + " word" + (n === 1 ? "" : "s") + ". Say a full sentence of at least " + CFG.minWords + " words: who, what, and when or why.", clean.slice(0, 80), "");
+
+      var rating = hit ? Math.min(CFG.maxRating, CFG.startRating + Math.max(0, Math.floor((n - CFG.minWords) / CFG.wordsPerPoint))) : CFG.unusedBase;
+      rating -= issues.length * CFG.issuePenalty;
+      var mistakes = [], added = 0, order = [];
+      issues.forEach(function(i){
+        var known = byTitle(state, i.title);
+        if (!known && added++ >= CO.CFG.NEW_MISTAKES_PER_ANSWER) return;
+        mistakes.push({ id: known ? known.id : null, title: known ? known.title : i.title, said:i.said, better:i.better });
+      });
+      rating = CO.capRating(Math.max(1, rating), !!hit, issues.length);
+      if (short) rating = Math.min(rating, CFG.shortCap);
+
+      /* a point for every issue, then ways to improve, so there are always two to three */
+      var fixes = [];
+      function addFix(cat, point, title){
+        if (fixes.length >= CFG.fixesMax) return;
+        var m = title ? byTitle(state, title) : null;
+        fixes.push({ cat:cat, text:point, mistakeId: m ? m.id : null, repeat: !!(m && m.count > 0) });
+      }
+      if (!hit) addFix("word choice", "Use “" + entry.t + "” in your sentence. Wordings that count: " + usedForms(entry).slice(0, 4).join(", ") + ".", null);
+      issues.forEach(function(i){ addFix(i.cat, i.point, i.title); });
+      if (hit && !bad && entry.slip) addFix("word choice", "Watch this one: " + entry.slip, null);
+      if (fixes.length < CFG.fixesMin && n < 10) addFix("clarity", "Add one detail (who, when or why) so the sentence says more.", null);
+      if (fixes.length < CFG.fixesMin) addFix("clarity", "Read it aloud once. Would you really say it like this?", null);
+
+      /* tracked patterns that had a real chance to go wrong and did not */
+      var correct = [], flagged = {};
+      issues.forEach(function(i){ flagged[norm(i.title)] = 1; });
+      state.mistakes.forEach(function(m){
+        if (flagged[norm(m.title)]) return;
+        if (canCredit(m.title, clean, n, !!hit && !bad)) correct.push(m.id);
+      });
+
+      var verdict = !hit ? "I could not find “" + entry.t + "” or a form of it in your sentence, so the rating cannot go above " + CFG.unusedBase + "."
+        : issues.length ? "I found “" + hit.text + "”, and " + issues.length + " thing" + (issues.length === 1 ? "" : "s") + " the rules know to look for."
+        : "I found “" + hit.text + "” and none of the common slips the rules look for. They cannot judge meaning, so this rates the checks only.";
+      return { rating:rating, usedPhrase:!!hit, recalled:!!hit, mixedUp:"", verdict:verdict, fixes:fixes, mistakes:mistakes, correct:correct.slice(0, 5), better:mend(clean, rules, dupWords, issues.length), tips:[], found:hit ? hit.text : "" };
+    }
+    function canCredit(title, text, n, cleanPhrase){
+      if (title === N.ownTitles.short) return n >= CFG.minWords;
+      if (title === N.ownTitles.wording) return cleanPhrase;
+      var rule = CFG.chance && CFG.chance[title];
+      if (rule) return new RegExp(rule, "i").test(text);
+      if (title === N.ownTitles.repeat || title === N.mistakeTitles.redundancy || title === N.mistakeTitles.hedge) return n >= CFG.creditWords;
+      return false;
+    }
+
+    /* ---- review questions, made from the phrase data, the same every time for the same inputs ---- */
+    function hash(s){ var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function rng(seed){ var a = seed >>> 0; return function(){ a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+    function shuffle(list, rand){ var a = list.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function questionKey(state, item){ var a = state.review.active; return [item.pid, a ? a.i : 0, state.review.rounds, item.again ? 1 : 0, state.lessonNo].join("|"); }
+
+    function gapOf(entry, rand){
+      var order = shuffle(entry.ex.map(function(_, i){ return i; }), rand);
+      for (var k = 0; k < order.length; k++){
+        var sentence = entry.ex[order[k]], m = matchPhrase(sentence, entry);
+        if (m) return { sentence:sentence.slice(0, m.index) + "_____" + sentence.slice(m.index + m.text.length), answer:m.text };
+      }
+      return null;
+    }
+    function distractors(state, entry, rand){
+      var picks = [], used = {};
+      used[norm(entry.t)] = 1;
+      function take(text){ if (text && !used[norm(text)] && entryFor(text) && picks.length < CFG.choices - 1){ used[norm(text)] = 1; picks.push(text); } }
+      (entry.like || []).forEach(take);
+      var mine = CO.phraseByText(state, entry.t);
+      (mine ? mine.pairs : []).forEach(function(id){ var o = CO.byId(state.phrases, id); if (o) take(o.text); });
+      function pool(list){ shuffle(list, rand).forEach(function(e){ take(e.t); }); }
+      var seen = ENTRIES.filter(function(e){ return CO.phraseByText(state, e.t); });
+      pool(seen.filter(function(e){ return e.kind === entry.kind; }));
+      pool(seen);
+      pool(ENTRIES.filter(function(e){ return e.kind === entry.kind; }));
+      pool(ENTRIES);
+      return picks;
+    }
+    /* What to ask. The type comes from the tracker queue; if the data for it is missing the question is "make your own". */
+    function makeQuestion(state, item){
+      var p = CO.byId(state.phrases, item.pid), entry = entryOrPlain(p ? p.text : ""), rand = rng(hash(questionKey(state, item)));
+      var type = item.type;
+      if (entry.plain || (type === "blank" && !entry.ex.length) || (type === "situation" && (!entry.wrong || !entry.ex.length)) || (type === "meaning" && !entry.mean)) type = "explain";
+      var q = { type:type, item:item, entry:entry, label:N.types[item.type] };
+      if (type === "blank"){
+        var gap = gapOf(entry, rand);
+        if (!gap) return makeQuestion(state, { pid:item.pid, type:"explain", again:item.again });
+        q.mode = "text"; q.text = "Fill in the blank: “" + gap.sentence + "”"; q.answer = gap.answer;
+        var k = words(gap.answer).length;
+        q.hint = "It is " + k + " word" + (k === 1 ? "" : "s") + ", and starts with “" + gap.answer.charAt(0).toLowerCase() + "”.";
+      } else if (type === "meaning"){
+        var opts = shuffle([entry.t].concat(distractors(state, entry, rand)), rand);
+        q.mode = "choice"; q.options = opts; q.right = opts.indexOf(entry.t);
+        q.text = "Which phrase means: “" + entry.mean + "”?";
+        q.hint = "It is a " + (N.kinds[entry.kind] || "phrase") + ".";
+      } else if (type === "situation"){
+        var good = entry.ex[Math.floor(rand() * entry.ex.length)], opts2 = shuffle([good, entry.wrong], rand);
+        q.mode = "choice"; q.options = opts2; q.right = opts2.indexOf(good); q.wrongIdx = opts2.indexOf(entry.wrong);
+        q.text = "Which sentence uses “" + entry.t + "” correctly?";
+        q.hint = entry.slip;
+      } else {
+        q.mode = "sentence"; q.text = "Make your own sentence with “" + entry.t + "”.";
+        q.hint = entry.plain ? "Think of a real moment." : taskFor(entry);
+      }
+      return q;
+    }
+    function blankOk(entry, answer, expected){
+      var a = String(answer || "");
+      return !!matchPhrase(a, entry) || norm(a) === norm(expected);
+    }
+    /* turns an answer into the result CO.applyReview expects */
+    function reviewResult(state, q, answer, finder){
+      var entry = q.entry, base = { usedPhrase:false, recalled:false, mixedUp:"", verdict:"", fixes:[], mistakes:[], correct:[], better:"", tips:[], rating:CO.CFG.MIN };
+      function wording(said, better){
+        var known = byTitle(state, N.ownTitles.wording);
+        return [{ id: known ? known.id : null, title: N.ownTitles.wording, said:said, better:better }];
+      }
+      function remember(){ return entry.slip ? [{ cat:"word choice", text:"Remember: " + entry.slip, mistakeId:null, repeat:false }] : []; }
+      if (q.mode === "sentence"){
+        var r = check(state, entry, answer, finder);
+        r.recalled = r.usedPhrase;
+        return r;
+      }
+      var ok;
+      if (q.mode === "choice"){ ok = norm(answer) === norm(q.options[q.right]); }
+      else ok = blankOk(entry, answer, q.answer);
+      if (ok){
+        base.recalled = base.usedPhrase = true;
+        base.rating = CFG.reviewRating[q.mode === "text" ? "blank" : q.type === "meaning" ? "meaning" : "pick"];
+        base.verdict = q.mode === "text" ? "Yes, “" + q.answer + "” fits." : "Yes, that is the one.";
+        base.fixes = remember();
+        base.better = q.mode === "choice" && q.type === "situation" ? String(answer) : "";
+        return base;
+      }
+      base.verdict = q.mode === "text" ? "Not this time. The missing words were “" + q.answer + "”." : q.type === "meaning" ? "Not this time. The phrase was “" + entry.t + "”." : "Not this time. The other sentence is the correct one.";
+      base.fixes = remember();
+      base.better = q.mode === "text" ? q.text.replace("Fill in the blank: “", "").replace(/”$/, "").replace("_____", q.answer) : q.mode === "choice" && q.type === "situation" ? q.options[q.right] : "";
+      if (q.mode === "choice" && q.type === "meaning"){ var o = entryFor(answer); if (o) base.mixedUp = o.t; }
+      if (q.type === "situation" || (q.mode === "text" && matchBad(String(answer), entry))) base.mistakes = wording(String(answer).slice(0, 200), entry.t);
+      return base;
+    }
+
+    return {
+      CFG:CFG, NAMES:N, ENTRIES:ENTRIES, words:words, formRe:formRe, matchPhrase:matchPhrase, matchBad:matchBad, usedForms:usedForms,
+      entryFor:entryFor, entryOrPlain:entryOrPlain, numberOf:numberOf, nextCourse:nextCourse, taskFor:taskFor, lessonFor:lessonFor,
+      check:check, makeQuestion:makeQuestion, reviewResult:reviewResult, blankOk:blankOk, hash:hash, rng:rng, questionKey:questionKey, repeats:repeats
+    };
+  })();
+  /* @lite-pure-end */
+
+  /* ================= Coach Lite: screens (free, on this device, no AI) ================= */
+  var LITE_KEY = "speechbooth_coachlite_v1";
+  var LITE = (function(){
+    var on = !(window.claude && typeof window.claude.use === "function");
+    var N = CL.NAMES, K = CL.CFG;
+    var state = CO.sanitize(lsGet(LITE_KEY, null)) || CO.blank();
+    var draft = "", error = "", micNote = "", partial = "", rec = null, micOn = false, ready = false;
+    function srClass(){ return window.SpeechRecognition || window.webkitSpeechRecognition; }
+
+    function make(tag, cls, text){
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined && text !== null) n.textContent = text;
+      return n;
+    }
+    function add(parent){
+      for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+      return parent;
+    }
+    function btn(label, cls, onClick, title){
+      var b = make("button", "btn" + (cls ? " " + cls : ""), label);
+      b.type = "button";
+      if (title) b.title = title;
+      b.addEventListener("click", onClick);
+      return b;
+    }
+    function row(){ var d = make("div", "btn-row"); add.apply(null, [d].concat([].slice.call(arguments))); return d; }
+    function section(title, sub){
+      var s = make("section", "module"), head = make("div", "module-head");
+      add(head, make("h2", "", title), sub ? make("span", "module-sub", sub) : null);
+      add(s, head);
+      return s;
+    }
+    function note(text, cls){ return make("p", "note" + (cls ? " " + cls : ""), text); }
+    function now(){ return Date.now(); }
+    function visible(){ return !$("tab-coach").hidden; }
+    function viewNow(){ return SB_UI.pickSection("coach", null, settings.sections); }
+    function setView(v){ rememberSection("coach", v); syncSubnav("coach", v); }
+
+    /* ---------- saving ---------- */
+    function commit(next, quiet){
+      if (!next) return false;
+      state = next;
+      lsSet(LITE_KEY, state);
+      if (!quiet) render();
+      return true;
+    }
+    function fail(msg){ error = msg; render(); }
+    function entryNow(){ var p = CO.currentPhrase(state); return p ? CL.entryOrPlain(p.text) : null; }
+
+    /* ---------- speaking into the box (the browser's own speech recognition, where it has one) ---------- */
+    function micStop(){ if (rec){ try { rec.stop(); } catch (e){} } }
+    function paintMic(){
+      var b = $("co-mic"), live = $("co-partial");
+      if (b){
+        b.textContent = micOn ? "■ Stop listening" : "🎤 Speak";
+        b.setAttribute("aria-pressed", micOn ? "true" : "false");
+        b.classList.toggle("co-live", micOn);
+      }
+      if (live) live.textContent = partial ? "Hearing: " + partial : "";
+    }
+    function micToggle(){
+      var SRClass = srClass(); if (!SRClass) return;
+      if (rec){ micStop(); return; }
+      micNote = "";
+      var r = new SRClass();
+      r.lang = "en-US"; r.interimResults = true; r.continuous = false;
+      r.onresult = function(e){
+        var fin = "", part = "";
+        for (var i = e.resultIndex; i < e.results.length; i++){
+          var res = e.results[i];
+          if (res.isFinal) fin += res[0].transcript; else part += res[0].transcript;
+        }
+        if (fin){
+          draft += (draft && !/\s$/.test(draft) ? " " : "") + fin.trim();
+          var t = $("co-text"); if (t) t.value = draft;
+        }
+        partial = part; paintMic();
+      };
+      r.onerror = function(e){
+        var code = e && e.error;
+        micNote = code === "not-allowed" || code === "service-not-allowed" ? "The microphone is switched off for this page. You can still type."
+          : code === "no-speech" ? "I heard nothing. Try again, or type."
+          : "The microphone stopped. Try again, or type.";
+        var n = $("co-micnote"); if (n) n.textContent = micNote;
+      };
+      r.onend = function(){ rec = null; micOn = false; partial = ""; paintMic(); };
+      try { rec = r; micOn = true; r.start(); }
+      catch (e){ rec = null; micOn = false; micNote = "The microphone didn't start. Try again, or type."; }
+      paintMic();
+    }
+
+    /* ---------- teaching and checking ---------- */
+    function teach(text){
+      var entry = text ? CL.entryFor(text) : null;
+      if (!entry){
+        var pending = CO.pendingPhrase(state);
+        entry = pending ? CL.entryFor(pending.text) : CL.nextCourse(state);
+      }
+      if (!entry) return fail("Every phrase in the course has been taught. Use Review now to keep them fresh.");
+      draft = ""; error = ""; ready = true; setView("practice");
+      commit(CO.startLesson(state, CL.lessonFor(entry), now()));
+    }
+    function showFeedback(){
+      var n = $("co-feedback");
+      if (n && visible()) n.scrollIntoView({ block:"start" });
+    }
+    function submit(){
+      micStop();
+      var text = draft.trim();
+      if (!text) return fail("Say or type a sentence first.");
+      if (state.review.active) return answerReview(text);
+      var entry = entryNow();
+      if (!entry || !state.lesson) return;
+      var r = CL.check(state, entry, text, findGrammarIssues);
+      draft = ""; error = "";
+      commit(CO.applySentence(state, r, text, now()));
+      showFeedback();
+    }
+    function beginReview(){
+      var next = CO.startReview(state, now());
+      if (!next) return fail("Nothing needs reviewing yet.");
+      ready = true; draft = ""; error = ""; setView("practice");
+      commit(next, true);
+      ask();
+    }
+    function ask(){
+      var cur = CO.reviewItem(state);
+      if (!cur){ render(); return; }
+      var q = CL.makeQuestion(state, cur.item);
+      draft = ""; error = "";
+      if (!commit(CO.setQuestion(state, { text:q.text, hint:q.hint }, now()))) render();
+    }
+    function answerReview(text){
+      var cur = CO.reviewItem(state);
+      if (!cur || !state.review.active.q) return;
+      var q = CL.makeQuestion(state, cur.item);
+      var r = CL.reviewResult(state, q, text, findGrammarIssues);
+      draft = ""; error = "";
+      commit(CO.applyReview(state, r, text, now()));
+      showFeedback();
+    }
+    function undoLast(){
+      var r = CO.undo(state);
+      if (!r) return;
+      error = "";
+      commit(r.state);
+      toast("Undone: " + r.label);
+    }
+
+    /* ---------- pieces ---------- */
+    function pill(value){
+      var watch = value === "watch" || value === null, fresh = value === "new";
+      var n = Number(value);
+      var s = make("span", "co-pill " + (watch ? "watch" : fresh ? "fresh" : n <= 3 ? "good" : n <= 6 ? "mid" : "hard"), watch ? "watch" : fresh ? "new" : String(value));
+      s.title = watch ? "Being watched: no score until there is evidence" : fresh ? "Not practised yet" : "Tracker score " + value + " of 10 (1 = mastered)";
+      return s;
+    }
+    function changeList(changes){
+      var ul = make("ul", "co-changes");
+      changes.forEach(function(c){
+        var li = make("li"), scores = make("span", "co-move");
+        add(scores, pill(c.from), make("i", "", "→"), pill(c.to));
+        var t = make("span", "co-what");
+        add(t, make("strong", "", c.name), make("em", "", c.note));
+        add(ul, add(li, scores, t));
+      });
+      return ul;
+    }
+    function scaleNote(){
+      return note("Two scales run opposite ways. Sentence rating X/10: higher is better. Tracker score 1–10: lower is better (1 = known by heart, 10 = still to learn).", "co-scale");
+    }
+    function errorLine(){ if (!error) return null; var p = note(error, "warn"); p.setAttribute("role", "alert"); return p; }
+    function progress(){
+      var done = state.phrases.filter(function(p){ return p.status !== "queued"; }).length, total = CL.ENTRIES.length;
+      var d = make("div", "co-course"), bar = make("div", "co-course-bar"), fill = make("i");
+      fill.style.width = Math.round(100 * done / total) + "%";
+      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", done + " of " + total + " phrases taught");
+      return add(d, add(bar, fill), make("span", "co-course-text", done + " of " + total + " phrases taught"));
+    }
+
+    function composer(label, placeholder, sendLabel, rows){
+      var wrap = make("div", "co-composer");
+      var lab = make("label", "co-label", label); lab.htmlFor = "co-text";
+      var t = make("textarea", "co-text"); t.id = "co-text"; t.rows = rows || 3; t.maxLength = K.maxChars; t.placeholder = placeholder; t.value = draft;
+      t.addEventListener("input", function(){ draft = t.value; });
+      t.addEventListener("keydown", function(e){ if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); submit(); } });
+      var live = make("p", "note co-partial"); live.id = "co-partial";
+      var mic = null;
+      if (srClass()){ mic = btn("🎤 Speak", "co-mic", micToggle, "Say it aloud; your browser's speech recognition types the words into the box"); mic.id = "co-mic"; }
+      var send = btn(sendLabel, "btn-primary", submit, "Check the text in the box against the phrase and common grammar patterns, on this device");
+      var tip = note(srClass()
+        ? "“Speak” uses your browser's own speech recognition, which may send your voice to its maker. Dictation can silently fix grammar, so read the box before checking. Ctrl or ⌘ + Enter also checks."
+        : "No speech recognition in this browser. Type, or on iPhone tap the microphone key on the keyboard and speak into the box. Dictation can silently fix grammar, so read the text before checking.", "co-hint");
+      var mn = note(micNote, "warn"); mn.id = "co-micnote";
+      add(wrap, lab, t, live, row(mic, send), mn, tip);
+      return wrap;
+    }
+
+    /* ---------- the lesson ---------- */
+    function lessonCard(){
+      var p = CO.currentPhrase(state), l = state.lesson, e = CL.entryOrPlain(p.text);
+      var s = section("Today's phrase", "phrase #" + (p.num || CL.numberOf(e)) + " of " + CL.ENTRIES.length + (N.kinds[e.kind] ? " · " + N.kinds[e.kind] : ""));
+      s.classList.add("co-lesson", "co-lite");
+      add(s, make("p", "co-phrase", p.text), l.meaning ? make("p", "co-meaning", l.meaning) : null);
+      var story = make("div", "co-story");
+      var pic = make("div", "co-picture", l.picture); pic.setAttribute("aria-hidden", "true");
+      var body = add(make("div"), make("span", "co-kicker", "Like you're three"), make("p", "", l.simple));
+      if (e.story) add(body, make("span", "co-kicker co-next", "A tiny story"), make("p", "", e.story));
+      add(story, l.picture ? pic : null, body);
+      add(s, story);
+      var ex = make("div", "co-examples");
+      [["Work", l.examples.work], ["Friend", l.examples.friend], ["Family", l.examples.family]].forEach(function(x){
+        add(ex, add(make("div", "co-example"), make("span", "co-kicker", x[0]), make("p", "", x[1])));
+      });
+      add(s, ex);
+      if (e.slip) add(s, add(make("div", "co-slip"), make("span", "co-kicker", "A common mistake"), make("p", "", e.slip)));
+      if (!e.plain) add(s, note("Counts as using it: " + CL.usedForms(e).slice(0, 8).join(" · ").replace(/ \* /g, " … ") + ". The check looks for these wordings.", "co-forms"));
+      return s;
+    }
+    function turnCard(){
+      var s = section("Your turn", "one sentence from your real life");
+      add(s, make("p", "co-task", state.lesson.task), composer("Say it aloud, then check the words", "Your own sentence with the phrase…", "Check my sentence"), errorLine());
+      return s;
+    }
+    function feedbackCard(f){
+      var p = CO.byId(state.phrases, f.phraseId);
+      var s = section(f.kind === "review" ? "Answer checked" : "Your rating", p ? p.text : "");
+      s.id = "co-feedback";
+      if (f.question) add(s, make("p", "co-q-old", f.question));
+      var top = make("div", "co-rating");
+      var big = make("div", "co-score " + (f.rating >= 8 ? "good" : f.rating >= 5 ? "mid" : "hard"));
+      add(big, make("strong", "", String(f.rating)), make("span", "", "/10"));
+      var side = make("div");
+      if (f.kind === "review") add(side, make("p", "co-recall " + (f.recalled ? "yes" : "no"), f.recalled ? "Recalled" : "Missed" + (p ? " — the phrase was “" + p.text + "”" : "")));
+      add(side, make("p", "co-said", "“" + f.said + "”"), f.verdict ? make("p", "", f.verdict) : null);
+      add(s, add(top, big, side));
+      if (f.fixes.length){
+        var ol = make("ol", "co-fixes");
+        f.fixes.forEach(function(x){
+          var li = make("li");
+          add(li, make("span", "co-tag", x.cat), x.repeat ? make("span", "co-tag repeat", "repeat mistake") : null, make("span", "", x.text));
+          add(ol, li);
+        });
+        add(s, make("h3", "fw-subhead", f.kind === "review" && f.recalled ? "Worth remembering:" : "What to fix:"), ol);
+      }
+      if (f.better) add(s, add(make("div", "co-better"), make("span", "co-kicker", f.kind === "review" ? "The right wording" : "Say it like this"), make("p", "", f.better)));
+      add(s, make("h3", "fw-subhead", "Tracker changes"), changeList(f.changes), scaleNote(), note("Checked by rules on this device: the phrase, common grammar patterns, repeated words and sentence length. Not meaning, not pronunciation.", "co-scale"));
+      var last = state.log.length && state.log[state.log.length - 1].ts === f.ts;
+      add(s, row(last ? btn("Undo this", "btn-ghost", undoLast, "Take back these tracker changes") : null));
+      return s;
+    }
+
+    /* ---------- review rounds ---------- */
+    function reviewViews(out){
+      var cur = CO.reviewItem(state), a = state.review.active;
+      if (state.feedback && !a.q) out.appendChild(feedbackCard(state.feedback));
+      var s = section("Review round", "question " + cur.n + " of " + cur.total);
+      s.classList.add("co-review");
+      var track = make("div", "co-track");
+      for (var i = 0; i < cur.total; i++) add(track, make("i", i < a.i ? "done" : i === a.i ? "on" : ""));
+      add(s, track);
+      if (a.q){
+        var q = CL.makeQuestion(state, cur.item);
+        add(s, make("span", "co-kicker", q.label + (cur.item.again ? " · second chance" : "")), make("p", "co-question", a.q.text));
+        if (a.q.hintUsed && a.q.hint) add(s, make("p", "co-hinttext", "Hint: " + a.q.hint));
+        if (!a.q.hintUsed && a.q.hint){
+          add(s, row(btn("Give me a hint", "co-small", function(){ commit(CO.useHint(state, now())); }, "A hint means the score can improve by 1 at most")),
+            note("A hint is free, but then the score can improve by 1 at most.", "co-hint"));
+        }
+        if (q.mode === "choice"){
+          var list = make("div", "co-options");
+          q.options.forEach(function(o){
+            var b = btn(o, "co-option", function(){ answerReview(o); }, "Choose this one");
+            add(list, b);
+          });
+          add(s, list, note("Tap one. Choosing from a list is easier than recalling, so a right pick rates " + K.reviewRating[q.type === "meaning" ? "meaning" : "pick"] + "/10 at most.", "co-hint"));
+        } else {
+          add(s, composer(q.mode === "text" ? "Type the missing words" : "Your sentence", q.mode === "text" ? "The words that fit the blank…" : "Say or type your sentence…", "Check my answer", q.mode === "text" ? 2 : 3));
+        }
+      } else if (!state.review.active.q){
+        add(s, row(btn(state.feedback ? "Next question" : "Ask me question " + cur.n, "btn-primary", ask)));
+      }
+      add(s, errorLine(), row(
+        btn("Skip question", "btn-ghost", function(){ micStop(); draft = ""; if (commit(CO.skipQuestion(state, now()), true) && state.review.active) ask(); else render(); }, "No score change"),
+        btn("End round", "btn-ghost", function(){ micStop(); draft = ""; commit(CO.endReview(state, now())); }, "Answers already given keep their scores")));
+      out.appendChild(s);
+    }
+
+    function welcome(){
+      var pending = CO.pendingPhrase(state), nextEntry = pending ? CL.entryFor(pending.text) : CL.nextCourse(state);
+      var s = section("Ready?", state.lessonNo ? "up to phrase #" + state.lessonNo : "first session");
+      s.classList.add("co-welcome");
+      var title = !nextEntry ? "You have been through every phrase in the course."
+        : pending ? "Ready to continue with “" + pending.text + "”?"
+        : state.lessonNo ? "Ready for your next phrase?" : "Ready for your first phrase?";
+      add(s, make("p", "co-headline", title), progress(),
+        note("One phrase, a tiny story, three examples, then your own sentence. It is checked against the phrase and common grammar patterns, and your trackers update."));
+      if (nextEntry){
+        var go = btn(pending ? "Continue" : "Yes, I'm ready", "btn-primary pg-big", function(){ teach(nextEntry.t); }, "Opens the next phrase in the course");
+        add(s, row(go), errorLine());
+      } else add(s, note("Use Review now to keep them fresh."), errorLine());
+      return s;
+    }
+    function reviewBanner(){
+      if (!CO.reviewDue(state)) return null;
+      var d = make("section", "module co-due");
+      add(d, make("span", "ch", "★"), make("p", "co-headline", "Review round due"),
+        note("You have reached phrase #" + CO.practisedNo(state) + ". Mixed questions, one at a time, on phrases not yet near 1."));
+      return add(d, row(btn("Start review", "btn-primary", beginReview)));
+    }
+    function practiceView(out){
+      if (state.review.active) return reviewViews(out);
+      add(out, reviewBanner());
+      var sum = state.review.summary;
+      if (sum && state.feedback && state.feedback.kind === "review"){
+        var done = section("Round finished", sum.right + " of " + sum.total + " recalled");
+        add(done, note("Phrases you missed stay in the next round until they are near 1."));
+        out.appendChild(done);
+      }
+      var cur = CO.currentPhrase(state);
+      var lessonOn = cur && state.lesson && state.lesson.phraseId === cur.id && !(state.feedback && state.feedback.kind === "review");
+      if (!lessonOn){
+        if (state.feedback && state.feedback.kind === "review") add(out, feedbackCard(state.feedback));
+        add(out, welcome());
+      } else {
+        add(out, lessonCard(), turnCard());
+        if (state.feedback) add(out, feedbackCard(state.feedback));
+        var more = section("What next", ""), nextEntry = CL.nextCourse(state);
+        var next = btn("Next phrase", state.feedback ? "btn-primary" : "", function(){ teach(null); }, "Learn the next phrase in the course");
+        if (!nextEntry && !CO.pendingPhrase(state)) next.disabled = true;
+        var rev = CO.reviewPool(state).length ? btn("Review now", "", beginReview, "A mixed round on phrases not yet near 1") : null;
+        add(more, note("Send another sentence above to try this phrase again, or move on."), row(next, rev),
+          note("Next review round after phrase #" + state.review.nextAt + "."), progress());
+        out.appendChild(more);
+      }
+      if (!lessonOn && CO.reviewPool(state).length && !CO.reviewDue(state)){
+        out.appendChild(add(make("div", "co-loose"), btn("Review now", "btn-ghost", beginReview, "A mixed round on phrases not yet near 1")));
+      }
+    }
+
+    /* ---------- trackers ---------- */
+    function table(heads, rows){
+      var wrap = make("div", "co-tablewrap"), t = make("table", "co-table"), tr = make("tr");
+      heads.forEach(function(h){ var th = make("th", "", h); th.scope = "col"; tr.appendChild(th); });
+      add(t, add(make("thead"), tr));
+      var tb = make("tbody");
+      rows.forEach(function(cells){
+        var r = make("tr");
+        cells.forEach(function(c){ var td = make("td"); add(td, c); r.appendChild(td); });
+        tb.appendChild(r);
+      });
+      return add(wrap, add(t, tb));
+    }
+    function nameCell(title, sub, tools){
+      var d = make("div", "co-name");
+      return add(d, make("strong", "", title), sub ? make("em", "", sub) : null, tools);
+    }
+    function trackersView(out, only){
+      var a = section("Recurring mistakes", state.mistakes.length + " tracked");
+      add(a, scaleNote());
+      if (!state.mistakes.length) add(a, make("p", "analyze-empty", "Nothing yet. Patterns the rules find in your sentences appear here by themselves."));
+      else add(a, table(["Pattern", "Score", "Slips"], state.mistakes.slice().sort(function(x, y){ return (y.score || 0) - (x.score || 0) || y.count - x.count; }).map(function(m){
+        var trend = m.last === "slip" ? "▲ slipped last time" : m.last === "clean" ? "▼ used well last time" : "";
+        var rm = btn("Remove", "btn-ghost co-remove", function(){
+          askConfirm("Remove “" + m.title + "” from your trackers? Undo history is cleared too.", function(){ commit(CO.removeItem(state, "mistake", m.id, now())); });
+        }, "Stop tracking this pattern");
+        return [nameCell(m.title, [m.example, trend].filter(Boolean).join(" · "), rm), pill(m.watch ? "watch" : m.score), make("span", "co-count", String(m.count))];
+      })));
+      add(a, note("A pattern is only credited as improving when the rules saw a real chance to get it wrong and you got it right."));
+      var b = section("Phrases", state.phrases.length + " of " + CL.ENTRIES.length + " taught · lesson #" + state.lessonNo);
+      if (!state.phrases.length) add(b, make("p", "analyze-empty", "No phrases yet. Each phrase you are taught is added here."));
+      else add(b, table(["Phrase", "Score", "Status"], state.phrases.slice().sort(function(x, y){ return (y.score === null ? 0 : y.score) - (x.score === null ? 0 : x.score); }).map(function(p){
+        var trend = p.trend === "down" ? "▼ improving" : p.trend === "up" ? "▲ slipped" : "";
+        var go = btn("Practise", "btn-ghost co-remove", function(){
+          if (state.review.active) return toast("Finish or end the review round first.");
+          teach(p.text);
+        }, "Open this phrase's lesson again");
+        return [nameCell(p.text, [p.num ? "#" + p.num : "", trend].filter(Boolean).join(" · "), go), pill(p.score === null ? "new" : p.score), make("span", "co-count", p.status === "teaching" ? "learning" : p.status === "queued" ? "waiting" : "done")];
+      })));
+      var h = section("History", "latest changes");
+      if (!state.log.length) add(h, make("p", "analyze-empty", "Rated sentences and review answers are listed here."));
+      else {
+        state.log.slice(-6).reverse().forEach(function(e){
+          add(h, add(make("div", "co-log"), make("p", "", new Date(e.ts).toLocaleDateString(undefined, { day:"numeric", month:"short" }) + " · " + e.label), changeList(e.changes)));
+        });
+        add(h, row(btn("Undo last", "", undoLast, "Takes back the newest change; press again to go further back")));
+      }
+      [["mistakes", a], ["phrases", b], ["history", h]].forEach(function(p){ if (!only || only === p[0]) out.appendChild(p[1]); });
+    }
+
+    /* ---------- settings ---------- */
+    function field(label, value, caption, onChange, opts){
+      var d = make("label", "co-field");
+      var input = make("input", "pg-input"); input.type = "number"; input.min = opts.min; input.max = opts.max; input.value = value;
+      input.addEventListener("change", function(){ onChange(input.value); });
+      return add(d, make("span", "co-label", label), input, make("span", "note", caption));
+    }
+    function settingsView(out){
+      var s = section("Review rounds", "when they come");
+      add(s,
+        field("Review every … new phrases", state.review.every, "A review round comes due after this many new phrases.", function(v){
+          var c = CO.copy(state); c.review.every = Number(v) || CO.CFG.REVIEW_EVERY; commit(CO.sanitize(CO.touch(c, now())), true);
+        }, { min:2, max:50 }),
+        field("Next review after phrase #", state.review.nextAt, "Change this to bring a round forward or push it back.", function(v){
+          var c = CO.copy(state); c.review.nextAt = Number(v) || c.review.nextAt; commit(CO.sanitize(CO.touch(c, now())), true);
+        }, { min:1, max:999 }));
+      var d = section("Your data", "this device only");
+      var mic = srClass() ? "This browser has speech recognition, so the Speak button is shown." : "This browser has no speech recognition, so there is no Speak button.";
+      add(d, note(N.separate), note("Coach Lite saves your trackers in this browser only. Nothing is sent anywhere by it. They are part of Export progress on the Progress tab. " + mic),
+        row(btn("Delete all Coach Lite data", "btn-ghost", function(){
+          askConfirm("Delete every Coach Lite tracker and phrase on this device? This can't be undone. Backups you saved keep their copy.", function(){
+            ready = false; draft = ""; error = "";
+            commit(CO.touch(CO.blank(), now()));
+          });
+        }, "Starts the course again from phrase 1")));
+      add(out, s, d);
+    }
+
+    /* ---------- the tab ---------- */
+    function render(){
+      if (!on) return;
+      var out = $("co-body");
+      if (!out) return;
+      var focused = document.activeElement && document.activeElement.id === "co-text";
+      out.innerHTML = "";
+      $("co-sync").textContent = "free · runs on this device";
+      $("co-bar").hidden = true;
+      var line = $("co-lite-line"); line.hidden = false; line.textContent = N.honest;
+      var foot = $("co-honest"); foot.hidden = false; foot.textContent = N.separate;
+      $("subnav-coach").hidden = false;
+      var view = viewNow();
+      syncSubnav("coach", view);
+      if (view === "settings") $("subnav-coach").querySelector(".subnav-help").textContent = N.settingsHelp;
+      if (view === "settings") settingsView(out);
+      else if (view === "practice") practiceView(out);
+      else trackersView(out, view);
+      paintMic();
+      if (focused && $("co-text")){ var t = $("co-text"); t.focus({ preventScroll:true }); t.setSelectionRange(t.value.length, t.value.length); }
+    }
+    function importData(data){
+      var s = CO.copy(data);
+      s.rev = Math.max(state.rev, s.rev) + 1; s.updatedAt = now(); s.log = s.log || [];
+      ready = false; draft = "";
+      state = s; lsSet(LITE_KEY, state);
+      if (on && visible()) render();
+    }
+    function init(){
+      if (!on) return;
+      var h = document.querySelector("#module-co-hero h2");
+      if (h) h.textContent = N.title;
+      var sb = $("subnav-coach").querySelector('[data-section="settings"]');
+      if (sb) sb.title = N.settingsHelp;
+    }
+
+    return {
+      on:on, init:init, render:render, importData:importData,
+      viewPicked:function(){ error = ""; micStop(); },
+      leave:function(){ micStop(); },
+      exportData:function(){ return CO.isPristine(state) ? undefined : state; },
+      eraseLocal:function(){ try { localStorage.removeItem(LITE_KEY); } catch (e){} }
+    };
+  })();
+
   /* ================= Fresh content: memory, today’s picks and the weekly pack ================= */
   var FRESH_KEY = "speechbooth_fresh_v1";
   var FR = (function(){
@@ -10019,7 +11296,7 @@ var FRESH = (function(CONTENT){
         b.type = "button"; b.className = "subnav-btn"; b.dataset.section = sec.id;
         b.textContent = sec.label; b.title = sec.help;
         b.addEventListener("click", function(){
-          if (t.id === "coach") COACH.viewPicked(sec.id);
+          if (t.id === "coach"){ COACH.viewPicked(sec.id); LITE.viewPicked(sec.id); }
           showTab(t.id, sec.id);
         });
         row.appendChild(b);
@@ -10053,7 +11330,7 @@ var FRESH = (function(CONTENT){
       if (window.pageYOffset > top) window.scrollTo(0, top);
     }
     if (name === "today"){ renderToday(); renderPgToday(); }
-    if (name === "coach") COACH.render(); else COACH.leave();
+    if (name === "coach") (LITE.on ? LITE : COACH).render(); else { COACH.leave(); LITE.leave(); }
     if (name === "program") renderProgram();
     if (name === "progress"){ renderProgressTab(); fontsReady.then(drawShareCard); }
     if (name === "practice") redrawPractice();
@@ -10198,6 +11475,7 @@ var FRESH = (function(CONTENT){
   $("theme-btn").querySelector(".theme-btn-label").textContent = SB_UI.CFG.text.themeButton;
   document.querySelector(".nameplate h1").textContent = SB_UI.CFG.name;
   COACH.init();
+  LITE.init();
   FR.init();
   chkCountdown.checked = settings.countdown !== false;
   renderScenarios();
