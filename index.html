@@ -1328,11 +1328,13 @@ function sbPaint(choice){
     .framework-grid{ grid-template-columns:1fr; }
     .subnav-btn{ font-size:.72rem; }
   }
-  /* narrow phones: title, streak and both header buttons share one row */
-  @media (max-width:400px){
+  /* phones: title, streak and both header buttons share one row (up to the widest phones, 440px) */
+  @media (max-width:480px){
     .nameplate{ gap:.4rem; }
     .nameplate h1{ font-size:clamp(1.05rem, 5vw, 1.25rem); white-space:nowrap; }
     .np-right{ gap:.25rem; min-width:0; }
+    .theme-btn{ padding:.3rem .4rem; }
+    .theme-btn-label{ display:none; }
     .streak-chip{ min-width:0; white-space:normal; font-size:.6rem; padding:.22rem .4rem; line-height:1.25; text-align:center; }
   }
 

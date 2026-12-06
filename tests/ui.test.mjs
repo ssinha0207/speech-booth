@@ -181,3 +181,11 @@ test("the coach views are the coach sub-sections", () => {
   assert.ok(picked.length >= 4);
   picked.forEach((v) => assert.equal(UI.pickSection("coach", v, {}), v));
 });
+
+test("the compact header covers the widest phones, so the Privacy button is never cut off", () => {
+  const m = html.match(/@media \(max-width:(\d+)px\)\{\s*\.nameplate\{ gap:\.4rem; \}[\s\S]*?\n  \}/);
+  assert.ok(m, "compact header rules exist");
+  assert.ok(Number(m[1]) >= 440, "applies up to 440px wide phones (iPhone Pro Max is 440)");
+  assert.match(m[0], /\.theme-btn-label\{ display:none; \}/);
+  assert.match(m[0], /\.streak-chip\{[^}]*white-space:normal/);
+});
