@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Speech Booth preview with simulated phone insets</title>
+<script>
+// Preview only: a desktop browser has no notch or home indicator, so this sets the app's
+// inset variables by hand.  Options: ?sat=62&sab=34  (also sal, sar), values in px.
+fetch("../index.html", { cache: "no-store" }).then((r) => r.text()).then((html) => {
+  const q = new URLSearchParams(location.search);
+  const vars = ["sat", "sar", "sab", "sal"]
+    .map((k) => [k, q.get(k) ?? ({ sat: "62", sab: "34" })[k] ?? "0"])
+    .map(([k, v]) => `--${k}:${Number(v) || 0}px;`).join("");
+  document.open();
+  document.write(html
+    .replace('<meta charset="utf-8" />', '<meta charset="utf-8" /><base href="/">')
+    .replace("</style>", `:root{ ${vars} }\n</style>`));
+  document.close();
+});
+</script>

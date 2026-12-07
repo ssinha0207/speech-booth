@@ -95,7 +95,7 @@ test("the app keeps its theme off data-theme, which the Claude host owns", () =>
 test("the old dark and light settings become themes without touching other settings", () => {
   const old = { theme: "light", tab: "progress", countdown: false, gRange: 30 };
   const moved = UI.migrate(old);
-  assert.deepEqual(moved, { themeId: "ivory", tab: "progress", countdown: false, gRange: 30, sections: {} });
+  assert.deepEqual(moved, { themeId: "ivory", tab: "progress", countdown: false, gRange: 30, textSize: "m", sections: {} });
   assert.equal(old.theme, "light", "input is not mutated");
   assert.equal(UI.migrate({ theme: "dark" }).themeId, "walnut");
 });

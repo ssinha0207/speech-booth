@@ -366,8 +366,8 @@ test("Coach Lite has its own storage key, separate from the Claude coach", () =>
   assert.equal(lite, "speechbooth_coachlite_v1");
 });
 
-test("the backup carries Coach Lite (version 7), imports it only when the file has it, and erases it", () => {
-  assert.match(html, /version: 7,/);
+test("the backup carries Coach Lite (version 8), imports it only when the file has it, and erases it", () => {
+  assert.match(html, /version: 8,/);
   assert.match(html, /coachLite: LITE\.exportData\(\)/);
   assert.ok(html.includes("d.coachLite ? CO.sanitize(d.coachLite) : null"));
   assert.ok(html.includes("if (lite) LITE.importData(lite);"));

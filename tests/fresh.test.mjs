@@ -200,7 +200,7 @@ test("unrelated or damaged data is refused or trimmed", () => {
 });
 
 test("the app exports the memory, imports it only when the file has it, and erases it", () => {
-  assert.match(html, /version: 7,/);
+  assert.match(html, /version: 8,/);
   assert.match(html, /fresh: FR\.exportData\(\)/);
   assert.ok(html.includes("d.fresh ? FRESH.sanitize(d.fresh) : null"));
   assert.ok(html.includes("if (fresh) FR.importData(fresh);"));
